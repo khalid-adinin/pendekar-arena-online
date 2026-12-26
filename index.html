@@ -1590,7 +1590,7 @@ function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh){
  }
  if(kenaSaya&&action!=='tangkis'){
   musuh.classList.add('sedia');setTimeout(()=>{musuh.classList.remove('sedia');musuh.classList.add('meluru');setTimeout(()=>{if(fx){fx.textContent='💢';fx.classList.remove('pop');void fx.offsetWidth;fx.classList.add('pop');}saya.classList.add('terundur');tukarPose(saya,kunciPoseSaya(),'terkena',800);sepandukKepala(saya,'-'+(dmgSaya||''),'kena');},300);
-  setTimeout(()=>{musuh.classList.remove('meluru');saya.classList.remove('terundur');},850);},950);
+  setTimeout(()=>{musuh.classList.remove('meluru');saya.classList.remove('terundur');},900);},1300);
  }
  if(match&&match.status==='won')setTimeout(()=>{tukarPose(saya,kunciPoseSaya(),'menang',0);sepandukKepala(saya,'Menang','baik');},1000);
  if(match&&match.status==='lost')setTimeout(()=>{tukarPose(saya,kunciPoseSaya(),'kalah',0);sepandukKepala(saya,'Kalah','kena');},1000);
@@ -3175,6 +3175,13 @@ function renderUnsur(){
 .arena25 #tok-musuh.bos{transform:none!important}
 .arena25 #tok-musuh.bos.meluru{transform:translateX(max(-30vw,-132px))!important}
 .arena25 #tok-musuh.bos.sedia{transform:translateX(2vw)!important}
+
+/* Kalibrasi saiz badan ikut pose dari video: pose jurus/serang penuh bingkai, idle ada ruang kosong */
+.arena25 .token.meluru .sprite-img{transform:scale(.82)!important}
+.arena25 .token.jurus-pose .sprite-img{transform:scale(.68)!important}
+.arena25 .token.terundur .sprite-img{transform:scale(.8)!important}
+.arena25 .nama25{position:absolute!important;left:50%;bottom:-20px;transform:translateX(-50%);display:block!important;white-space:nowrap!important;color:#fff!important;z-index:9}
+#aksi-flex,#jurus-flex{background:#120c02!important;z-index:90!important}
 </style>
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">✨ Sifat Terbitan Pendekar</b><button class="alt" style="width:auto;padding:6px 14px" onclick="document.getElementById('sifat-flex').classList.add('hidden')">Tutup</button></div>
    <div class="small" style="margin:4px 0">Terbit sendiri daripada mata elemen anda dan memberi bonus sebenar dalam pertarungan. Naikkan elemen, sifatnya naik.</div>`
