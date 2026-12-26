@@ -1716,7 +1716,7 @@ async function upgradeItem(code){
  refreshDash();loadBag();
 }
 function infoUnsur(k){const u=UNSUR.find(x=>x.k===k);if(!u)return '';
- return `<div class="small">${u.desc}</div><div class="small">⚔️ Unggul vs ${u.beats} (+20% DMG) • Lemah vs ${u.weak} (-12% DMG)</div>
+ return `<div class="small">${u.desc}</div><div class="small">⚔️ Unggul vs ${u.beats} (+20% DMG) • ${u.weak.startsWith('tiada')?'Lemah vs tiada • Neutral lawan 5 elemen asas':'Lemah vs '+u.weak+' (-12% DMG)'}</div>
  <div class="small">✨ Sinergi: jurus & khadam ${u.ikon} elemen sama menguatkan binaan ini</div>`;}
 function renderTukarAliran(){
  if(!dash)return;const c=dash.character,kos=c.aliran_tukar_free_used?250+c.level*50:0;
@@ -1726,9 +1726,7 @@ function renderTukarAliran(){
   `<div class="item"><div class="info"><b>${emojiAliran(a)}</b>
    <div class="small">Elemen perguruan: ${emojiUnsur(ALIRAN_UNSUR[a])}</div>${infoUnsur(ALIRAN_UNSUR[a])}</div>
    <button onclick="tukarAliran('${a}')">${kos===0?'PERCUMA':'🪙 '+kos}</button></div>`).join('')
- +`<div class="item" style="opacity:.75"><div class="info"><b>🌅🌑 Perguruan Cahaya & Kegelapan</b>
-   <div class="small">Dua elemen istimewa ini belum mempunyai perguruan. Khabarnya dua perguruan tersembunyi akan membuka pintu apabila Gerhana Season 3 tiba…</div></div>
-   <button disabled>🔒 Season 3</button></div>`;
+;
 }
 async function tukarAliran(a){
  const kos=dash.character.aliran_tukar_free_used?250+dash.character.level*50:0;
@@ -2610,9 +2608,11 @@ async function claimDaily(){
 }
 async function loadEvent(){
  const{data:s,error}=await sb.rpc('get_event_status');
- if(error)return;
+ if(error||!s||!s.enemy){$('eventboss').innerHTML='<div class="small">🌑 Acara mingguan tidak dapat dimuatkan. Tarik untuk segar semula, atau cuba lagi sebentar.</div>';return;}
  lencanaTab('arena','acara',!!s.active);
  const e=s.enemy,lv=dash?dash.character.level:1,locked=e.level>lv+2;
+ const eff=Math.max(e.level,lv+2),dl=eff-e.level;
+ const ehp=Math.round(e.hp*(1+0.10*dl)+18*dl),eatk=e.attack+Math.round(2.4*dl),edef=e.defense+Math.round(1.7*dl);
  $('eventboss').innerHTML=s.active
   ?`<div class="item">${SPRITE_MUSUH[e.code]?`<span class="ava-kecil"><img src="${SPRITE_MUSUH[e.code]}" alt=""></span>`:''}<div class="info"><b>${e.icon} ${esc(e.name)}</b>
     <span class="small">👑 BOSS ACARA • Tahap ${e.level} • Sabtu dan Ahad sahaja</span>
