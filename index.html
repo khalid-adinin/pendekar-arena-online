@@ -2110,16 +2110,16 @@ id:[
 en:[
 ['Assalamualaikum, my student','I am your Guru. Follow me, and we shall walk this gelanggang one place at a time. You need tap nothing, let me show you.'],
 ['Bars of Life, Energy, and XP','Red is life, blue is energy for battle, purple is XP, the experience that raises your level. Energy returns on its own, so you need not watch your phone at all hours.'],
-['Quick Buttons','Here you restore life and use herbs and tonics with a single tap, without entering another menu.'],
+['Quick Buttons','Here you refill energy and restore life, with the coin price shown on the button. Herbs and tonics are one tap too, without entering another menu.'],
 ['⚔️ The Gelanggang','Here the pendekar is tested. Three choices of opponent await you.'],
 ['Fight NPCs','Training foes matched to your difficulty. Here you gather XP, coins, and herbs each day.'],
 ['Fight Bosses','Great foes, great rewards. Do not rush, build your strength before you challenge them.'],
-['Shadow Duels','Test your build against the shadow of another pendekar, with nothing to lose.'],
+['Admin Shadows','Challenge the shadows of the Founder and Co Founder at level ∞. Win or lose, you earn +5000 XP once a week. No risk, great reward.'],
 ['🧘 Your turn: tap Pertapaan','Training raises strength (ATK attack, DEF defence) and XP. A little each day is better than forcing yourself.'],
 ['📜 Daily Missions','Small daily tasks of the perguruan, your school. Complete them, claim their rewards, and let none expire.'],
 ['🎒 Pendekar','Your own space: identity, gear, and the record of your journey.'],
 ['The Heirloom Chest','Jurus (special techniques), weapons, garments, and khadam (the companion beast who fights beside you) are kept here. Choose what best suits your aliran, your school of silat.'],
-['☯️ Your turn: tap Elements','The soul of this game. Fire, Water, Wind, Earth, and Lightning. Fire, for instance, is strong against Wind but weak against Water. Your build decides who you are.'],
+['☯️ Your turn: tap Elements','The soul of this game. Seven elements, seven perguruan: Bara Agung, Arus Embun, Bayu Gemerisik, Rimba Huni, Titah Halilintar, Bayang Gerhana, and Pendeta Purnama. Your build decides who you are.'],
 ['🎁 Collection','Achievements, titles, and boss trophies you have won are displayed here.'],
 ['🏪 The Shop','Buy gear and consumables with coins won in battle. Spend wisely.'],
 ['🏯 Your turn: tap Clan','A pendekar does not fight alone. A clan opens the Clan Boss, the clan shop, and chat among members.'],
@@ -2639,16 +2639,16 @@ function sorotPanduan(idx){
 const TOUR_GURU=[
  {pergi:"showTab('arena')",sel:'#dash',teks:[],tajuk:'Assalamualaikum, anak murid',desc:'Saya Guru anda. Ikut saya, kita keliling gelanggang ini satu persatu. Tidak perlu ketuk apa-apa, biar saya tunjukkan.'},
  {pergi:"showTab('arena')",sel:'#dash .bar',teks:[],tajuk:'Bar Nyawa, Tenaga dan XP',desc:'Merah itu nyawa, biru tenaga untuk berlawan, ungu itu XP, mata pengalaman untuk naik tahap. Tenaga pulih sendiri, anda tidak perlu menghadap telefon sepanjang masa.'},
- {pergi:"showTab('arena')",sel:'#dash button',teks:['Pulih'],tajuk:'Butang pantas',desc:'Di sini anda pulihkan nyawa dan guna herba serta ramuan dengan satu ketuk, tanpa masuk menu lain.'},
+ {pergi:"showTab('arena')",sel:'.butang-pantas',teks:[],tajuk:'Butang pantas',desc:'Di sini anda isi tenaga dan pulihkan nyawa, harga syiling terpapar pada butang. Herba dan ramuan juga satu ketuk sahaja, tanpa masuk menu lain.'},
  {pergi:"showTab('arena')",sel:'[data-tab="arena"]',teks:[],tajuk:'⚔️ Gelanggang',desc:'Di sinilah pendekar diuji. Tiga pilihan lawan menanti anda.'},
  {pergi:"showTab('arena')",sel:'#tab-arena button',teks:['NPC','Normal'],tajuk:'Lawan NPC',desc:'Musuh latihan mengikut tahap kesukaran. Di sinilah anda kumpul XP (mata pengalaman), syiling dan herba setiap hari.'},
  {pergi:"showTab('arena')",sel:'#tab-arena button',teks:['Bos','Boss'],tajuk:'Lawan Bos',desc:'Musuh besar, hadiah besar. Jangan gopoh, bina kekuatan dahulu sebelum mencabar mereka.'},
- {pergi:"showTab('arena')",sel:'#tab-arena button',teks:['Duel','Bayangan'],tajuk:'Duel Bayangan',desc:'Uji binaan anda melawan bayangan pendekar lain, tanpa risiko kehilangan apa-apa.'},
+ {pergi:"showTab('arena')",sel:'#tab-arena button',teks:['Duel','Bayangan'],tajuk:'Bayangan Admin',desc:'Cabar bayangan Founder dan Co Founder tahap ∞. Menang atau kalah, anda dapat +5000 XP sekali seminggu. Tiada risiko, ganjaran besar.'},
  {pergi:"showTab('arena')",ketuk:true,sel:'[data-tab="train"]',teks:[],tajuk:'🧘 Giliran anda: ketuk Pertapaan',desc:'Latihan menaikkan kekuatan (ATK serangan, DEF pertahanan) dan XP. Sedikit setiap hari lebih baik daripada memaksa diri.'},
  {pergi:"showTab('train');showPilihan('tapa','misi')",sel:'[data-tapa="misi"]',teks:[],tajuk:'📜 Misi Harian',desc:'Tugas kecil perguruan setiap hari. Siapkan, tuntut ganjarannya, jangan biarkan luput.'},
  {pergi:"showTab('pendekar');showProfTab('profil')",sel:'[data-tab="pendekar"]',teks:[],tajuk:'🎒 Pendekar',desc:'Ruang diri anda: identiti, kelengkapan dan catatan perjalanan.'},
  {pergi:"showTab('pendekar');showProfTab('profil')",sel:'[data-peti="jurus"]',teks:[],tajuk:'Peti Pusaka',desc:'Jurus (serangan istimewa), senjata, persalinan dan khadam (haiwan pendamping yang membantu bertarung) tersimpan di sini. Pilih yang paling serasi dengan aliran, iaitu gaya persilatan anda.'},
- {pergi:"showTab('pendekar');showProfTab('profil')",ketuk:true,sel:'[data-prof="unsur"]',teks:[],tajuk:'☯️ Giliran anda: ketuk Elemen',desc:'Jiwa permainan ini. Api, Air, Angin, Tanah dan Petir. Contohnya Api kuat melawan Angin tetapi lemah melawan Air. Binaan anda menentukan siapa anda.'},
+ {pergi:"showTab('pendekar');showProfTab('profil')",ketuk:true,sel:'[data-prof="unsur"]',teks:[],tajuk:'☯️ Giliran anda: ketuk Elemen',desc:'Jiwa permainan ini. Tujuh elemen, tujuh perguruan: Bara Agung, Arus Embun, Bayu Gemerisik, Rimba Huni, Titah Halilintar, Bayang Gerhana dan Pendeta Purnama. Binaan anda menentukan siapa anda.'},
  {pergi:"showTab('pendekar');showProfTab('koleksi')",sel:'[data-prof="koleksi"]',teks:[],tajuk:'🎁 Koleksi',desc:'Pencapaian, gelaran dan hadiah bos yang anda menangi akan terpamer di sini.'},
  {pergi:"showTab('bag')",sel:'[data-tab="bag"]',teks:[],tajuk:'🏪 Kedai',desc:'Beli kelengkapan dan barang pakai dengan syiling hasil kemenangan. Belanja dengan bijak.'},
  {pergi:"showTab('komuniti');showKomunitiTab('jaguh')",ketuk:true,sel:'[data-kom="clan"]',teks:[],tajuk:'🏯 Giliran anda: ketuk Clan',desc:'Pendekar tidak berjuang sendirian. Clan membuka Boss Clan, kedai clan dan sembang sesama ahli.'},
@@ -2678,7 +2678,7 @@ function langkahTour(i){clearTimeout(window.tourTimer);const ps=$('panel-setting
  bar.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
   <b style="color:#f5c542">🧙 Tour Guru ${i+1}/${TOUR_GURU.length}</b>
   <button class="alt" style="padding:4px 12px;width:auto" onclick="tourSelesai()">Langkau</button></div>
-  <div style="height:6px;background:#00000055;border-radius:3px;margin:6px 0;overflow:hidden"><div id="tour-prog" style="height:6px;width:0;background:#f5c542;transition:width ${Math.max(9,Math.min(22,4+(t.tajuk+' '+t.desc).split(/\s+/).length*0.52))}s linear"></div></div>
+  <div style="height:6px;background:#00000055;border-radius:3px;margin:6px 0;overflow:hidden"><div id="tour-prog" style="height:6px;width:0;background:#f5c542;transition:width ${t.ketuk?20:Math.max(6,Math.min(12,2.5+(t.tajuk+' '+t.desc).split(/\s+/).length*0.3))}s linear"></div></div>
   <b>${t.tajuk}</b><div class="small">${t.desc}</div>
   ${t.ketuk?'<button style="margin-top:6px;opacity:.55" disabled>👆 Ketuk butang bercahaya di atas</button>':`<button style="margin-top:6px" onclick="langkahTour(${i+1})">${i===TOUR_GURU.length-1?'Mula Bermain':'Seterusnya'} →</button>`}`;
  requestAnimationFrame(()=>{const p=document.getElementById('tour-prog');if(p)p.style.width='100%';});
@@ -2686,7 +2686,7 @@ function langkahTour(i){clearTimeout(window.tourTimer);const ps=$('panel-setting
   const el=els.find(e=>t.teks.some(x=>e.textContent.includes(x)))||els[0];
   sorotEl(el);
   if(t.ketuk&&el)el.addEventListener('click',()=>setTimeout(()=>langkahTour(i+1),700),{once:true});},450);
- if(!t.ketuk)window.tourTimer=setTimeout(()=>langkahTour(i+1),Math.max(9000,Math.min(22000,4000+(t.tajuk+' '+t.desc).split(/\s+/).length*520)));}
+ window.tourTimer=setTimeout(()=>langkahTour(i+1),t.ketuk?20000:Math.max(6000,Math.min(12000,2500+(t.tajuk+' '+t.desc).split(/\s+/).length*300)));}
 function renderPanduan(){
  if(!dash)return;const c=dash.character;
   if((c.level||1)<=3&&localStorage.getItem('tour_guru_'+c.id)!=='1'&&window.tourIdx===undefined){const sambung=parseInt(localStorage.getItem('tour_idx_'+c.id)||'0');window.tourIdx=sambung;const ps2=$('panel-setting');if(ps2)ps2.classList.add('hidden');langkahTour(sambung);return;}
