@@ -45,6 +45,13 @@
 .arena25 #arena-fx.pop{animation:fx25 .7s ease}
 .arena25.gegar{animation:gegar25 .45s ease}
 .arena25 .kawal25{position:absolute;top:6px;right:6px;z-index:6;display:flex;gap:5px}
+#kawal-luar{display:flex;gap:6px;justify-content:center;margin:6px 0}
+#kawal-luar button{width:auto;padding:6px 12px;font-size:12px}
+.sepanduk-kepala{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:8;background:rgba(20,10,0,.82);color:#fff;font-weight:800;font-size:13px;padding:2px 10px;border-radius:999px;border:1.5px solid #d4a017;white-space:nowrap;pointer-events:none;animation:sepandukNaik 1.4s ease-out forwards}
+.sepanduk-kepala.kena{border-color:#ef4444;color:#fecaca}
+.sepanduk-kepala.kritikal{border-color:#facc15;color:#fde68a;font-size:15px}
+.sepanduk-kepala.baik{border-color:#22c55e;color:#bbf7d0}
+@keyframes sepandukNaik{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}18%{opacity:1;transform:translate(-50%,0) scale(1.08)}30%{transform:translate(-50%,-2px) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px)}}
 .arena25 .kawal25 button{width:auto;padding:5px 9px;font-size:11px}
 @keyframes bob25{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes undur25{0%{margin-right:0}35%{filter:brightness(2)}100%{margin-right:0}}
@@ -830,7 +837,7 @@ body.tema-cerah .baris-anda{background:#fde9c8!important;outline:2px solid #b453
  <div id="tab-fight" class="hidden">
   <div class="card"><h2><span id="fight-title">⚔️ GELANGGANG</span> <button class="alt butang-panduan" onclick="bukaPanduan('gelanggang')">❓ Panduan</button></h2>
    <div class="vs" id="vs">Tiada pertarungan aktif. Pilih lawan di tab Gelanggang.</div>
-   <div id="log"></div><div id="fight-ralat" class="hidden" style="background:#7f1d1d;border:1px solid #ef4444;border-radius:10px;padding:9px;margin:6px 0;font-weight:700"></div>
+   <div id="kawal-luar"></div><div id="log" class="hidden"></div><div id="fight-ralat" class="hidden" style="background:#7f1d1d;border:1px solid #ef4444;border-radius:10px;padding:9px;margin:6px 0;font-weight:700"></div>
    <div id="jurus-flex" class="hidden"><div class="jf-head"><b id="jf-title">⚡ Pilih Jurus</b><button class="alt" onclick="tutupJurusFlex()">✖ Tutup</button></div><div id="jurus-pilih" class="jf-grid"></div></div>
    <div id="aksi-flex" class="hidden"><div class="jf-head"><b id="aksi-title">Pilih</b><button class="alt" onclick="tutupAksiFlex()">✖ Tutup</button></div><div id="aksi-pilih" class="aksi-grid"></div></div>
    <div class="row">
@@ -1457,7 +1464,7 @@ function spritePendekar(elemen,opt){
  return `<svg class="sprite25" viewBox="0 0 100 110" aria-hidden="true">${badan}</svg>`;
 }
 function arena25HTML(){
- if(!arena25On)return '<div class="row" style="justify-content:flex-end"><button class="alt" style="width:auto;padding:5px 10px" onclick="toggleArena25()">🎬 Mod 2.5D</button></div>';
+ if(!arena25On)return '';
  const lambang={'Buah Pukul':'👊','Tempur':'⚔️','Batin':'🔮','Kaki':'🦵','Tangan':'🖐️'};
  const c=dash.character,ikon=Object.keys(lambang).find(k=>(c.aliran||'').includes(k));
  const musuh=(gelanggangData||[]).find(e=>e.code===match.enemy_code)||(gelanggangData||[]).find(e=>e.name===match.opponent_name);
@@ -1475,14 +1482,36 @@ function arena25HTML(){
  return `<div class="arena25 tema-${tema}${match.status==='won'?' menang':match.status==='lost'?' kalah':''}${window.bossMasuk?' masuk-bos':''}" id="arena25">
   <div class="lapis gunung">${latar[0]}</div><div class="lapis istana">${latar[1]}</div><div class="lantai"></div>
   <div class="label-alam">${latar[2]}</div>
-  <div class="kawal25"><button class="alt ${autoLawanOn?'auto-hidup':''}" onclick="toggleAutoLawan()">🤖 Auto ${autoLawanOn?'HIDUP':'MATI'}</button><button class="alt" onclick="toggleBunyi()">🔊 Bunyi ${bunyiOn?'HIDUP':'MATI'}</button><button class="alt" onclick="toggleArena25()">Mod Klasik</button></div>
   ${pengiring}
   <div class="token" id="tok-saya"><span class="aura25${auraPenuh?' penuh':''}${elemenKedua?' aura-dua':''}" style="--aura:${warnaAura[elemenUtama]};--aura2:${elemenKedua?warnaAura[elemenKedua]:warnaAura[elemenUtama]}"></span><div class="badan badan-sprite">${c.avatar_key==='admin_black_gold'?'<img class="sprite-img" src="'+(c.gender==='perempuan'?AVATAR_ADMIN.perempuan:AVATAR_ADMIN.lelaki)+'" alt="">':spritePendekar(ALIRAN_UNSUR[c.aliran]||elemenUtama,{elemen2:elemenKedua})}</div><div class="bayang"></div></div>
   <div class="token musuh${bos?' bos':''}${bayangan?' bayangan':''}${['Founder (KA)','Co Founder (SSS)'].includes(match.opponent_name)?' admin-bayangan':''}" id="tok-musuh"><div class="badan badan-sprite">${spritePendekar(bayangan?'kegelapan':(musuh&&musuh.unsur),{arah:'kiri',gaya:bayangan?'bayangan':bos?'bos':'musuh',ikon:musuh&&musuh.icon,kod:match.enemy_code})}</div><div class="bayang"></div></div>
   ${match.status==='won'?`<div class="ganjaran25">🪙 +${match.reward_coins||0}</div><div class="ganjaran25 xp">⭐ +${match.reward_xp||0} XP</div>`:''}
   <div id="arena-fx">💥</div></div>`;
 }
-function animArena(action,logBaru,kenaSaya,kenaMusuh){
+window.poseAda={};
+function kunciPoseSaya(){const c=dash&&dash.character;if(!c)return null;
+ return c.avatar_key==='admin_black_gold'?(c.gender==='perempuan'?'admin_perempuan':'admin_lelaki'):ALIRAN_UNSUR[c.aliran];}
+function kunciPoseMusuh(){if(!match)return null;
+ if(match.opponent_name==='Founder (KA)')return 'admin_lelaki';
+ if(match.opponent_name==='Co Founder (SSS)')return 'admin_perempuan';
+ return null;}
+function tukarPose(token,kunci,pose,ms){
+ if(!token||!kunci)return;const img=token.querySelector('.sprite-img');if(!img)return;
+ const senarai=Array.isArray(pose)?pose:[pose];
+ const cuba=i=>{if(i>=senarai.length)return;
+  const src='assets/pose/'+kunci+'_'+senarai[i]+'.webp';
+  const pasang=()=>{const asal=img.dataset.poseAsal||img.src;img.dataset.poseAsal=asal;img.src=src;
+   if(ms)setTimeout(()=>{if(img.src.endsWith(src))img.src=asal;},ms);};
+  if(window.poseAda[src]===true)return pasang();
+  if(window.poseAda[src]===false)return cuba(i+1);
+  const pra=new Image();pra.onload=()=>{window.poseAda[src]=true;pasang();};
+  pra.onerror=()=>{window.poseAda[src]=false;cuba(i+1);};pra.src=src;};
+ cuba(0);}
+function sepandukKepala(token,teks,kelas){
+ if(!token||!teks)return;const sp=document.createElement('span');
+ sp.className='sepanduk-kepala '+(kelas||'');sp.textContent=teks;token.appendChild(sp);
+ setTimeout(()=>sp.remove(),1450);}
+function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh){
  if(!arena25On)return;
  const saya=$('tok-saya'),musuh=$('tok-musuh'),fx=$('arena-fx'),stage=$('arena25');
  if(!saya||!musuh)return;
@@ -1500,16 +1529,19 @@ function animArena(action,logBaru,kenaSaya,kenaMusuh){
   khadamTok.classList.add('melindung');saya.classList.add('perisai25');
   setTimeout(()=>{khadamTok.classList.remove('melindung');saya.classList.remove('perisai25');},1100);
  }
- else if(action==='tangkis'){saya.classList.add('perisai25');pop();setTimeout(()=>saya.classList.remove('perisai25'),900);}
+ else if(action==='tangkis'){saya.classList.add('perisai25');pop();tukarPose(saya,kunciPoseSaya(),'tangkis',1000);sepandukKepala(saya,'🛡️ Tangkis','baik');setTimeout(()=>saya.classList.remove('perisai25'),900);}
  else if(['attack','skill','jurus_gelaran'].includes(action)){
-  saya.classList.add('meluru');const imgSaya=saya.querySelector('.sprite-img');const elSaya=dash&&dash.character?(dash.character.avatar_key==='admin_black_gold'?(dash.character.gender==='perempuan'?'admin_perempuan':'admin_lelaki'):ALIRAN_UNSUR[dash.character.aliran]):null;if(imgSaya&&elSaya&&SPRITE_SERANG[elSaya]){const asal=imgSaya.src;imgSaya.src=SPRITE_SERANG[elSaya];setTimeout(()=>{imgSaya.src=asal;},700);}if(action!=='attack'){saya.classList.add('jurus-pose');const warnaFx={api:'#f97316',air:'#38bdf8',tanah:'#a3e635',angin:'#2dd4bf',petir:'#facc15',cahaya:'#fef08a',kegelapan:'#a855f7'};const unsurJurus=jurus?jurus.unsur:null;if(imgSaya&&unsurJurus)imgSaya.style.filter='drop-shadow(0 0 16px '+warnaFx[unsurJurus]+') saturate(1.5)';const stageFx=$('arena25');if(stageFx&&unsurJurus){const p=document.createElement('span');p.className='projektil-unsur';p.textContent=fxIkon;p.style.textShadow='0 0 16px '+warnaFx[unsurJurus]+',0 0 30px '+warnaFx[unsurJurus];stageFx.appendChild(p);setTimeout(()=>p.remove(),600);if(jurus&&jurus.unsur2){const p2=document.createElement('span');p2.className='projektil-unsur';p2.textContent=fxMap[jurus.unsur2]||'✨';p2.style.textShadow='0 0 16px '+warnaFx[jurus.unsur2]+',0 0 30px '+warnaFx[jurus.unsur2];p2.style.animationDelay='.18s';p2.style.bottom='70px';stageFx.appendChild(p2);setTimeout(()=>p2.remove(),800);if(imgSaya)imgSaya.style.filter='drop-shadow(0 0 14px '+warnaFx[unsurJurus]+') drop-shadow(0 0 22px '+warnaFx[jurus.unsur2]+') saturate(1.6)';}}if(jurus&&jurus.unsur2&&stageFx){const sp=document.createElement('div');sp.className='sepanduk-jurus';sp.textContent=(fxMap[unsurJurus]||'')+(fxMap[jurus.unsur2]||'')+' '+jurus.name;stageFx.appendChild(sp);setTimeout(()=>sp.remove(),950);}setTimeout(()=>{if(imgSaya)imgSaya.style.filter='';},750);}setTimeout(()=>saya.classList.remove('jurus-pose'),750);if(kenaSaya)setTimeout(()=>{musuh.classList.add('meluru');setTimeout(()=>musuh.classList.remove('meluru'),600);},650);
-  setTimeout(()=>{pop();if(kenaMusuh)musuh.classList.add('terundur');if(stage&&(action==='skill'||logBaru.includes('KRITIKAL')))stage.classList.add('gegar');},300);
+  saya.classList.add('meluru');if(action==='skill')tukarPose(saya,kunciPoseSaya(),jurus&&jurus.unsur2?['gabungan','jurus']:['jurus'],850);if(action==='jurus_gelaran')tukarPose(saya,kunciPoseSaya(),['gelaran','jurus'],950);const imgSaya=saya.querySelector('.sprite-img');const elSaya=dash&&dash.character?(dash.character.avatar_key==='admin_black_gold'?(dash.character.gender==='perempuan'?'admin_perempuan':'admin_lelaki'):ALIRAN_UNSUR[dash.character.aliran]):null;if(action==='attack'&&imgSaya&&elSaya&&SPRITE_SERANG[elSaya]){const asal=imgSaya.src;imgSaya.src=SPRITE_SERANG[elSaya];setTimeout(()=>{imgSaya.src=asal;},700);}if(action!=='attack'){saya.classList.add('jurus-pose');const warnaFx={api:'#f97316',air:'#38bdf8',tanah:'#a3e635',angin:'#2dd4bf',petir:'#facc15',cahaya:'#fef08a',kegelapan:'#a855f7'};const unsurJurus=jurus?jurus.unsur:null;if(imgSaya&&unsurJurus)imgSaya.style.filter='drop-shadow(0 0 16px '+warnaFx[unsurJurus]+') saturate(1.5)';const stageFx=$('arena25');if(stageFx&&unsurJurus){const p=document.createElement('span');p.className='projektil-unsur';p.textContent=fxIkon;p.style.textShadow='0 0 16px '+warnaFx[unsurJurus]+',0 0 30px '+warnaFx[unsurJurus];stageFx.appendChild(p);setTimeout(()=>p.remove(),600);if(jurus&&jurus.unsur2){const p2=document.createElement('span');p2.className='projektil-unsur';p2.textContent=fxMap[jurus.unsur2]||'✨';p2.style.textShadow='0 0 16px '+warnaFx[jurus.unsur2]+',0 0 30px '+warnaFx[jurus.unsur2];p2.style.animationDelay='.18s';p2.style.bottom='70px';stageFx.appendChild(p2);setTimeout(()=>p2.remove(),800);if(imgSaya)imgSaya.style.filter='drop-shadow(0 0 14px '+warnaFx[unsurJurus]+') drop-shadow(0 0 22px '+warnaFx[jurus.unsur2]+') saturate(1.6)';}}if(jurus&&jurus.unsur2&&stageFx){const sp=document.createElement('div');sp.className='sepanduk-jurus';sp.textContent=(fxMap[unsurJurus]||'')+(fxMap[jurus.unsur2]||'')+' '+jurus.name;stageFx.appendChild(sp);setTimeout(()=>sp.remove(),950);}setTimeout(()=>{if(imgSaya)imgSaya.style.filter='';},750);}setTimeout(()=>saya.classList.remove('jurus-pose'),750);if(kenaSaya)setTimeout(()=>{musuh.classList.add('meluru');setTimeout(()=>musuh.classList.remove('meluru'),600);},650);
+  setTimeout(()=>{pop();if(kenaMusuh){musuh.classList.add('terundur');tukarPose(musuh,kunciPoseMusuh(),'terkena',800);sepandukKepala(musuh,(logBaru.includes('KRITIKAL')?'💥 KRITIKAL ':'')+'-'+(dmgMusuh||''),logBaru.includes('KRITIKAL')?'kritikal':'kena');}if(stage&&(action==='skill'||logBaru.includes('KRITIKAL')))stage.classList.add('gegar');},300);
   setTimeout(()=>{saya.classList.remove('meluru');musuh.classList.remove('terundur');if(stage)stage.classList.remove('gegar');},850);
  }
  if(kenaSaya&&action!=='tangkis'){
-  setTimeout(()=>{musuh.classList.add('meluru');setTimeout(()=>{if(fx){fx.textContent='💢';fx.classList.remove('pop');void fx.offsetWidth;fx.classList.add('pop');}saya.classList.add('terundur');},300);
+  setTimeout(()=>{musuh.classList.add('meluru');setTimeout(()=>{if(fx){fx.textContent='💢';fx.classList.remove('pop');void fx.offsetWidth;fx.classList.add('pop');}saya.classList.add('terundur');tukarPose(saya,kunciPoseSaya(),'terkena',800);sepandukKepala(saya,'-'+(dmgSaya||''),'kena');},300);
   setTimeout(()=>{musuh.classList.remove('meluru');saya.classList.remove('terundur');},850);},950);
  }
+ if(match&&match.status==='won')setTimeout(()=>{tukarPose(saya,kunciPoseSaya(),'menang',0);sepandukKepala(saya,'🏆 Menang','baik');},1000);
+ if(match&&match.status==='lost')setTimeout(()=>{tukarPose(saya,kunciPoseSaya(),'kalah',0);sepandukKepala(saya,'💀 Kalah','kena');},1000);
+ if(match&&(match.status==='retreated'||action==='retreat'))setTimeout(()=>{tukarPose(saya,kunciPoseSaya(),'berundur',0);sepandukKepala(saya,'🏃 Berundur','');},600);
 }
 function renderMatch(){setTimeout(()=>{try{jadualAuto()}catch(e){}},50);
  if(!match)return;
@@ -1532,6 +1564,7 @@ function renderMatch(){setTimeout(()=>{try{jadualAuto()}catch(e){}},50);
   </div>`+arena25HTML();
  $('log').innerHTML=(match.log||[]).slice(-10).map(l=>`<div class="${logClass(l)}">${esc(l)}</div>`).join('');
  $('log').scrollTop=$('log').scrollHeight;
+ const kl=$('kawal-luar');if(kl)kl.innerHTML=`<button class="alt ${autoLawanOn?'auto-hidup':''}" onclick="toggleAutoLawan()">🤖 Auto ${autoLawanOn?'HIDUP':'MATI'}</button><button class="alt" onclick="toggleBunyi()">🔊 Bunyi ${bunyiOn?'HIDUP':'MATI'}</button><button class="alt" onclick="toggleArena25()">${arena25On?'Mod Klasik':'🎬 Mod 2.5D'}</button>`;
  $('btn-attack').disabled=match.status!=='active';
  $('btn-skill').disabled=match.status!=='active';
  const cG=dash.character, mata=[cG.unsur_api||0,cG.unsur_air||0,cG.unsur_tanah||0,cG.unsur_angin||0,cG.unsur_petir||0,cG.unsur_cahaya||0,cG.unsur_kegelapan||0].sort((a,b)=>b-a);
@@ -1636,7 +1669,7 @@ async function act(action){
  const logBaru=(match.log||[]).slice(-6).join(' ');
  const paneMusuh=$('pane-enemy'),paneSaya=$('pane-player');
  if(paneMusuh&&match.enemy_hp<hpMusuhLama)paneMusuh.classList.add(logBaru.includes('KRITIKAL')?'anim-crit':'anim-hit');
- animArena(action,logBaru,match.player_hp<hpSayaLama,match.enemy_hp<hpMusuhLama);
+ animArena(action,logBaru,match.player_hp<hpSayaLama,match.enemy_hp<hpMusuhLama,hpSayaLama-match.player_hp,hpMusuhLama-match.enemy_hp);
  if(match.enemy_hp<hpMusuhLama){const krit=logBaru.includes('KRITIKAL');bunyi(krit?'kritikal':'pukul');getar(krit?[70,40,90]:45);const st=$('arena25');if(st){st.classList.remove('gegar');void st.offsetWidth;st.classList.add('gegar');}}
  if(action==='tangkis'){bunyi('tangkis');getar(30);}
  else if(match.player_hp<hpSayaLama){bunyi('kena');getar([50,40,50]);}
