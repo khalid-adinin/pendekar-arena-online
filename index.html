@@ -2501,8 +2501,10 @@ async function claimClanDaily(){
  refreshDash();loadClanDaily();
 }
 async function loadClanShop(){
- const{data:s}=await sb.rpc('get_clan_shop');
- if(!s){$('clanshop').innerHTML='';return;}
+ const{data:s,error}=await sb.rpc('get_clan_shop');
+ if(error||!s){$('clanshop').innerHTML=`<h2 style="margin-top:14px">🏪 Kedai Clan</h2>
+  <div class="small">Kedai Clan hanya terbuka untuk ahli clan. Sertai clan dahulu di tab Ahli, kemudian buff clan boleh dibeli dari tabung clan di sini.</div>
+  <button style="margin-top:8px" onclick="showClanTab('ahli')">👥 Pergi Tab Ahli, Sertai Clan</button>`;return;}
  const active=t=>{const b=s.buffs.find(x=>x.buff_type===t);
   return b?' • ✅ aktif sampai '+new Date(b.expires_at).toLocaleString('ms-MY'):'';};
  $('clanshop').innerHTML=`<h2 style="margin-top:14px">🏪 Kedai Clan</h2>
@@ -2721,12 +2723,12 @@ function langkahTour(i){clearTimeout(window.tourTimer);const ps=$('panel-setting
  let bar=document.getElementById('panduan-bar');
  if(!bar){bar=document.createElement('div');bar.id='panduan-bar';document.body.appendChild(bar);}
  document.body.style.paddingBottom='270px';
- bar.style.cssText='position:fixed;left:10px;right:10px;bottom:76px;z-index:60;background:linear-gradient(135deg,#3a2a05,#1c1503);border:1.5px solid #d4a017;border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.6)';
+ bar.style.cssText='position:fixed;left:10px;right:10px;bottom:76px;z-index:60;background:linear-gradient(135deg,#3a2a05,#1c1503);border:1.5px solid #d4a017;border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.6);color:#fff7e0';
  bar.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
   <b style="color:#f5c542">🧙 Tour Guru ${i+1}/${TOUR_GURU.length}</b>
   <button class="alt" style="padding:4px 12px;width:auto" onclick="tourSelesai()">Langkau</button></div>
   <div style="height:6px;background:#00000055;border-radius:3px;margin:6px 0;overflow:hidden"><div id="tour-prog" style="height:6px;width:0;background:#f5c542;transition:width ${t.ketuk?20:Math.max(6,Math.min(12,2.5+(t.tajuk+' '+t.desc).split(/\s+/).length*0.3))}s linear"></div></div>
-  <b>${t.tajuk}</b><div class="small">${t.desc}</div>
+  <b style="color:#ffffff;font-size:15px">${t.tajuk}</b><div style="color:#f7ead0;font-size:13.5px;line-height:1.5;margin-top:2px">${t.desc}</div>
   ${t.ketuk?'<button style="margin-top:6px;opacity:.55" disabled>👆 Ketuk butang bercahaya di atas</button>':`<button style="margin-top:6px" onclick="langkahTour(${i+1})">${i===TOUR_GURU.length-1?'Mula Bermain':'Seterusnya'} →</button>`}`;
  requestAnimationFrame(()=>{const p=document.getElementById('tour-prog');if(p)p.style.width='100%';});
  setTimeout(()=>{const els=[...document.querySelectorAll(t.sel)];
@@ -2754,12 +2756,12 @@ function renderPanduan(){
   return;
  }
  document.body.style.paddingBottom='270px';
- bar.style.cssText='position:fixed;left:10px;right:10px;bottom:76px;z-index:60;background:linear-gradient(135deg,#3a2a05,#1c1503);border:1.5px solid #d4a017;border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.6)';
+ bar.style.cssText='position:fixed;left:10px;right:10px;bottom:76px;z-index:60;background:linear-gradient(135deg,#3a2a05,#1c1503);border:1.5px solid #d4a017;border-radius:14px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.6);color:#fff7e0';
  bar.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
   <b style="color:#f5c542;white-space:nowrap">🧭 Panduan Pendekar ${idx+1}/${langkah.length}</b>
   <button class="alt" style="padding:4px 12px;width:auto" onclick="window.panduanKecil=true;sessionStorage.setItem('panduanKecil','1');renderPanduan()">Kecilkan ▾</button></div>
   <div style="height:6px;background:#00000055;border-radius:3px;margin:6px 0"><div style="height:6px;width:${idx/langkah.length*100}%;background:#f5c542;border-radius:3px"></div></div>
-  <b>${l.tajuk}</b><div class="small">${l.desc}</div>
+  <b style="color:#ffffff;font-size:15px">${l.tajuk}</b><div style="color:#f7ead0;font-size:13.5px;line-height:1.5;margin-top:2px">${l.desc}</div>
   <button style="margin-top:6px" onclick="${l.pergi};window.panduanKecil=true;renderPanduan();setTimeout(()=>sorotPanduan(${idx}),500)">${l.butang} →</button>`;
 }
 async function finishTutorial(){
@@ -2888,6 +2890,8 @@ function showClanTab(name){try{localStorage.setItem('pa_last_clan',name);}catch(
  ['ahli','boss','kedai','sembang'].forEach(t=>$('clan-'+t).classList.toggle('hidden',t!==name));
  document.querySelectorAll('.subtabs button').forEach(b=>b.classList.toggle('active',b.dataset.clan===name));
  if(name==='sembang')loadClanChat();
+ if(name==='kedai')loadClanShop();
+ if(name==='boss'){loadClanBoss();loadClanDaily();}
 }
 const THEMES=['malam','cerah','emas','zamrud','nilam','delima','intan','klasik'];
 function applyTheme(mode){
