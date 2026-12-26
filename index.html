@@ -266,6 +266,13 @@
 @keyframes sepandukMasuk{0%{opacity:0;transform:translateX(-50%) translateY(-12px) scale(.85)}25%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.05)}70%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-8px)}}
 
 .gp-ikon::after{display:none!important}.gp-ikon img{position:relative;z-index:1}
+
+/* Audit kontras semua tema 26 Dis */
+.id-kad{color:var(--txt)}
+.id-kad .small{color:var(--mut);opacity:1}
+button.alt{color:#fff7e0}
+.prof-syiling{color:#713f12}
+#notif-admin .kotak{color:#2a1c05}
 </style><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pendekar Arena - RPG Silat Browser</title>
@@ -2890,8 +2897,6 @@ function showClanTab(name){try{localStorage.setItem('pa_last_clan',name);}catch(
  ['ahli','boss','kedai','sembang'].forEach(t=>$('clan-'+t).classList.toggle('hidden',t!==name));
  document.querySelectorAll('.subtabs button').forEach(b=>b.classList.toggle('active',b.dataset.clan===name));
  if(name==='sembang')loadClanChat();
- if(name==='kedai')loadClanShop();
- if(name==='boss'){loadClanBoss();loadClanDaily();}
 }
 const THEMES=['malam','cerah','emas','zamrud','nilam','delima','intan','klasik'];
 function applyTheme(mode){
