@@ -284,6 +284,9 @@ button.alt{background:#3f3427}button.green{background:var(--green)}button.red{ba
 .tabs{position:fixed;bottom:0;left:0;right:0;background:var(--nav);border-top:1px solid var(--border);display:flex;z-index:9}
 .tabs button{flex:1;background:none;color:var(--mut);font-size:11px;padding:10px 2px;border-radius:0;margin:0}
 .tabs button.active{color:var(--gold2)}
+.tabs button{position:relative}
+.tab-lencana{position:absolute;top:3px;right:calc(50% - 20px);width:10px;height:10px;border-radius:50%;background:#ef4444;border:2px solid var(--nav);box-shadow:0 0 6px rgba(239,68,68,.9);animation:lencanaDenyut 1.2s ease-in-out infinite}
+@keyframes lencanaDenyut{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
 #toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#000;color:#7CFC00;
  padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:130;max-width:92%;text-align:center}
 #log{background:#000;border-radius:10px;padding:10px;font-size:14px;min-height:90px;max-height:46vh;overflow-y:auto;line-height:1.55}
@@ -1675,10 +1678,12 @@ let trainCat='semua',trainData=[];
 async function loadMissions(){
  const{data,error}=await sb.rpc('get_my_missions');
  if(error)return;
- $('missions').innerHTML=data.map(m=>`<div class="item"><div class="info">
+ lencanaTab('train','misi',data.some(m=>m.claimable));
+ $('missions').innerHTML=data.map(m=>`<div class="item" ${m.claimable?'style="outline:2px solid #d4a017;border-radius:10px"':''}><div class="info">
   <b>${esc(m.title)}</b> <span class="small">${m.progress}/${m.target}</span>
+  <div style="height:7px;background:#00000033;border-radius:4px;margin:4px 0;overflow:hidden"><div style="height:7px;width:${Math.min(100,m.target?m.progress/m.target*100:0)}%;background:${m.claimed?'#22c55e':'linear-gradient(90deg,#b45309,#f5c542)'};border-radius:4px"></div></div>
   <div class="small">${esc(m.description)} Ganjaran ${m.reward_coins} syiling, ${m.reward_xp} XP</div></div>
-  <button ${m.claimable?'':'disabled'} onclick="claimMission('${m.code}')">${m.claimed?'✅ Dituntut':'Tuntut'}</button></div>`).join('');
+  <button ${m.claimable?'':'disabled'} onclick="claimMission('${m.code}')">${m.claimed?'✅ Dituntut':m.claimable?'🎁 Tuntut':'Tuntut'}</button></div>`).join('');
 }
 async function claimMission(code){
  const{error}=await sb.rpc('claim_mission',{p_mission_code:code});
@@ -2576,16 +2581,24 @@ async function setTitle(code){
  toast(code?'Gelaran dipakai!':'Gelaran ditanggalkan.');
  loadAchievements();loadBossCollection();loadLeaderboard();loadClanChat();
 }
+window.lencana={};
+function lencanaTab(tab,kunci,on){window.lencana[tab]=window.lencana[tab]||{};window.lencana[tab][kunci]=!!on;
+ const btn=document.querySelector('[data-tab="'+tab+'"]');if(!btn)return;
+ const ada=Object.values(window.lencana[tab]).some(Boolean);
+ let dot=btn.querySelector('.tab-lencana');
+ if(ada&&!dot){dot=document.createElement('span');dot.className='tab-lencana';btn.appendChild(dot);}
+ if(!ada&&dot)dot.remove();}
 async function loadDaily(){
  const{data:s,error}=await sb.rpc('get_daily_status');
  if(error)return;
  const nextDay=s.claimed_today?((s.streak-1)%7)+1:(s.streak%7)+1;
+ lencanaTab('arena','peti',!s.claimed_today);
  $('dailychest').innerHTML=`<div class="small">Streak semasa: 🔥 ${s.streak} hari. Log masuk berturut-turut untuk ganjaran lebih besar, kitaran 7 hari.</div>
   <div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap">`
   +s.rewards.map((r,i)=>`<div class="peti-hari" style="flex:1;min-width:62px;text-align:center;background:${i+1===nextDay?'#7c4a03':'#2c2115'};border-radius:10px;padding:8px 2px;${s.claimed_today&&i+1===nextDay?'opacity:.55':''}">
     <div class="small">Hari ${i+1}</div><b>🪙 ${r.coins}</b>${r.tokens?`<div class="small">🎟️ ${r.tokens}</div>`:''}</div>`).join('')
   +`</div>`
-  +(s.claimed_today?'<div class="small">✅ Peti hari ini sudah dituntut. Kembali esok untuk streak seterusnya.</div>'
+  +(s.claimed_today?`<div class="small">✅ Peti hari ini sudah dituntut. Esok Hari ${(nextDay%7)+1}: 🪙 ${s.rewards[nextDay%7].coins}${s.rewards[nextDay%7].tokens?' + 🎟️ '+s.rewards[nextDay%7].tokens:''}. Jangan putuskan streak 🔥</div>`
                    :'<button onclick="claimDaily()">🎁 Tuntut Peti Hari Ini</button>');
 }
 async function claimDaily(){
@@ -2598,6 +2611,7 @@ async function claimDaily(){
 async function loadEvent(){
  const{data:s,error}=await sb.rpc('get_event_status');
  if(error)return;
+ lencanaTab('arena','acara',!!s.active);
  const e=s.enemy,lv=dash?dash.character.level:1,locked=e.level>lv+2;
  $('eventboss').innerHTML=s.active
   ?`<div class="item">${SPRITE_MUSUH[e.code]?`<span class="ava-kecil"><img src="${SPRITE_MUSUH[e.code]}" alt=""></span>`:''}<div class="info"><b>${e.icon} ${esc(e.name)}</b>
