@@ -1589,7 +1589,7 @@ function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh){
   setTimeout(()=>{saya.classList.remove('meluru');musuh.classList.remove('terundur');if(stage)stage.classList.remove('gegar');},980);
  }
  if(kenaSaya&&action!=='tangkis'){
-  setTimeout(()=>{musuh.classList.add('sedia');setTimeout(()=>{musuh.classList.remove('sedia');musuh.classList.add('meluru');},120);setTimeout(()=>{if(fx){fx.textContent='💢';fx.classList.remove('pop');void fx.offsetWidth;fx.classList.add('pop');}saya.classList.add('terundur');tukarPose(saya,kunciPoseSaya(),'terkena',800);sepandukKepala(saya,'-'+(dmgSaya||''),'kena');},300);
+  musuh.classList.add('sedia');setTimeout(()=>{musuh.classList.remove('sedia');musuh.classList.add('meluru');setTimeout(()=>{if(fx){fx.textContent='💢';fx.classList.remove('pop');void fx.offsetWidth;fx.classList.add('pop');}saya.classList.add('terundur');tukarPose(saya,kunciPoseSaya(),'terkena',800);sepandukKepala(saya,'-'+(dmgSaya||''),'kena');},300);
   setTimeout(()=>{musuh.classList.remove('meluru');saya.classList.remove('terundur');},850);},950);
  }
  if(match&&match.status==='won')setTimeout(()=>{tukarPose(saya,kunciPoseSaya(),'menang',0);sepandukKepala(saya,'Menang','baik');},1000);
@@ -3163,7 +3163,19 @@ function renderUnsur(){
   $('unsurbuilder').innerHTML+=`<button style="margin-top:12px;width:100%" onclick="document.getElementById('sifat-flex').classList.toggle('hidden')">✨ Sifat Terbitan Pendekar</button>
    <div id="sifat-flex" class="hidden" onclick="if(event.target===this)this.classList.add('hidden')" style="position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px">
    <div style="width:min(460px,100%);max-height:86vh;overflow:auto;background:rgba(28,14,20,.5);backdrop-filter:blur(3px);border:2px solid rgba(245,158,11,.6);border-radius:18px;padding:14px;animation:sifatNaik .35s ease">
-   <style>@keyframes sifatNaik{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}</style>
+   <style>@keyframes sifatNaik{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+/* Baiki punca sebenar: peraturan lama dalam blok style kemudian menindih tampalan awal */
+.arena25 .nama25{display:block!important;height:auto!important}
+#aksi-flex,#jurus-flex{animation:none!important;opacity:1!important;transform:none!important}
+.sepanduk-kepala.kritikal{font-size:12.5px!important;padding:2px 8px!important}
+
+/* Saiz sprite kekal: ketinggian dikunci, lebar ikut pose, tiada skala pose */
+.arena25 .sprite-img{height:96px!important;width:auto!important;max-width:none!important;object-fit:contain!important;transform:none!important}
+.arena25 .token.meluru .sprite-img,.arena25 .token.jurus-pose .sprite-img{transform:none!important}
+.arena25 #tok-musuh.bos{transform:none!important}
+.arena25 #tok-musuh.bos.meluru{transform:translateX(max(-30vw,-132px))!important}
+.arena25 #tok-musuh.bos.sedia{transform:translateX(2vw)!important}
+</style>
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">✨ Sifat Terbitan Pendekar</b><button class="alt" style="width:auto;padding:6px 14px" onclick="document.getElementById('sifat-flex').classList.add('hidden')">Tutup</button></div>
    <div class="small" style="margin:4px 0">Terbit sendiri daripada mata elemen anda dan memberi bonus sebenar dalam pertarungan. Naikkan elemen, sifatnya naik.</div>`
    +sifat.map(s=>`<div style="border:1px solid rgba(245,158,11,.35);border-radius:10px;padding:8px;margin-top:8px;background:rgba(0,0,0,.35)">
