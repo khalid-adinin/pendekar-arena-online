@@ -1572,7 +1572,7 @@ function arena25HTML(){
   kunciP:kunciPoseSaya(),elemenP:susunan[0],
   kunciE:kunciPoseMusuh(),kodE:match.enemy_code,elemenE:bayangan?'kegelapan':(musuh&&musuh.unsur),
   namaP:c.nickname,namaE:match.opponent_name||'Musuh',
-  adaKhadam:!!(window.khadamEquipped||match.pet_name),status:match.status,hpP:match.player_hp,hpPMax:match.player_max_hp,enP:c.energy,enPMax:c.max_energy,hpE:match.enemy_hp,hpEMax:match.enemy_max_hp,turn:match.turn,pet:match.pet_name||''};
+  adaKhadam:!!(window.khadamEquipped||match.pet_name),kodKhadam:(window.khadamEquipped&&/^p_[a-z_]+$/.test(window.khadamEquipped.code||''))?window.khadamEquipped.code:null,status:match.status,hpP:match.player_hp,hpPMax:match.player_max_hp,enP:c.energy,enPMax:c.max_energy,hpE:match.enemy_hp,hpEMax:match.enemy_max_hp,turn:match.turn,pet:match.pet_name||''};
  if(match.status==='active'&&window.cv&&window.cv.tamat){window.cv=null;}
  setTimeout(mulaCanvasArena,0);
  return `<div class="arena25 tema-${tema}" id="arena25"><canvas id="arena-canvas" width="800" height="500"></canvas>
@@ -1666,8 +1666,7 @@ function cvLukis(now){
  const aura=CV_WARNA[info.elemenP]||'#f59e0b';
  ctx.save();ctx.globalAlpha=.28+.1*Math.sin(now/240);ctx.fillStyle=aura;
  ctx.beginPath();ctx.ellipse(235+st.p.x,330,86,118,0,0,7);ctx.fill();ctx.restore();
- if(info.adaKhadam){ctx.font='44px system-ui';ctx.textAlign='center';
-  ctx.fillText('🐾',120+st.petX,430+st.petY+Math.sin(now/200)*3);}
+ if(info.adaKhadam){const ki=info.kodKhadam?cvImej('assets/khadam/'+info.kodKhadam+'_idle.webp'):null; if(ki&&ki.complete&&ki.naturalWidth){const kh=140,kw=kh*ki.naturalWidth/ki.naturalHeight;ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=8;ctx.shadowOffsetY=5;ctx.drawImage(ki,120+st.petX-kw/2,432+st.petY-kh+Math.sin(now/280)*3,kw,kh);ctx.restore();}else{ctx.font='44px system-ui';ctx.textAlign='center';ctx.fillText('🐾',120+st.petX,430+st.petY+Math.sin(now/200)*3);}}
  const lukisP=()=>cvLukisFighter(ctx,235+st.p.x,432+(st.p.pose==='idle'?idleP:0),1,st.p,cvSrcP(st.p.pose),now,false);
  const lukisE=()=>cvLukisFighter(ctx,565+st.e.x,432+(st.e.pose==='idle'?idleE:0),-1,st.e,cvSrcE(st.e.pose),now,info.bos);
  if(st.depan==='p'){lukisE();lukisP();}else{lukisP();lukisE();}
@@ -1742,7 +1741,7 @@ function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh){
    if(kenaMusuh){st.e.flash=1;st.e.pose='terkena';cvBanner(st.e,'-'+(dmgMusuh||''),'#fca5a5');setTimeout(()=>st.e.flash=0,180);}
    await cvTween(320,t=>{st.petX=300*(1-t);st.petY=0;});
    if(st.e.pose==='terkena')st.e.pose='idle';}
-  else if(action==='khadam_lindung'){st.p.shield=performance.now()+1100;cvBanner(st.p,'Khadam Lindung','#7dd3fc');await cvTunggu(700);}
+  else if(action==='khadam_lindung'){st.p.shield=performance.now()+1100;cvBanner(st.p,'Khadam Lindung','#7dd3fc');await cvTween(220,t=>{st.petX=78*t;st.petY=-26*Math.sin(Math.PI*t);});await cvTunggu(500);await cvTween(260,t=>{st.petX=78*(1-t);st.petY=0;});}
   else if(action==='tangkis'){st.p.pose='tangkis';st.p.shield=performance.now()+1200;
    cvBanner(st.p,'Tangkis','#7dd3fc');
    await cvMeluru(st.e,st.p,-1,profilE,'serang',false,0,false);
