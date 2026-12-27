@@ -12,7 +12,7 @@ button{flex:1 1 30%;padding:14px 6px;border:0;border-radius:12px;font-weight:900
 select{flex:1 1 100%;padding:12px;border-radius:12px;font-size:15px;font-weight:700}
 .small{font-size:12.5px;opacity:.85;text-align:center;margin-top:8px;line-height:1.5}
 </style></head><body>
-<h1>GELANGGANG CANVAS — UJIAN</h1>
+<h1>GELANGGANG CANVAS — UJIAN V2</h1>
 <canvas id="cv" width="800" height="500"></canvas>
 <div class="row"><select id="perguruan">
 <option value="cahaya">Pendeta Purnama (Cahaya)</option>
@@ -34,15 +34,15 @@ select{flex:1 1 100%;padding:12px;border-radius:12px;font-size:15px;font-weight:
 <script>
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const PROFIL={
- cahaya:{jarak:150,masa:300,lompat:0,condong:.10,warna:'#f59e0b',nama:'Titisan Cahaya'},
- api:{jarak:185,masa:230,lompat:-26,condong:.22,warna:'#f97316',nama:'Libasan Bara'},
- air:{jarak:160,masa:330,lompat:-14,condong:.12,warna:'#38bdf8',nama:'Pancaran Arus'},
- tanah:{jarak:140,masa:360,lompat:10,condong:.16,warna:'#a3e635',nama:'Hentaman Rimba'},
- angin:{jarak:175,masa:240,lompat:-85,condong:.06,warna:'#2dd4bf',nama:'Langkah Bayu'},
- petir:{jarak:195,masa:190,lompat:-40,condong:.18,warna:'#facc15',nama:'Panahan Halilintar'},
- kegelapan:{jarak:190,masa:210,lompat:-18,condong:.14,warna:'#a855f7',nama:'Tetakan Gerhana'}};
+ cahaya:{jarak:105,masa:300,lompat:0,condong:.10,warna:'#f59e0b',nama:'Titisan Cahaya'},
+ api:{jarak:125,masa:230,lompat:-26,condong:.22,warna:'#f97316',nama:'Libasan Bara'},
+ air:{jarak:112,masa:330,lompat:-14,condong:.12,warna:'#38bdf8',nama:'Pancaran Arus'},
+ tanah:{jarak:98,masa:360,lompat:10,condong:.16,warna:'#a3e635',nama:'Hentaman Rimba'},
+ angin:{jarak:120,masa:240,lompat:-85,condong:.06,warna:'#2dd4bf',nama:'Langkah Bayu'},
+ petir:{jarak:132,masa:190,lompat:-40,condong:.18,warna:'#facc15',nama:'Panahan Halilintar'},
+ kegelapan:{jarak:128,masa:210,lompat:-18,condong:.14,warna:'#a855f7',nama:'Tetakan Gerhana'}};
 // kalibrasi saiz badan setiap pose (idle ada ruang kosong, pose aksi penuh bingkai)
-const SKALA_POSE={idle:1,serang:.82,jurus:.68,tangkis:.9,terkena:.8,menang:1,berundur:.9};
+const SKALA_POSE={idle:1,serang:.82,jurus:.68,tangkis:.9,terkena:.8,menang:1,berundur:.9,kalah:.72};
 const cache={};
 function imej(src){if(!cache[src]){const i=new Image();i.src=src;cache[src]=i;}return cache[src];}
 function poseSrc(kunci,pose){
@@ -51,7 +51,7 @@ function poseSrc(kunci,pose){
 let sibuk=false;
 const P={x:0,y:0,pose:'idle',lean:0,flash:0};
 const E={x:0,y:0,pose:'idle',lean:0,flash:0};
-let shake=0,floaters=[],habuk=[],letup=[],banner=null,orb=null;
+let depan='p',shake=0,floaters=[],habuk=[],letup=[],banner=null,orb=null;
 const tunggu=ms=>new Promise(r=>setTimeout(r,ms));
 function tween(ms,fn){return new Promise(res=>{const mula=performance.now();
  const langkah=now=>{const t=Math.min(1,(now-mula)/ms);fn(t*t*(3-2*t));
@@ -65,9 +65,14 @@ function lukisLatar(now){
  g.addColorStop(0,'#7dd3fc');g.addColorStop(.55,'#bae6fd');g.addColorStop(.72,'#bbf7d0');g.addColorStop(1,'#365314');
  ctx.fillStyle=g;ctx.fillRect(0,0,800,500);
  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(690,72,34,0,7);ctx.fill();
- ctx.fillStyle='rgba(100,116,139,.55)';
- ctx.beginPath();ctx.moveTo(0,330);ctx.lineTo(150,190);ctx.lineTo(300,330);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.moveTo(430,330);ctx.lineTo(610,165);ctx.lineTo(800,330);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.75)';
+ [[120,84],[330,58],[560,96]].forEach(c=>{ctx.beginPath();ctx.ellipse(c[0],c[1],52,17,0,0,7);ctx.ellipse(c[0]+34,c[1]+4,38,13,0,0,7);ctx.fill();});
+ ctx.fillStyle='rgba(100,116,139,.38)';
+ ctx.beginPath();ctx.moveTo(0,352);ctx.quadraticCurveTo(170,205,360,352);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(400,352);ctx.quadraticCurveTo(610,180,800,352);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(22,101,52,.35)';
+ ctx.beginPath();ctx.moveTo(0,368);ctx.quadraticCurveTo(260,285,520,368);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(300,368);ctx.quadraticCurveTo(580,292,800,368);ctx.closePath();ctx.fill();
  ctx.fillStyle='rgba(21,101,52,.8)';
  for(let i=0;i<9;i++){const x=30+i*95,h=52+((i*37)%34);
   ctx.beginPath();ctx.moveTo(x,352);ctx.lineTo(x+22,352-h);ctx.lineTo(x+44,352);ctx.closePath();ctx.fill();}
@@ -101,8 +106,13 @@ function lukis(now){
  habuk=habuk.filter(h=>now-h.mula<620);
  habuk.forEach(h=>{const t=(now-h.mula)/620;ctx.save();ctx.globalAlpha=(1-t)*.5;
   ctx.fillStyle='#d6c48a';ctx.beginPath();ctx.arc(h.x+h.vx*t*40,h.y+h.vy*t*40,h.r*(1+t),0,7);ctx.fill();ctx.restore();});
- lukisFighter(235+P.x,432+(P.pose==='idle'?idleP:0),1,P,kunci,now);
- lukisFighter(565+E.x,432+(E.pose==='idle'?idleE:0),-1,E,'kegelapan',now);
+ const lukisP=()=>lukisFighter(235+P.x,432+(P.pose==='idle'?idleP:0),1,P,kunci,now);
+ const lukisE=()=>lukisFighter(565+E.x,432+(E.pose==='idle'?idleE:0),-1,E,'kegelapan',now);
+ if(depan==='p'){lukisE();lukisP();}else{lukisP();lukisE();}
+ if(P.pose==='tangkis'){ctx.save();ctx.strokeStyle='rgba(125,211,252,.9)';ctx.lineWidth=7;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(285,315,78,-1.15,1.15);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(285,315,66,-1.05,1.05);ctx.stroke();ctx.restore();}
  if(orb){const t=(now-orb.mula)/380;if(t>=1)orb=null;else{
   const x=orb.x0+(orb.x1-orb.x0)*t,y=300-Math.sin(Math.PI*t)*36;
   const og=ctx.createRadialGradient(x,y,2,x,y,30);
@@ -132,7 +142,7 @@ function lukis(now){
 }
 requestAnimationFrame(lukis);
 async function gerakSerang(A,D,arah,profil,poseA){
- A.pose=poseA;
+ depan=arah>0?'p':'e';A.pose=poseA;
  await tween(120,t=>{A.x=-arah*16*t;});
  semburHabuk(arah>0?235:565,7);
  await tween(profil.masa,t=>{A.x=arah*(-16+(profil.jarak+16)*t);
@@ -156,7 +166,7 @@ async function aksi(jenis){
    await gerakSerang(P,E,1,pr,'serang');
    await kena(E,565,'-24','#fca5a5',false);
    await undur(P,1);
-   await gerakSerang(E,P,-1,{jarak:170,masa:240,lompat:-20,condong:.16},'serang');
+   await gerakSerang(E,P,-1,{jarak:118,masa:240,lompat:-20,condong:.16},'serang');
    await kena(P,235,'-15','#fca5a5',false);
    await undur(E,-1);
   }else if(jenis==='jurus'){
@@ -166,22 +176,22 @@ async function aksi(jenis){
    await tunggu(380);
    await kena(E,565,'-45',pr.warna,true);
    await undur(P,1);
-   await gerakSerang(E,P,-1,{jarak:170,masa:240,lompat:-20,condong:.16},'serang');
+   await gerakSerang(E,P,-1,{jarak:118,masa:240,lompat:-20,condong:.16},'serang');
    await kena(P,235,'-11','#fca5a5',false);
    await undur(E,-1);
   }else if(jenis==='tangkis'){
    P.pose='tangkis';
-   await gerakSerang(E,P,-1,{jarak:185,masa:240,lompat:-20,condong:.16},'serang');
+   await gerakSerang(E,P,-1,{jarak:125,masa:240,lompat:-20,condong:.16},'serang');
    floater('Tangkis',235,205,'#86efac');kilat(300,300,'#7dd3fc',false);
    if(navigator.vibrate)navigator.vibrate(25);
    await tunggu(320);
    E.pose='terkena';await undur(E,-1);P.pose='idle';
   }else if(jenis==='menang'){
-   E.pose='terkena';await tunggu(350);E.pose='idle';
+   E.pose='terkena';await tunggu(350);E.pose='kalah';E.lean=.5;
    P.pose='menang';floater('Menang',235,205,'#86efac');
    floater('+70 Syiling',400,150,'#fde68a');floater('+94 XP',400,190,'#c4b5fd');
   }
  }finally{sibuk=false;}
 }
-function reset(){P.x=P.y=P.lean=0;E.x=E.y=E.lean=0;P.pose=E.pose='idle';floaters=[];banner=null;}
+function reset(){P.x=P.y=P.lean=0;E.x=E.y=E.lean=0;depan='p';P.pose=E.pose='idle';floaters=[];banner=null;}
 </script></body></html>
