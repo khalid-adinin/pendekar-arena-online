@@ -1654,8 +1654,10 @@ function cvLukis(now){
  ctx.clearRect(0,0,800,500);ctx.save();
  if(st.shake>.3){ctx.translate((Math.random()-.5)*st.shake,(Math.random()-.5)*st.shake);st.shake*=.82;}
  const langit={bayangan:['#17102e','#3b0764'],kayangan:['#1e3a5f','#7c4a21'],hard:['#3f1d1d','#7c2d12'],medium:['#164e3a','#365314'],acara:['#4a044e','#831843']}[info.tema]||['#1e3a5f','#7c4a21'];
+ const bgImg=cvImej('assets/latar/latar_'+info.tema+'.webp');
+ if(bgImg&&bgImg.complete&&bgImg.naturalWidth){ctx.drawImage(bgImg,0,0,800,500);}else{
  const g=ctx.createLinearGradient(0,0,0,500);g.addColorStop(0,langit[0]);g.addColorStop(.62,langit[1]);g.addColorStop(.63,'#3b2410');g.addColorStop(1,'#201305');
- ctx.fillStyle=g;ctx.fillRect(0,0,800,500);
+ ctx.fillStyle=g;ctx.fillRect(0,0,800,500);}
  ctx.fillStyle='rgba(255,255,255,.16)';
  ctx.beginPath();ctx.moveTo(0,315);ctx.lineTo(150,180);ctx.lineTo(300,315);ctx.lineTo(470,160);ctx.lineTo(640,315);ctx.lineTo(800,210);ctx.lineTo(800,315);ctx.closePath();ctx.fill();
  ctx.fillStyle='rgba(245,158,11,.85)';ctx.font='bold 19px system-ui';ctx.textAlign='center';
@@ -1666,10 +1668,10 @@ function cvLukis(now){
  const aura=CV_WARNA[info.elemenP]||'#f59e0b';
  ctx.save();ctx.globalAlpha=.28+.1*Math.sin(now/240);ctx.fillStyle=aura;
  ctx.beginPath();ctx.ellipse(235+st.p.x,330,86,118,0,0,7);ctx.fill();ctx.restore();
- if(info.adaKhadam){const ki=info.kodKhadam?cvImej('assets/khadam/'+info.kodKhadam+'_'+(st.petPose||'idle')+'.webp','assets/khadam/'+info.kodKhadam+'_idle.webp'):null; if(ki&&ki.complete&&ki.naturalWidth){const kh=140,kw=kh*ki.naturalWidth/ki.naturalHeight;ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=8;ctx.shadowOffsetY=5;ctx.drawImage(ki,120+st.petX-kw/2,432+st.petY-kh+Math.sin(now/280)*3,kw,kh);ctx.restore();}else{ctx.font='44px system-ui';ctx.textAlign='center';ctx.fillText('🐾',120+st.petX,430+st.petY+Math.sin(now/200)*3);}}
  const lukisP=()=>cvLukisFighter(ctx,235+st.p.x,432+(st.p.pose==='idle'?idleP:0),1,st.p,cvSrcP(st.p.pose),now,false);
  const lukisE=()=>cvLukisFighter(ctx,565+st.e.x,432+(st.e.pose==='idle'?idleE:0),-1,st.e,cvSrcE(st.e.pose),now,info.bos);
  if(st.depan==='p'){lukisE();lukisP();}else{lukisP();lukisE();}
+ if(info.adaKhadam){const ki=info.kodKhadam?cvImej('assets/khadam/'+info.kodKhadam+'_'+(st.petPose||'idle')+'.webp','assets/khadam/'+info.kodKhadam+'_idle.webp'):null; if(ki&&ki.complete&&ki.naturalWidth){const kh=140,kw=kh*ki.naturalWidth/ki.naturalHeight;ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=8;ctx.shadowOffsetY=5;ctx.drawImage(ki,120+st.petX-kw/2,432+st.petY-kh+Math.sin(now/280)*3,kw,kh);ctx.restore();}else{ctx.font='44px system-ui';ctx.textAlign='center';ctx.fillText('🐾',120+st.petX,430+st.petY+Math.sin(now/200)*3);}}
  if(st.fx&&st.fxT>now){ctx.font='64px system-ui';ctx.textAlign='center';ctx.fillText(st.fx,400,300);}
   // HUD atas: pemain kiri, musuh kanan
  if(!st.disp)st.disp={hpP:info.hpP,hpE:info.hpE,enP:info.enP};
