@@ -775,6 +775,14 @@ body.kurang-animasi #tab-fight>.card,body.kurang-animasi .jf-icon,body.kurang-an
 #kawal-luar{display:flex;gap:8px;margin-top:8px}
 #kawal-luar>button{flex:1 1 0;min-height:42px;margin:0!important}
 </style>
+
+<style>
+/* Baiki tindihan panel pilihan dengan butang melekat */
+#jurus-flex,#aksi-flex{bottom:178px!important;z-index:90!important}
+#tab-fight .row:last-of-type{z-index:10}
+.ganjaran25{top:112px!important}
+.ganjaran25.xp{top:150px!important}
+</style>
 </head><body class="tema-zamrud">
 <div id="toast"></div><div id="notif"></div>
 <div id="panel-setting" class="hidden"><h2 style="margin:2px 0 8px">⚙️ Setting Paparan</h2>
@@ -1629,7 +1637,7 @@ function cvLukis(now){
  ctx.fillStyle='rgba(255,255,255,.16)';
  ctx.beginPath();ctx.moveTo(0,315);ctx.lineTo(150,180);ctx.lineTo(300,315);ctx.lineTo(470,160);ctx.lineTo(640,315);ctx.lineTo(800,210);ctx.lineTo(800,315);ctx.closePath();ctx.fill();
  ctx.fillStyle='rgba(245,158,11,.85)';ctx.font='bold 19px system-ui';ctx.textAlign='center';
- ctx.fillText(info.latar.toUpperCase(),400,120);
+ ctx.fillText(info.latar.toUpperCase(),400,492);
  ctx.strokeStyle='rgba(245,158,11,.35)';ctx.lineWidth=3;
  ctx.beginPath();ctx.ellipse(400,438,330,42,0,0,7);ctx.stroke();
  const idleP=Math.sin(now/280)*4,idleE=Math.sin(now/280+2)*4;
@@ -1698,8 +1706,8 @@ function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh){
     await cvMeluru(st.e,st.p,-1,profilE,'serang',true,dmgSaya,false);}
   else if(kenaSaya&&match&&match.status==='active'){
    await cvMeluru(st.e,st.p,-1,profilE,'serang',true,dmgSaya,false);}
-  if(match&&match.status==='won'){st.tamat=true;st.e.pose='kalah';st.e.lean=.5;st.p.pose='menang';cvBanner(st.p,'Menang','#86efac');}
-  if(match&&match.status==='lost'){st.tamat=true;st.p.pose='kalah';st.p.lean=.5;st.e.pose='menang';cvBanner(st.p,'Kalah','#fca5a5');}
+  if(match&&match.status==='won'){st.tamat=true;st.e.pose='kalah';st.e.lean=.85;st.e.y=18;st.p.pose='menang';cvBanner(st.p,'Menang','#86efac');}
+  if(match&&match.status==='lost'){st.tamat=true;st.p.pose='kalah';st.p.lean=.85;st.p.y=18;st.e.pose='menang';cvBanner(st.p,'Kalah','#fca5a5');}
   if(match&&(match.status==='retreated'||action==='retreat')){st.tamat=true;st.p.pose='berundur';cvBanner(st.p,'Berundur','#e5e7eb');}
  })();
 }
