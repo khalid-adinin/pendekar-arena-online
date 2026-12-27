@@ -1668,10 +1668,20 @@ function cvLukis(now){
  const aura=CV_WARNA[info.elemenP]||'#f59e0b';
  ctx.save();ctx.globalAlpha=.28+.1*Math.sin(now/240);ctx.fillStyle=aura;
  ctx.beginPath();ctx.ellipse(235+st.p.x,330,86,118,0,0,7);ctx.fill();ctx.restore();
+ const lukisKesan=(nama,x,y,w,arah,alpha)=>{const im=cvImej('assets/kesan/'+nama+'.webp');if(!im||!im.complete||!im.naturalWidth)return;const h=w*im.naturalHeight/im.naturalWidth;ctx.save();ctx.globalAlpha=alpha==null?1:alpha;ctx.translate(x,y);ctx.scale(arah||1,1);ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();};
+ lukisKesan('kesan_aura_'+info.elemenP,235+st.p.x,438,200,1,.75+.2*Math.sin(now/240));
+ if(info.elemenE)lukisKesan('kesan_aura_'+info.elemenE,565+st.e.x,438,200,1,.6+.15*Math.sin(now/240+2));
+ if(Math.abs(st.p.x)>15)lukisKesan('kesan_debu',235+st.p.x-55,432,150,1,.9);
+ if(Math.abs(st.e.x)>15)lukisKesan('kesan_debu',565+st.e.x+55,432,150,-1,.9);
  const lukisP=()=>cvLukisFighter(ctx,235+st.p.x,432+(st.p.pose==='idle'?idleP:0),1,st.p,cvSrcP(st.p.pose),now,false);
  const lukisE=()=>cvLukisFighter(ctx,565+st.e.x,432+(st.e.pose==='idle'?idleE:0),-1,st.e,cvSrcE(st.e.pose),now,info.bos);
  if(st.depan==='p'){lukisE();lukisP();}else{lukisP();lukisE();}
  if(info.adaKhadam){const ki=info.kodKhadam?cvImej('assets/khadam/'+info.kodKhadam+'_'+(st.petPose||'idle')+'.webp','assets/khadam/'+info.kodKhadam+'_idle.webp'):null; if(ki&&ki.complete&&ki.naturalWidth){const kh=140,kw=kh*ki.naturalWidth/ki.naturalHeight;ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=8;ctx.shadowOffsetY=5;ctx.drawImage(ki,120+st.petX-kw/2,432+st.petY-kh+Math.sin(now/280)*3,kw,kh);ctx.restore();}else{ctx.font='44px system-ui';ctx.textAlign='center';ctx.fillText('🐾',120+st.petX,430+st.petY+Math.sin(now/200)*3);}}
+ if(st.p.shield>now)lukisKesan('kesan_perisai',300+st.p.x,330,150,1,.95);
+ if(st.e.shield>now)lukisKesan('kesan_perisai',500+st.e.x,330,150,-1,.95);
+ if(st.gelombang)lukisKesan('kesan_jurus_'+st.gelombang.elemen,st.gelombang.x,320,230,1,1);
+ if(st.e.flash)lukisKesan('kesan_kena',565+st.e.x,320,190,1,1);
+ if(st.p.flash)lukisKesan('kesan_kena',235+st.p.x,320,190,1,1);
  if(st.fx&&st.fxT>now){ctx.font='64px system-ui';ctx.textAlign='center';ctx.fillText(st.fx,400,300);}
   // HUD atas: pemain kiri, musuh kanan
  if(!st.disp)st.disp={hpP:info.hpP,hpE:info.hpE,enP:info.enP};
@@ -1751,6 +1761,7 @@ function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh){
   else if(['attack','skill','jurus_gelaran'].includes(action)){
    const pose=action==='attack'?'serang':'jurus';
    if(action!=='attack'&&jurus)cvBanner(st.p,jurus.name,CV_WARNA[jurus.unsur]||'#fbbf24');
+   if(action!=='attack'){const el=(jurus&&jurus.unsur)||window.cvInfo.elemenP;st.gelombang={elemen:el,x:300};cvTween(340,t=>{if(st.gelombang)st.gelombang.x=300+235*t;}).then(()=>{st.gelombang=null;});}
    await cvMeluru(st.p,st.e,1,profilP,pose,kenaMusuh,dmgMusuh,krit);
    if(kenaSaya&&match&&match.status==='active')
     await cvMeluru(st.e,st.p,-1,profilE,'serang',true,dmgSaya,false);}
