@@ -12,7 +12,7 @@ button{flex:1 1 30%;padding:14px 6px;border:0;border-radius:12px;font-weight:900
 select{flex:1 1 100%;padding:12px;border-radius:12px;font-size:15px;font-weight:700}
 .small{font-size:12.5px;opacity:.85;text-align:center;margin-top:8px;line-height:1.5}
 </style></head><body>
-<h1>GELANGGANG CANVAS — UJIAN V4</h1>
+<h1>GELANGGANG CANVAS — UJIAN V5</h1>
 <canvas id="cv" width="800" height="500"></canvas>
 <div class="row"><select id="perguruan">
 <option value="cahaya">Pendeta Purnama (Cahaya)</option>
@@ -42,16 +42,16 @@ const PROFIL={
  petir:{jarak:132,masa:190,lompat:-40,condong:.18,warna:'#facc15',nama:'Panahan Halilintar'},
  kegelapan:{jarak:128,masa:210,lompat:-18,condong:.14,warna:'#a855f7',nama:'Tetakan Gerhana'}};
 // kalibrasi saiz badan setiap pose (idle ada ruang kosong, pose aksi penuh bingkai)
-const SKALA_POSE={idle:1,serang:.82,jurus:.68,tangkis:.9,terkena:.8,menang:1,berundur:.9,kalah:.72};
+const SKALA_POSE={idle:1,serang:1,jurus:1,tangkis:1,terkena:1,menang:1,berundur:1,kalah:.72};
 const cache={};
 function imej(src){if(!cache[src]){const i=new Image();
  i.onerror=()=>{if(!i.dataset.fallback){i.dataset.fallback=1;
-  i.src=src.replace(/_(serang|jurus|tangkis|terkena|kalah|berundur)\.webp$/,'_menang.webp');}};
+  i.src=src.replace(/_(idle|serang|jurus|tangkis|terkena|kalah|berundur)\.webp$/,'_menang.webp');}};
  i.src=src;cache[src]=i;}return cache[src];}
 ['cahaya','api','air','tanah','angin','petir','kegelapan'].forEach(k=>
- ['menang','serang','jurus','tangkis','terkena','kalah','berundur'].forEach(p=>imej(poseSrc(k,p))));
+ ['idle','menang','serang','jurus','tangkis','terkena','kalah','berundur'].forEach(p=>imej(poseSrc(k,p))));
 function poseSrc(kunci,pose){
- if(pose==='idle')return 'assets/pose/'+kunci+'_menang.webp';
+ 
  return 'assets/pose/'+kunci+'_'+pose+'.webp';}
 let sibuk=false;
 const P={x:0,y:0,pose:'idle',lean:0,flash:0};
@@ -70,14 +70,9 @@ function lukisLatar(now){
  g.addColorStop(0,'#7dd3fc');g.addColorStop(.55,'#bae6fd');g.addColorStop(.72,'#bbf7d0');g.addColorStop(1,'#365314');
  ctx.fillStyle=g;ctx.fillRect(0,0,800,500);
  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(690,72,34,0,7);ctx.fill();
- ctx.fillStyle='rgba(255,255,255,.75)';
- [[120,84],[330,58],[560,96]].forEach(c=>{ctx.beginPath();ctx.ellipse(c[0],c[1],52,17,0,0,7);ctx.ellipse(c[0]+34,c[1]+4,38,13,0,0,7);ctx.fill();});
- ctx.fillStyle='rgba(100,116,139,.38)';
- ctx.beginPath();ctx.moveTo(0,352);ctx.quadraticCurveTo(170,205,360,352);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.moveTo(400,352);ctx.quadraticCurveTo(610,180,800,352);ctx.closePath();ctx.fill();
- ctx.fillStyle='rgba(22,101,52,.35)';
- ctx.beginPath();ctx.moveTo(0,368);ctx.quadraticCurveTo(260,285,520,368);ctx.closePath();ctx.fill();
- ctx.beginPath();ctx.moveTo(300,368);ctx.quadraticCurveTo(580,292,800,368);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(100,116,139,.55)';
+ ctx.beginPath();ctx.moveTo(0,330);ctx.lineTo(150,190);ctx.lineTo(300,330);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(430,330);ctx.lineTo(610,165);ctx.lineTo(800,330);ctx.closePath();ctx.fill();
  ctx.fillStyle='rgba(21,101,52,.8)';
  for(let i=0;i<9;i++){const x=30+i*95,h=52+((i*37)%34);
   ctx.beginPath();ctx.moveTo(x,352);ctx.lineTo(x+22,352-h);ctx.lineTo(x+44,352);ctx.closePath();ctx.fill();}
