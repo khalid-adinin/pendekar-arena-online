@@ -1619,7 +1619,7 @@ function cvSrcE(pose){const info=window.cvInfo;
  return cvImej(src);}
 function cvBaru(){return{p:{x:0,y:0,lean:0,pose:'idle',flash:0,ban:'',banWarna:'#fff',banT:0,shield:0},
  e:{x:0,y:0,lean:0,pose:'idle',flash:0,ban:'',banWarna:'#fff',banT:0,shield:0},
- depan:'p',shake:0,fx:'',fxT:0,petX:0,petY:0,tamat:false};}
+ depan:'p',shake:0,fx:'',fxT:0,petX:0,petY:0,petPose:'idle',tamat:false};}
 function mulaCanvasArena(){
  if(!window.cv)window.cv=cvBaru();
  const info=window.cvInfo;if(!info)return;
@@ -1666,7 +1666,7 @@ function cvLukis(now){
  const aura=CV_WARNA[info.elemenP]||'#f59e0b';
  ctx.save();ctx.globalAlpha=.28+.1*Math.sin(now/240);ctx.fillStyle=aura;
  ctx.beginPath();ctx.ellipse(235+st.p.x,330,86,118,0,0,7);ctx.fill();ctx.restore();
- if(info.adaKhadam){const ki=info.kodKhadam?cvImej('assets/khadam/'+info.kodKhadam+'_idle.webp'):null; if(ki&&ki.complete&&ki.naturalWidth){const kh=140,kw=kh*ki.naturalWidth/ki.naturalHeight;ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=8;ctx.shadowOffsetY=5;ctx.drawImage(ki,120+st.petX-kw/2,432+st.petY-kh+Math.sin(now/280)*3,kw,kh);ctx.restore();}else{ctx.font='44px system-ui';ctx.textAlign='center';ctx.fillText('🐾',120+st.petX,430+st.petY+Math.sin(now/200)*3);}}
+ if(info.adaKhadam){const ki=info.kodKhadam?cvImej('assets/khadam/'+info.kodKhadam+'_'+(st.petPose||'idle')+'.webp','assets/khadam/'+info.kodKhadam+'_idle.webp'):null; if(ki&&ki.complete&&ki.naturalWidth){const kh=140,kw=kh*ki.naturalWidth/ki.naturalHeight;ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=8;ctx.shadowOffsetY=5;ctx.drawImage(ki,120+st.petX-kw/2,432+st.petY-kh+Math.sin(now/280)*3,kw,kh);ctx.restore();}else{ctx.font='44px system-ui';ctx.textAlign='center';ctx.fillText('🐾',120+st.petX,430+st.petY+Math.sin(now/200)*3);}}
  const lukisP=()=>cvLukisFighter(ctx,235+st.p.x,432+(st.p.pose==='idle'?idleP:0),1,st.p,cvSrcP(st.p.pose),now,false);
  const lukisE=()=>cvLukisFighter(ctx,565+st.e.x,432+(st.e.pose==='idle'?idleE:0),-1,st.e,cvSrcE(st.e.pose),now,info.bos);
  if(st.depan==='p'){lukisE();lukisP();}else{lukisP();lukisE();}
@@ -1736,10 +1736,10 @@ function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh){
  const profilP=CV_PROFIL[(jurus&&jurus.unsur)||window.cvInfo.elemenP]||CV_PROFIL.api;
  const profilE=CV_PROFIL[window.cvInfo.elemenE]||CV_PROFIL.kegelapan;
  (async()=>{
-  if(action==='khadam_serang'){st.depan='p';
+  if(action==='khadam_serang'){st.depan='p';st.petPose='serang';
    await cvTween(280,t=>{st.petX=300*t;st.petY=-70*Math.sin(Math.PI*t);});
    if(kenaMusuh){st.e.flash=1;st.e.pose='terkena';cvBanner(st.e,'-'+(dmgMusuh||''),'#fca5a5');setTimeout(()=>st.e.flash=0,180);}
-   await cvTween(320,t=>{st.petX=300*(1-t);st.petY=0;});
+   await cvTween(320,t=>{st.petX=300*(1-t);st.petY=0;});st.petPose='idle';
    if(st.e.pose==='terkena')st.e.pose='idle';}
   else if(action==='khadam_lindung'){st.p.shield=performance.now()+1100;cvBanner(st.p,'Khadam Lindung','#7dd3fc');await cvTween(220,t=>{st.petX=78*t;st.petY=-26*Math.sin(Math.PI*t);});await cvTunggu(500);await cvTween(260,t=>{st.petX=78*(1-t);st.petY=0;});}
   else if(action==='tangkis'){st.p.pose='tangkis';st.p.shield=performance.now()+1200;
