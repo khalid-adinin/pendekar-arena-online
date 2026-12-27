@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ujian Gelanggang Canvas Pendekar Arena</title>
+<style>
+body{margin:0;background:#141007;color:#f8f1dc;font-family:system-ui,sans-serif;padding:10px}
+h1{font-size:17px;text-align:center;margin:6px 0}
+canvas{width:100%;height:auto;display:block;border:2px solid #d4a017;border-radius:14px;background:#87ceeb}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{flex:1 1 30%;padding:14px 6px;border:0;border-radius:12px;font-weight:900;font-size:15px;color:#fff}
+.b-serang{background:#dc2626}.b-jurus{background:#d97706}.b-tangkis{background:#0284c7}
+.b-menang{background:#15803d}.b-reset{background:#44403c}
+select{flex:1 1 100%;padding:12px;border-radius:12px;font-size:15px;font-weight:700}
+.small{font-size:12.5px;opacity:.85;text-align:center;margin-top:8px;line-height:1.5}
+</style></head><body>
+<h1>GELANGGANG CANVAS — UJIAN</h1>
+<canvas id="cv" width="800" height="500"></canvas>
+<div class="row"><select id="perguruan">
+<option value="cahaya">Pendeta Purnama (Cahaya)</option>
+<option value="api">Bara Agung (Api)</option>
+<option value="air">Arus Embun (Air)</option>
+<option value="tanah">Rimba Huni (Tanah)</option>
+<option value="angin">Bayu Gemerisik (Angin)</option>
+<option value="petir">Titah Halilintar (Petir)</option>
+<option value="kegelapan">Bayang Gerhana (Kegelapan)</option>
+</select></div>
+<div class="row">
+<button class="b-serang" onclick="aksi('serang')">Serang</button>
+<button class="b-jurus" onclick="aksi('jurus')">Jurus</button>
+<button class="b-tangkis" onclick="aksi('tangkis')">Tangkis</button>
+<button class="b-menang" onclick="aksi('menang')">Menang</button>
+<button class="b-reset" onclick="reset()">Reset</button>
+</div>
+<div class="small">Uji: saiz badan sama semua pose, gerakan sekata satu demi satu, sepanduk atas mangsa pada saat sentuhan.</div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const PROFIL={
+ cahaya:{jarak:150,masa:300,lompat:0,condong:.10,warna:'#f59e0b',nama:'Titisan Cahaya'},
+ api:{jarak:185,masa:230,lompat:-26,condong:.22,warna:'#f97316',nama:'Libasan Bara'},
+ air:{jarak:160,masa:330,lompat:-14,condong:.12,warna:'#38bdf8',nama:'Pancaran Arus'},
+ tanah:{jarak:140,masa:360,lompat:10,condong:.16,warna:'#a3e635',nama:'Hentaman Rimba'},
+ angin:{jarak:175,masa:240,lompat:-85,condong:.06,warna:'#2dd4bf',nama:'Langkah Bayu'},
+ petir:{jarak:195,masa:190,lompat:-40,condong:.18,warna:'#facc15',nama:'Panahan Halilintar'},
+ kegelapan:{jarak:190,masa:210,lompat:-18,condong:.14,warna:'#a855f7',nama:'Tetakan Gerhana'}};
+// kalibrasi saiz badan setiap pose (idle ada ruang kosong, pose aksi penuh bingkai)
+const SKALA_POSE={idle:1,serang:.82,jurus:.68,tangkis:.9,terkena:.8,menang:1,berundur:.9};
+const cache={};
+function imej(src){if(!cache[src]){const i=new Image();i.src=src;cache[src]=i;}return cache[src];}
+function poseSrc(kunci,pose){
+ if(pose==='idle')return 'assets/pose/'+kunci+'_menang.webp';
+ return 'assets/pose/'+kunci+'_'+pose+'.webp';}
+let sibuk=false;
+const P={x:0,y:0,pose:'idle',lean:0,flash:0};
+const E={x:0,y:0,pose:'idle',lean:0,flash:0};
+let shake=0,floaters=[],habuk=[],letup=[],banner=null,orb=null;
+const tunggu=ms=>new Promise(r=>setTimeout(r,ms));
+function tween(ms,fn){return new Promise(res=>{const mula=performance.now();
+ const langkah=now=>{const t=Math.min(1,(now-mula)/ms);fn(t*t*(3-2*t));
+  if(t<1)requestAnimationFrame(langkah);else res();};
+ requestAnimationFrame(langkah);});}
+function floater(teks,x,y,warna){floaters.push({teks,x,y,warna,mula:performance.now()});}
+function semburHabuk(x,n){for(let i=0;i<n;i++)habuk.push({x:x+(Math.random()-.5)*70,y:428,vx:(Math.random()-.5)*2.4,vy:-Math.random()*1.6,r:5+Math.random()*9,mula:performance.now()});}
+function kilat(x,y,warna,crit){letup.push({x,y,warna,crit,mula:performance.now()});}
+function lukisLatar(now){
+ const g=ctx.createLinearGradient(0,0,0,500);
+ g.addColorStop(0,'#7dd3fc');g.addColorStop(.55,'#bae6fd');g.addColorStop(.72,'#bbf7d0');g.addColorStop(1,'#365314');
+ ctx.fillStyle=g;ctx.fillRect(0,0,800,500);
+ ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(690,72,34,0,7);ctx.fill();
+ ctx.fillStyle='rgba(100,116,139,.55)';
+ ctx.beginPath();ctx.moveTo(0,330);ctx.lineTo(150,190);ctx.lineTo(300,330);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.moveTo(430,330);ctx.lineTo(610,165);ctx.lineTo(800,330);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(21,101,52,.8)';
+ for(let i=0;i<9;i++){const x=30+i*95,h=52+((i*37)%34);
+  ctx.beginPath();ctx.moveTo(x,352);ctx.lineTo(x+22,352-h);ctx.lineTo(x+44,352);ctx.closePath();ctx.fill();}
+ const fg=ctx.createLinearGradient(0,352,0,500);
+ fg.addColorStop(0,'#a16207');fg.addColorStop(1,'#422006');
+ ctx.fillStyle=fg;ctx.beginPath();ctx.moveTo(40,368);ctx.lineTo(760,368);ctx.lineTo(800,500);ctx.lineTo(0,500);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(253,224,71,.5)';ctx.lineWidth=4;
+ ctx.beginPath();ctx.ellipse(400,440,250,40,0,0,7);ctx.stroke();
+ ctx.fillStyle='rgba(20,10,0,.72)';ctx.beginPath();ctx.roundRect(18,16,128,34,17);ctx.fill();
+ ctx.fillStyle='#fff';ctx.font='800 17px system-ui';ctx.textAlign='center';ctx.fillText('Alam Awal',82,39);
+}
+function lukisFighter(x,y,arah,st,kunci,now){
+ const img=imej(poseSrc(kunci,st.pose==='idle'?'idle':st.pose));
+ const tinggi=250*(SKALA_POSE[st.pose]||1);
+ const nisbah=Math.max(.45,1-Math.max(0,-st.y)/190);
+ ctx.fillStyle='rgba(0,0,0,'+(.45*nisbah)+')';
+ ctx.beginPath();ctx.ellipse(x,434,66*nisbah,13*nisbah,0,0,7);ctx.fill();
+ if(!img.complete||!img.naturalWidth)return;
+ const lebar=tinggi*img.naturalWidth/img.naturalHeight;
+ ctx.save();ctx.translate(x,y+st.y);ctx.scale(arah,1);ctx.rotate(st.lean*arah);
+ if(st.flash>0)ctx.filter='brightness('+(1+st.flash*1.1)+') saturate(.55)';
+ ctx.drawImage(img,-lebar/2,-tinggi,lebar,tinggi);
+ ctx.restore();
+}
+function lukis(now){
+ ctx.clearRect(0,0,800,500);ctx.save();
+ if(shake>.3){ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.82;}
+ lukisLatar(now);
+ const kunci=document.getElementById('perguruan').value;
+ const idleP=Math.sin(now/620)*3,idleE=Math.sin(now/620+2.2)*3;
+ habuk=habuk.filter(h=>now-h.mula<620);
+ habuk.forEach(h=>{const t=(now-h.mula)/620;ctx.save();ctx.globalAlpha=(1-t)*.5;
+  ctx.fillStyle='#d6c48a';ctx.beginPath();ctx.arc(h.x+h.vx*t*40,h.y+h.vy*t*40,h.r*(1+t),0,7);ctx.fill();ctx.restore();});
+ lukisFighter(235+P.x,432+(P.pose==='idle'?idleP:0),1,P,kunci,now);
+ lukisFighter(565+E.x,432+(E.pose==='idle'?idleE:0),-1,E,'kegelapan',now);
+ if(orb){const t=(now-orb.mula)/380;if(t>=1)orb=null;else{
+  const x=orb.x0+(orb.x1-orb.x0)*t,y=300-Math.sin(Math.PI*t)*36;
+  const og=ctx.createRadialGradient(x,y,2,x,y,30);
+  og.addColorStop(0,'#fff');og.addColorStop(.45,orb.warna);og.addColorStop(1,'transparent');
+  ctx.fillStyle=og;ctx.beginPath();ctx.arc(x,y,30,0,7);ctx.fill();}}
+ letup=letup.filter(e=>now-e.mula<420);
+ letup.forEach(e=>{const t=(now-e.mula)/420;ctx.save();ctx.globalAlpha=1-t;
+  ctx.strokeStyle=e.warna;ctx.lineWidth=e.crit?7:5;ctx.lineCap='round';
+  for(let i=0;i<8;i++){const a=i*Math.PI/4+.35,r1=12+t*22,r2=(e.crit?78:56)*(.45+t*.75);
+   ctx.beginPath();ctx.moveTo(e.x+Math.cos(a)*r1,e.y+Math.sin(a)*r1);
+   ctx.lineTo(e.x+Math.cos(a)*r2,e.y+Math.sin(a)*r2);ctx.stroke();}
+  ctx.restore();});
+ floaters=floaters.filter(f=>now-f.mula<1250);
+ floaters.forEach(f=>{const t=(now-f.mula)/1250;ctx.save();ctx.globalAlpha=1-t*t;
+  ctx.font='900 34px system-ui';ctx.textAlign='center';
+  ctx.lineWidth=6;ctx.strokeStyle='rgba(20,10,0,.85)';
+  const y=f.y-t*54;ctx.strokeText(f.teks,f.x,y);ctx.fillStyle=f.warna;ctx.fillText(f.teks,f.x,y);ctx.restore();});
+ if(banner){const t=(now-banner.mula)/950;if(t>=1)banner=null;else{
+  ctx.save();ctx.globalAlpha=t>.72?1-(t-.72)/.28:1;
+  ctx.font='900 26px system-ui';const w=ctx.measureText(banner.teks).width+44;
+  ctx.fillStyle='rgba(20,10,0,.85)';ctx.beginPath();ctx.roundRect(400-w/2,86,w,44,22);ctx.fill();
+  ctx.strokeStyle=banner.warna;ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#fff7dd';ctx.textAlign='center';ctx.fillText(banner.teks,400,117);ctx.restore();}}
+ ctx.restore();
+ P.flash=Math.max(0,P.flash-.06);E.flash=Math.max(0,E.flash-.06);
+ requestAnimationFrame(lukis);
+}
+requestAnimationFrame(lukis);
+async function gerakSerang(A,D,arah,profil,poseA){
+ A.pose=poseA;
+ await tween(120,t=>{A.x=-arah*16*t;});
+ semburHabuk(arah>0?235:565,7);
+ await tween(profil.masa,t=>{A.x=arah*(-16+(profil.jarak+16)*t);
+  A.y=profil.lompat*Math.sin(Math.PI*t);A.lean=profil.condong*t;});
+}
+async function undur(A,arah){
+ await tween(340,t=>{A.x=arah*(A.x0!==undefined?A.x0:0)*(1-t)+A.x*(0);A.x=A.x*(1-t);A.y=A.y*(1-t);A.lean=A.lean*(1-t);});
+ A.x=0;A.y=0;A.lean=0;A.pose='idle';
+}
+async function kena(D,x,teks,warna,crit){
+ D.pose='terkena';D.flash=1;shake=crit?13:8;
+ kilat(x,300,warna,crit);floater(teks,x,205,crit?'#fde68a':'#fecaca');
+ semburHabuk(x,6);if(navigator.vibrate)navigator.vibrate(crit?[40,30,60]:35);
+ await tunggu(300);D.pose='idle';
+}
+async function aksi(jenis){
+ if(sibuk)return;sibuk=true;
+ const kunci=document.getElementById('perguruan').value,pr=PROFIL[kunci];
+ try{
+  if(jenis==='serang'){
+   await gerakSerang(P,E,1,pr,'serang');
+   await kena(E,565,'-24','#fca5a5',false);
+   await undur(P,1);
+   await gerakSerang(E,P,-1,{jarak:170,masa:240,lompat:-20,condong:.16},'serang');
+   await kena(P,235,'-15','#fca5a5',false);
+   await undur(E,-1);
+  }else if(jenis==='jurus'){
+   banner={teks:pr.nama,warna:pr.warna,mula:performance.now()};
+   P.pose='jurus';await tween(260,t=>{P.x=95*t;P.lean=pr.condong*t;});
+   orb={x0:330,x1:540,warna:pr.warna,mula:performance.now()};
+   await tunggu(380);
+   await kena(E,565,'-45',pr.warna,true);
+   await undur(P,1);
+   await gerakSerang(E,P,-1,{jarak:170,masa:240,lompat:-20,condong:.16},'serang');
+   await kena(P,235,'-11','#fca5a5',false);
+   await undur(E,-1);
+  }else if(jenis==='tangkis'){
+   P.pose='tangkis';
+   await gerakSerang(E,P,-1,{jarak:185,masa:240,lompat:-20,condong:.16},'serang');
+   floater('Tangkis',235,205,'#86efac');kilat(300,300,'#7dd3fc',false);
+   if(navigator.vibrate)navigator.vibrate(25);
+   await tunggu(320);
+   E.pose='terkena';await undur(E,-1);P.pose='idle';
+  }else if(jenis==='menang'){
+   E.pose='terkena';await tunggu(350);E.pose='idle';
+   P.pose='menang';floater('Menang',235,205,'#86efac');
+   floater('+70 Syiling',400,150,'#fde68a');floater('+94 XP',400,190,'#c4b5fd');
+  }
+ }finally{sibuk=false;}
+}
+function reset(){P.x=P.y=P.lean=0;E.x=E.y=E.lean=0;P.pose=E.pose='idle';floaters=[];banner=null;}
+</script></body></html>
