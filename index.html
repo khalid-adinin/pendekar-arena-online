@@ -3154,7 +3154,7 @@ const WARNA_UNSUR={api:['#fb923c','rgba(249,115,22,.4)'],air:['#38bdf8','rgba(56
 function itemDipakai(jenis){return (bagData||[]).find(i=>i.jenis===jenis&&i.equipped);}
 function statusResonans(c){
  const senjata=itemDipakai('senjata'),perisai=itemDipakai('perisai'),khadam=itemDipakai('haiwan');
- const dom=['api','air','tanah','angin','petir'].filter(u=>(c['unsur_'+u]||0)>0)
+ const dom=['api','air','tanah','angin','petir','cahaya','kegelapan'].filter(u=>(c['unsur_'+u]||0)>0)
   .sort((a,b)=>(c['unsur_'+b]||0)-(c['unsur_'+a]||0))[0]||null;
  let res=null;
  if(senjata&&khadam&&senjata.unsur&&senjata.unsur===khadam.unsur){
