@@ -2068,27 +2068,38 @@ async function act(action){
  refreshDash();loadMissions();
  }finally{actSibuk=false;jadualAuto();}
 }
-let trainCat='semua',trainData=[];
+let trainCat='semua',trainData=[],trainInfo=null;
  function setTrainCat(c){trainCat=c;document.querySelectorAll('[data-tcat]').forEach(b=>b.classList.toggle('active',b.dataset.tcat===c));renderTraining();}
  function renderTraining(){const lvl=dash.character.level;const bd=$('tr-lvl-badge');if(bd)bd.textContent='Lv '+lvl;
+  const sesi=trainInfo?trainInfo.sesi_total:0;
+  const ringkasan=trainInfo?`<div class="small" style="margin-bottom:8px">🧘 Sesi terkumpul: <b>${trainInfo.sesi_total}</b> • Statistik hari ini: <b>${trainInfo.sesi_stat_hari_ini}/${trainInfo.had_stat_harian}</b> • Tenaga/XP hari ini: <b>${trainInfo.sesi_tenaga_hari_ini}/${trainInfo.had_tenaga_harian}</b><br>Bonus latihan ATK ${trainInfo.bonus_atk}/${trainInfo.cap_atk} • DEF ${trainInfo.bonus_def}/${trainInfo.cap_def} • HP ${trainInfo.bonus_hp}/${trainInfo.cap_hp} • Tenaga ${trainInfo.bonus_tenaga}/${trainInfo.cap_tenaga}</div>`:'';
   const list=trainData.filter(t=>trainCat==='semua'||t.kategori===trainCat);
-  $('training').innerHTML=list.length?list.map(t=>{
-   const k=Math.round(t.base_coins*(1+(lvl-1)*0.14));
+  $('training').innerHTML=ringkasan+(list.length?list.map(t=>{
+   const k=Math.round(t.base_coins*(1+(lvl-1)*0.14)*(1+sesi*0.02));
    const en=Math.min(250,Math.round(t.base_energy*(1+(lvl-1)*0.06)));
    const hp=Math.min(500,Math.round(t.base_hp*(1+(lvl-1)*0.05)));
+   const stat=(t.add_atk+t.add_def+t.add_max_hp+t.add_max_energy)>0;
+   const hadPenuh=trainInfo&&(stat?trainInfo.sesi_stat_hari_ini>=trainInfo.had_stat_harian:trainInfo.sesi_tenaga_hari_ini>=trainInfo.had_tenaga_harian);
+   const capPenuh=trainInfo&&((t.add_atk>0&&trainInfo.bonus_atk+t.add_atk>trainInfo.cap_atk)||(t.add_def>0&&trainInfo.bonus_def+t.add_def>trainInfo.cap_def)||(t.add_max_hp>0&&trainInfo.bonus_hp+t.add_max_hp>trainInfo.cap_hp)||(t.add_max_energy>0&&trainInfo.bonus_tenaga+t.add_max_energy>trainInfo.cap_tenaga));
+   const label=capPenuh?'Cap Penuh':(hadPenuh?'Had Hari Ini':'Bertapa');
    return `<div class="item"><div class="info"><b>${t.icon} ${esc(t.name)}</b>
     ${t.sasaran?`<div class="small"><b>${esc(t.sasaran)}</b></div>`:''}
     ${t.catatan?`<div class="small">${esc(t.catatan)}</div>`:''}
     <div class="small">Kos ${k} syiling • ${en} tenaga • ${hp} HP</div></div>
-    <button onclick="train('${t.code}')">Bertapa</button></div>`;}).join('')
-   :'<div class="small">Tiada pertapaan dalam kategori ini.</div>';}
+    <button ${hadPenuh||capPenuh?'disabled':''} onclick="train('${t.code}')">${label}</button></div>`;}).join('')
+   :'<div class="small">Tiada pertapaan dalam kategori ini.</div>');}
  async function loadTraining(){
-  const{data,error}=await sb.from('training_definitions').select('*').eq('is_active',true);
-  if(error)return fail(error);trainData=data||[];renderTraining();}
+  const[senarai,info]=await Promise.all([
+   sb.from('training_definitions').select('*').eq('is_active',true),
+   sb.rpc('get_my_training_info')
+  ]);
+  if(senarai.error)return fail(senarai.error);
+  trainData=senarai.data||[];trainInfo=info.data||null;renderTraining();}
  async function train(code){
- const{error}=await sb.rpc('do_training',{p_training_code:code});
- if(error)return fail(error); localStorage.setItem('panduan_latihan_'+(dash?dash.character.id:''),'1');toast('Pertapaan selesai!');
- refreshDash();loadMissions();loadTraining();
+ const{data,error}=await sb.rpc('do_training',{p_training_code:code});
+ if(error)return fail(error); localStorage.setItem('panduan_latihan_'+(dash?dash.character.id:''),'1');
+ toast(data&&data.cost_coins?'Pertapaan selesai! Kos '+data.cost_coins+' syiling.':'Pertapaan selesai!');
+ await refreshDash();loadMissions();loadTraining();
 }
 async function loadMissions(){
  const{data,error}=await sb.rpc('get_my_missions');
