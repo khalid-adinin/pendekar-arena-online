@@ -1299,6 +1299,36 @@ async function loadEnemies(){
 }
 
 let sejarahData=[];
+function itemGanjaranSejarah(m){
+ const items=[];
+ const tambah=x=>{
+  x=String(x||'').trim();
+  if(!x)return;
+  const rendah=x.toLowerCase();
+  if(items.some(y=>{const z=y.toLowerCase();return z===rendah||z.startsWith(rendah+' (')||rendah.startsWith(z+' (');}))return;
+  items.push(x);
+ };
+ if(m.drop_name)tambah(m.drop_name+(m.drop_item_code?' ('+m.drop_item_code+')':''));
+ (m.log||[]).forEach(l=>{
+  const teks=String(l);
+  let x=teks.match(/JATUHAN(?: LANGKA)?! Anda memperoleh (.+?)\.?$/i);
+  if(x)tambah(x[1]);
+  x=teks.match(/DROP! Anda memperoleh (.+?)!$/i);
+  if(x)tambah(x[1]);
+  x=teks.match(/Drop (.+?) sudah dimiliki, ditukar \+75 syiling\.?$/i);
+  if(x)tambah(x[1]+' (sudah dimiliki, ditukar +75 syiling)');
+ });
+ return items;
+}
+function teksGanjaranSejarah(m){
+ const en=typeof BAHASA!=='undefined'&&BAHASA==='en';
+ if(m.status==='active')return en?'🎁 Rewards: match not finished yet':'🎁 Ganjaran: perlawanan belum tamat';
+ const items=itemGanjaranSejarah(m);
+ const itemTeks=items.length?items.join(', '):(en?'no drop':'tiada jatuhan');
+ return en
+  ?`🎁 Rewards: +${m.reward_coins||0} coins • +${m.reward_xp||0} XP • Item: ${itemTeks}`
+  :`🎁 Ganjaran: +${m.reward_coins||0} syiling • +${m.reward_xp||0} XP • Item: ${itemTeks}`;
+}
 async function loadSejarahLog(){
  const el=$('sejarah-log'); if(!el)return;
  const{data,error}=await sb.rpc('get_my_match_history');
@@ -1313,19 +1343,20 @@ async function loadSejarahLog(){
    <div class="row" style="justify-content:space-between;align-items:center">
     <b style="font-size:13px">${st[m.status]||m.status} • ${esc(nama[m.enemy_code]||m.enemy_code||'Musuh Gelanggang')}</b>
     <span class="small">${masa}</span></div>
-   <div class="small">Pusingan ${m.turn} • HP anda ${m.player_hp}/${m.player_max_hp} • HP musuh ${m.enemy_hp}/${m.enemy_max_hp}${m.reward_xp?` • +${m.reward_xp} XP • +${m.reward_coins} syiling`:''}</div>
+   <div class="small">Pusingan ${m.turn} • HP anda ${m.player_hp}/${m.player_max_hp} • HP musuh ${m.enemy_hp}/${m.enemy_max_hp}</div>
+   <div class="small" style="margin-top:3px;color:#92400e"><b>${esc(teksGanjaranSejarah(m))}</b></div>
    <div class="row" style="margin-top:6px">
     <button class="alt" onclick="toggleSejarah(${i})">📜 Log Penuh</button>
     <button class="alt" onclick="salinSejarah(${i})">📋 Salin Log</button>
    </div>
-   <div id="sejarah-${i}" class="hidden" style="margin-top:6px;max-height:260px;overflow:auto;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;font-family:monospace;font-size:12px;line-height:1.5">${(m.log||[]).map(l=>`<div class="${logClass(l)}">${esc(terjemahTeks(l))}</div>`).join('')||'<div>Log kosong.</div>'}</div>
+   <div id="sejarah-${i}" class="hidden" style="margin-top:6px;max-height:260px;overflow:auto;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;font-family:monospace;font-size:12px;line-height:1.5">${(m.log||[]).map(l=>`<div class="${logClass(l)}">${esc(terjemahTeks(l))}</div>`).join('')}<div style="margin-top:6px;font-weight:bold">${esc(teksGanjaranSejarah(m))}</div></div>
   </div>`;}).join('');
 }
 function toggleSejarah(i){$('sejarah-'+i).classList.toggle('hidden');}
 async function salinSejarah(i){
  const m=sejarahData[i]; if(!m)return;
  const nama={}; (gelanggangData||[]).forEach(e=>nama[e.code]=e.name);
- const teks=`LOG PERLAWANAN: ${nama[m.enemy_code]||m.enemy_code} • ${m.status} • Pusingan ${m.turn} • HP ${m.player_hp}/${m.player_max_hp} lawan ${m.enemy_hp}/${m.enemy_max_hp}\n`+(m.log||[]).join('\n');
+ const teks=`LOG PERLAWANAN: ${nama[m.enemy_code]||m.enemy_code}${nama[m.enemy_code]&&m.enemy_code?' ('+m.enemy_code+')':''} • ${m.status} • Pusingan ${m.turn} • HP ${m.player_hp}/${m.player_max_hp} lawan ${m.enemy_hp}/${m.enemy_max_hp}\n${teksGanjaranSejarah(m)}\n`+(m.log||[]).join('\n');
  try{await navigator.clipboard.writeText(teks);toast('Log disalin. Tampal dalam chat untuk audit.');}
  catch(e){const ta=document.createElement('textarea');ta.value=teks;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Log disalin. Tampal dalam chat untuk audit.');}
 }
