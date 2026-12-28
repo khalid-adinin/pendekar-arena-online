@@ -1651,11 +1651,12 @@ function cvSrcE(pose){const info=window.cvInfo;
  return cvImej(src);}
 function cvBaru(){return{p:{x:0,y:0,lean:0,pose:'idle',flash:0,ban:'',banWarna:'#fff',banT:0,shield:0},
  e:{x:0,y:0,lean:0,pose:'idle',flash:0,ban:'',banWarna:'#fff',banT:0,shield:0},
- depan:'p',shake:0,fx:'',fxT:0,petX:0,petY:0,petPose:'idle',tamat:false};}
+ depan:'p',shake:0,fx:'',fxT:0,petX:0,petY:0,petPose:'idle',gelaran:null,tamat:false};}
 function mulaCanvasArena(){
  if(!window.cv)window.cv=cvBaru();
  const info=window.cvInfo;if(!info)return;
  ['idle','serang','jurus','tangkis','terkena','menang','kalah','berundur'].forEach(p=>cvSrcP(p));
+ const gkAwal=kunciGelaranSaya();if(gkAwal)cvImej('assets/kesan/gelaran_'+gkAwal.replace('+','_')+'.webp');
  if(info.kunciE)['idle','serang','jurus','terkena','menang','kalah'].forEach(p=>cvSrcE(p));else{cvSrcE('idle');cvSrcE('kalah');}
  if(window.cv.raf)return;
  const lukis=now=>{window.cv.raf=requestAnimationFrame(lukis);cvLukis(now);};
@@ -1711,6 +1712,7 @@ function cvLukis(now){
  if(info.elemenE)lukisKesan('kesan_aura_'+info.elemenE,565+st.e.x,438,200,1,.6+.15*Math.sin(now/240+2));
  if(Math.abs(st.p.x)>15)lukisKesan('kesan_debu',235+st.p.x-55,432,150,1,.9);
  if(Math.abs(st.e.x)>15)lukisKesan('kesan_debu',565+st.e.x+55,432,150,-1,.9);
+ if(st.gelaran){const gp=(now-st.gelaran.mula)/1200;if(gp>=1)st.gelaran=null;else{const ga=gp<.25?gp/.25:(gp>.7?Math.max(0,1-(gp-.7)/.3):1);lukisKesan(st.gelaran.nama,235,300,300+90*gp,1,ga);}}
  const lukisP=()=>cvLukisFighter(ctx,235+st.p.x,432+(st.p.pose==='idle'?idleP:0),1,st.p,cvSrcP(st.p.pose),now,false);
  const lukisE=()=>cvLukisFighter(ctx,565+st.e.x,432+(st.e.pose==='idle'?idleE:0),-1,st.e,cvSrcE(st.e.pose),now,info.bos);
  if(st.depan==='p'){lukisE();lukisP();}else{lukisP();lukisE();}
@@ -1798,8 +1800,9 @@ function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh){
    st.p.pose='idle';}
   else if(['attack','skill','jurus_gelaran'].includes(action)){
    const pose=action==='attack'?'serang':'jurus';
-   if(action!=='attack'&&jurus)cvBanner(st.p,jurus.name,CV_WARNA[jurus.unsur]||'#fbbf24');
-   if(action!=='attack'){const el=(jurus&&jurus.unsur)||window.cvInfo.elemenP;st.gelombang={elemen:el,x:300};cvTween(340,t=>{if(st.gelombang)st.gelombang.x=300+235*t;}).then(()=>{st.gelombang=null;});}
+   if(action==='jurus_gelaran'){const gk=kunciGelaranSaya();const gn=gk&&GABUNGAN_UNSUR[gk]?GABUNGAN_UNSUR[gk][0].replace(/^\S+\s+Pendekar\s+/,''):'Jurus Gelaran';cvBanner(st.p,'✨ '+gn,'#fde68a');if(gk)st.gelaran={nama:'gelaran_'+gk.replace('+','_'),mula:performance.now()};if(settingPaparan.getar&&navigator.vibrate)navigator.vibrate(60);await cvTunggu(650);}
+   else if(action==='skill'&&jurus)cvBanner(st.p,jurus.name,CV_WARNA[jurus.unsur]||'#fbbf24');
+   if(action!=='attack'){const el=action==='jurus_gelaran'?((kunciGelaranSaya()||'').split('+')[0]||window.cvInfo.elemenP):((jurus&&jurus.unsur)||window.cvInfo.elemenP);st.gelombang={elemen:el,x:300};cvTween(340,t=>{if(st.gelombang)st.gelombang.x=300+235*t;}).then(()=>{st.gelombang=null;});}
    await cvMeluru(st.p,st.e,1,profilP,pose,kenaMusuh,dmgMusuh,krit);
    if(kenaSaya&&match&&match.status==='active')
     await cvMeluru(st.e,st.p,-1,profilE,'serang',true,dmgSaya,false);}
@@ -3315,6 +3318,17 @@ function gelaranGabungan(d){
    const [a,b]=kunci.split('+');
    const pair=Math.min(d[a]||0,d[b]||0);
    if(pair>=3&&pair>bestPair){bestPair=pair;best=GABUNGAN_UNSUR[kunci];}
+  }
+ return best;
+}
+function kunciGelaranSaya(){
+ const c=dash&&dash.character;if(!c)return null;
+ const d={api:c.unsur_api||0,air:c.unsur_air||0,tanah:c.unsur_tanah||0,angin:c.unsur_angin||0,petir:c.unsur_petir||0,cahaya:c.unsur_cahaya||0,kegelapan:c.unsur_kegelapan||0};
+ let best=null,bestPair=2;
+ for(const kunci of Object.keys(GABUNGAN_UNSUR)){
+   const [a,b]=kunci.split('+');
+   const pair=Math.min(d[a]||0,d[b]||0);
+   if(pair>=3&&pair>bestPair){bestPair=pair;best=kunci;}
   }
  return best;
 }
