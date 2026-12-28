@@ -1477,6 +1477,40 @@ function bunyi(jenis){if(!bunyiOn)return;try{audioCtx=audioCtx||new(window.Audio
  else if(jenis==='menang'){[523,659,784,1046].forEach((f,i)=>nada(f,i*.13,.28,'triangle',.14));}
  else if(jenis==='kalah'){[392,330,262].forEach((f,i)=>nada(f,i*.16,.3,'triangle',.12));}
 }catch(e){}}
+const CV_NADA_UNSUR={api:[196,'sawtooth'],air:[392,'sine'],tanah:[98,'triangle'],angin:[523,'sine'],petir:[740,'square'],cahaya:[659,'triangle'],kegelapan:[110,'sawtooth']};
+function bunyiManifestasi(e1,e2,jenis,kena){
+ if(!bunyiOn)return;
+ try{
+  audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const t=audioCtx.currentTime;
+  const keluar=(node,pan)=>{if(audioCtx.createStereoPanner){const p=audioCtx.createStereoPanner();p.pan.value=pan||0;node.connect(p);p.connect(audioCtx.destination);}else node.connect(audioCtx.destination);};
+  const nadaGeser=(f0,f1,mula,dur,osc,vol,pan)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=osc;o.frequency.setValueAtTime(Math.max(30,f0),t+mula);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+mula+dur);g.gain.setValueAtTime(.0001,t+mula);g.gain.exponentialRampToValueAtTime(vol,t+mula+.03);g.gain.exponentialRampToValueAtTime(.0001,t+mula+dur);o.connect(g);keluar(g,pan);o.start(t+mula);o.stop(t+mula+dur+.02);};
+  const desis=(mula,dur,vol,f0,f1,pan)=>{const n=Math.max(1,Math.floor(audioCtx.sampleRate*dur)),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<n;i++)data[i]=(Math.random()*2-1)*(1-i/n);const srcN=audioCtx.createBufferSource();srcN.buffer=buf;const flt=audioCtx.createBiquadFilter();flt.type='bandpass';flt.Q.value=.9;flt.frequency.setValueAtTime(f0,t+mula);flt.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+mula+dur);const g=audioCtx.createGain();g.gain.setValueAtTime(.0001,t+mula);g.gain.exponentialRampToValueAtTime(vol,t+mula+.03);g.gain.exponentialRampToValueAtTime(.0001,t+mula+dur);srcN.connect(flt);flt.connect(g);keluar(g,pan);srcN.start(t+mula);};
+  const [fA,wA]=CV_NADA_UNSUR[e1]||[330,'sine'],[fB,wB]=CV_NADA_UNSUR[e2]||[440,'sine'];
+  const volA=(wA==='sawtooth'||wA==='square')?.045:.08,volB=(wB==='sawtooth'||wB==='square')?.045:.08;
+  if(jenis==='gelaran'){
+   nadaGeser(150,52,0,.95,'sine',.30,0);
+   nadaGeser(fA,fA,0,.85,'triangle',.09,-.45);
+   nadaGeser(fB,fB,.06,.85,'triangle',.09,.45);
+   nadaGeser(fA*2,fA*2,.18,.70,'sine',.05,-.3);
+   nadaGeser(fB*2,fB*2,.24,.70,'sine',.05,.3);
+   desis(.08,.55,.035,500,2200,0);
+   desis(.65,.26,.08,450,2400,0);
+  }else{
+   nadaGeser(fA,fA*2,0,.36,wA,volA,-.75);
+   nadaGeser(fB,fB*2,.03,.36,wB,volB,.75);
+   desis(0,.34,.045,600,2400,-.45);
+   desis(.03,.34,.045,2400,700,.45);
+   nadaGeser(145,52,.30,.40,'sine',.30,0);
+   desis(.30,.22,.11,3200,520,0);
+   nadaGeser(fA*2,fA*2,.30,.52,'triangle',.075,-.25);
+   nadaGeser(fB*2,fB*2,.33,.52,'triangle',.075,.25);
+   desis(.52,.24,.085,500,2600,0);
+   if(kena){nadaGeser(105,54,.78,.24,'sine',.20,.25);nadaGeser(fB*3,fB*2,.78,.30,'sine',.05,.35);}
+  }
+ }catch(e){}
+}
 function getar(corak){try{if(navigator.vibrate)navigator.vibrate(corak);}catch(e){}}
 function toggleBunyi(){bunyiOn=!bunyiOn;localStorage.setItem('pa_bunyi',bunyiOn?'1':'0');if(bunyiOn)bunyi('tangkis');renderMatch();}
 function toggleAutoLawan(){autoLawanOn=!autoLawanOn;localStorage.setItem('pa_auto',autoLawanOn?'1':'0');toast(autoLawanOn?'🤖 Auto lawan hidup. Duduk dan tonton.':'🤖 Auto lawan mati.',autoLawanOn);renderMatch();jadualAuto();}
@@ -1875,8 +1909,8 @@ function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh){
    st.p.pose='idle';}
   else if(['attack','skill','jurus_gelaran'].includes(action)){
    const pose=action==='attack'?'serang':'jurus';
-   if(action==='jurus_gelaran'){const gk=kunciGelaranSaya();const gn=gk&&GABUNGAN_UNSUR[gk]?GABUNGAN_UNSUR[gk][0].replace(/^\S+\s+Pendekar\s+/,''):'Jurus Gelaran';cvBanner(st.p,'✨ '+gn,'#fde68a');if(gk)st.gelaran={nama:'gelaran_'+gk.replace('+','_'),mula:performance.now()};if(settingPaparan.getar&&navigator.vibrate)navigator.vibrate(60);await cvTunggu(650);}
-   else if(action==='skill'&&jurus&&jurus.unsur2&&!jurus.aliran){const namaDwi=spriteGabungan(jurus);cvBanner(st.p,'🌊 '+jurus.name,CV_WARNA[jurus.unsur]||'#fbbf24',CV_WARNA[jurus.unsur2]||'#38bdf8',400,900);if(namaDwi){cvImej('assets/kesan/'+namaDwi+'.webp');st.dwi={nama:namaDwi,e1:jurus.unsur,e2:jurus.unsur2,mula:performance.now(),kena:!!kenaMusuh};}if(settingPaparan.getar&&navigator.vibrate)navigator.vibrate([45,70,45]);await cvTunggu(520);}
+   if(action==='jurus_gelaran'){const gk=kunciGelaranSaya();const gn=gk&&GABUNGAN_UNSUR[gk]?GABUNGAN_UNSUR[gk][0].replace(/^\S+\s+Pendekar\s+/,''):'Jurus Gelaran';cvBanner(st.p,'✨ '+gn,'#fde68a');if(gk)st.gelaran={nama:'gelaran_'+gk.replace('+','_'),mula:performance.now()};bunyiManifestasi(gk?gk.split('+')[0]:window.cvInfo.elemenP,gk?gk.split('+')[1]:window.cvInfo.elemenP2,'gelaran',kenaMusuh);if(settingPaparan.getar&&navigator.vibrate)navigator.vibrate(60);await cvTunggu(650);}
+   else if(action==='skill'&&jurus&&jurus.unsur2&&!jurus.aliran){const namaDwi=spriteGabungan(jurus);cvBanner(st.p,'🌊 '+jurus.name,CV_WARNA[jurus.unsur]||'#fbbf24',CV_WARNA[jurus.unsur2]||'#38bdf8',400,900);if(namaDwi){cvImej('assets/kesan/'+namaDwi+'.webp');st.dwi={nama:namaDwi,e1:jurus.unsur,e2:jurus.unsur2,mula:performance.now(),kena:!!kenaMusuh};}bunyiManifestasi(jurus.unsur,jurus.unsur2,'dwi',kenaMusuh);if(settingPaparan.getar&&navigator.vibrate)navigator.vibrate([45,70,45]);await cvTunggu(520);}
    else if(action==='skill'&&jurus)cvBanner(st.p,jurus.name,CV_WARNA[jurus.unsur]||'#fbbf24');
    if(action!=='attack'&&!(action==='skill'&&jurus&&jurus.unsur2&&!jurus.aliran)){const el=action==='jurus_gelaran'?((kunciGelaranSaya()||'').split('+')[0]||window.cvInfo.elemenP):((jurus&&jurus.unsur)||window.cvInfo.elemenP);st.gelombang={elemen:el,x:300};cvTween(340,t=>{if(st.gelombang)st.gelombang.x=300+235*t;}).then(()=>{st.gelombang=null;});}
    await cvMeluru(st.p,st.e,1,profilP,pose,kenaMusuh,dmgMusuh,krit);
@@ -2016,11 +2050,13 @@ async function act(action){
  const paneMusuh=$('pane-enemy'),paneSaya=$('pane-player');
  if(paneMusuh&&match.enemy_hp<hpMusuhLama)paneMusuh.classList.add(logBaru.includes('KRITIKAL')?'anim-crit':'anim-hit');
  animArena(action,logBaru,match.player_hp<hpSayaLama,match.enemy_hp<hpMusuhLama,hpSayaLama-match.player_hp,hpMusuhLama-match.enemy_hp);
- if(match.enemy_hp<hpMusuhLama){const krit=logBaru.includes('KRITIKAL');bunyi(krit?'kritikal':'pukul');getar(krit?[70,40,90]:45);const st=$('arena25');if(st){st.classList.remove('gegar');void st.offsetWidth;st.classList.add('gegar');}}
+ const jurusAktif=action==='skill'?jurusDimiliki.find(j=>j.code===jurusDipilih):null;
+ const lengahPukul=!arena25On?0:(action==='jurus_gelaran'?920:(jurusAktif&&jurusAktif.unsur2&&!jurusAktif.aliran?780:0));
+ if(match.enemy_hp<hpMusuhLama){const krit=logBaru.includes('KRITIKAL');const kesanPukul=()=>{bunyi(krit?'kritikal':'pukul');getar(krit?[70,40,90]:45);const st=$('arena25');if(st){st.classList.remove('gegar');void st.offsetWidth;st.classList.add('gegar');}};if(lengahPukul)setTimeout(kesanPukul,lengahPukul);else kesanPukul();}
  if(action==='tangkis'){bunyi('tangkis');getar(30);}
- else if(match.player_hp<hpSayaLama){bunyi('kena');getar([50,40,50]);}
- if(match.status==='won'){bunyi('menang');getar([80,50,80,50,160]);}
- else if(match.status==='lost'){bunyi('kalah');getar(200);}
+ else if(match.player_hp<hpSayaLama){const kesanKena=()=>{bunyi('kena');getar([50,40,50]);};if(lengahPukul)setTimeout(kesanKena,lengahPukul+520);else kesanKena();}
+ if(match.status==='won'){const kesanMenang=()=>{bunyi('menang');getar([80,50,80,50,160]);};if(lengahPukul)setTimeout(kesanMenang,lengahPukul+280);else kesanMenang();}
+ else if(match.status==='lost'){const kesanKalah=()=>{bunyi('kalah');getar(200);};if(lengahPukul)setTimeout(kesanKalah,lengahPukul+280);else kesanKalah();}
  if(paneSaya&&action==='tangkis')paneSaya.classList.add('anim-shield');
  else if(paneSaya&&match.player_hp<hpSayaLama)paneSaya.classList.add('anim-hit');
  if(match.status!=='active'){
