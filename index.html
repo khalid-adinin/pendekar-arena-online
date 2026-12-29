@@ -1441,6 +1441,7 @@ async function startMatch(code){
  window.bossMasuk=!!(musuh&&musuh.kind==='boss');
  window.modPertarungan=window.bossMasuk?'bos':'npc';
  renderMatch();loadJurusPilih();showTab('fight');refreshDash();
+ setTimeout(()=>{if(window.cv)paparKesanSepanduk(window.cv,match.log,'mula');},400);
  if(window.bossMasuk)setTimeout(()=>{window.bossMasuk=false;},1000);
 }
 async function startShadow(id){
@@ -1450,6 +1451,7 @@ async function startShadow(id){
  const lawan=(window.shadowData||[]).find(o=>o.id===id);
  window.bayanganIkon=lawan?(lawan.is_bot?'🤖':'👤'):'👤';
  renderMatch();loadJurusPilih();showTab('fight');refreshDash();
+ setTimeout(()=>{if(window.cv)paparKesanSepanduk(window.cv,match.log,'mula');},400);
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function logClass(l){
@@ -1751,6 +1753,69 @@ function cvTween(ms,fn){return new Promise(res=>{const mula=performance.now();
  requestAnimationFrame(langkah);});}
 const cvTunggu=ms=>new Promise(r=>setTimeout(r,ms));
 function cvBanner(st,teks,warna,warna2,x,tempoh){st.ban=teks;st.banWarna=warna||'#fff';st.banWarna2=warna2||null;st.banX=x||null;st.banT=performance.now()+(tempoh||1450);}
+/* Sepanduk kesan: setiap kesan yang kena pemain/musuh muncul di atas kepala sasaran.
+   Damage/kritikal sedia ada tidak diubah; kesan beratur selepas sepanduk semasa. */
+function cvBannerKesan(st,teks,warna,tempoh){
+ if(!st||!teks)return;
+ const kini=performance.now(),tahan=tempoh||950;
+ const mula=Math.max(kini,st.banKesanT||0,st.banT?st.banT+60:0);
+ st.banKesanT=mula+tahan+80;
+ setTimeout(()=>cvBanner(st,teks,warna,null,null,tahan),Math.max(0,mula-kini));
+}
+function kesanDariLog(baris,action){
+ const hasil=[];
+ const tambah=(sasaran,teks,warna,tempoh)=>hasil.push({sasaran:sasaran,teks:teks,warna:warna,tempoh:tempoh||950});
+ (baris||[]).forEach(l=>{
+  l=String(l||'');let m;
+  if(m=l.match(/Empat Serangkai elemen \w+ aktif! ATK perlengkapan \+(\d+)%/))tambah('p','✨ ATK +'+m[1]+'%','#fde68a',1150);
+  if(m=l.match(/Aura Perisai elemen \w+ aktif! DEF perlengkapan \+(\d+)%/))tambah('p','🛡️ DEF +'+m[1]+'%','#7dd3fc',1150);
+  if(l.includes('Musuh beradaptasi'))tambah('e','⚖️ Beradaptasi','#fbbf24',1150);
+  if(l.includes('Musuh mengelak'))tambah('e','💨 Musuh Mengelak','#e5e7eb');
+  if(l.includes('Musuh menangkis'))tambah('e','🛡️ Musuh Tangkis','#7dd3fc');
+  if(l.includes('membaca corak'))tambah('e','👁️ Membaca Corak','#fbbf24',1150);
+  if(m=l.match(/Musuh terkena kesan ([^!]+)!/))tambah('e','☠️ '+m[1],'#c084fc',1200);
+  if(m=l.match(/ATK musuh dilemahkan (\d+)%/))tambah('e','⬇️ ATK -'+m[1]+'%','#fca5a5');
+  if(m=l.match(/DEF musuh dilemahkan (\d+)%/))tambah('e','⬇️ DEF -'+m[1]+'%','#fca5a5');
+  if(l.includes('ATK musuh kembali normal'))tambah('e','ATK Normal','#86efac');
+  if(l.includes('DEF musuh kembali normal'))tambah('e','DEF Normal','#86efac');
+  if(m=l.match(/Kesan berterusan memberi (\d+) kerosakan kepada musuh/))tambah('e','🔥 DoT -'+m[1],'#fb923c');
+  if(m=l.match(/Pantulan Elemen Tanah! Musuh terkena (\d+)/))tambah('e','🌍 Pantulan -'+m[1],'#a3e635');
+  if(m=l.match(/Khadam membalas! Musuh terkena (\d+)/))tambah('e','🐾 Khadam Balas -'+m[1],'#fca5a5');
+  if(l.includes('Khadam Api membakar musuh'))tambah('e','🔥 Terbakar','#fb923c',1150);
+  if(l.includes('membuat musuh terpegun'))tambah('e','🌍 Terpegun','#a3e635',1150);
+  if(l.includes('Musuh tidak dapat bergerak'))tambah('e','⛔ Tidak Bergerak','#c084fc',1150);
+  if(m=l.match(/Aura (\w+) musuh berkumpul/))tambah('e','⚠️ Aura '+m[1].charAt(0).toUpperCase()+m[1].slice(1)+' Berkumpul!',CV_WARNA[m[1]]||'#fbbf24',1400);
+  if(m=l.match(/Jurus elemen musuh: (.+?) memberi \d+/))tambah('e','⚡ '+m[1].replace(/^[^A-Za-z]+/,''),'#fbbf24',1250);
+  if(l.includes('Anda mengelak'))tambah('p','💨 Mengelak!','#e5e7eb',1150);
+  if(l.includes('Tangkis Naluri'))tambah('p','🛡️ Tangkis Naluri','#7dd3fc',1150);
+  if(l.includes('Pertahanan anda melemahkan kesan Jurus'))tambah('p','🛡️ Kesan Dilemahkan','#7dd3fc',1150);
+  if(l.includes('Anda terkena kesan Terbakar'))tambah('p','🔥 Terbakar!','#fb923c',1250);
+  if(m=l.match(/melemahkan anda (\d+(?:\.\d+)?)%/))tambah('p','⬇️ Lemah -'+m[1]+'%','#fca5a5',1200);
+  if(m=l.match(/Kesan (.+?) memberi (\d+) kerosakan kepada anda/))tambah('p','🔥 '+m[1]+' -'+m[2],'#fb923c');
+  if(l.includes('ATK anda kembali normal'))tambah('p','ATK Normal','#86efac');
+  if(l.includes('DEF anda kembali normal'))tambah('p','DEF Normal','#86efac');
+  if(l.includes('Kombo Tangkis sedia'))tambah('p','🛡️ Kombo Sedia','#7dd3fc');
+  else if(l.includes('Kombo Tangkis'))tambah('p','🛡️ Kombo Tangkis','#7dd3fc');
+  if(l.includes('Buff Clan: HP beregenerasi'))tambah('p','💚 Regen +2%','#86efac',750);
+  if(l.includes('Pemulihan Air'))tambah('p','💧 Pulih 4%','#38bdf8');
+  if(l.includes('Berkat Cahaya'))tambah('p','🌅 Pulih 3%','#fde68a');
+  if(l.includes('Khadam Cahaya memulihkan'))tambah('p','🌅 +4% HP','#fde68a');
+  if(m=l.match(/memulihkan (\d+) HP/))tambah('p','💚 +'+m[1]+' HP','#86efac');
+  if(l.includes('melindungi anda')&&action!=='khadam_lindung')tambah('p','🐾 Khadam Lindung','#7dd3fc');
+  if(l.includes('Sukma menyala'))tambah('p','🌟 Sukma Bangkit','#fde68a',1400);
+  if(m=l.match(/Ubat HP\. Pulih (\d+) HP/))tambah('p','🧪 +'+m[1]+' HP','#86efac',1150);
+  if(l.includes('Ubat Tenaga'))tambah('p','🍶 +40 Tenaga','#38bdf8',1150);
+  if(l.includes('Dinding Tanah'))tambah('p','🌍 Dinding Tanah','#a3e635');
+  if(l.includes('Langkah Angin'))tambah('p','🌪️ Langkah Angin','#2dd4bf');
+  if(l.includes('Selubung Kegelapan'))tambah('p','🌑 Selubung Gelap','#c084fc');
+  if(l.includes('Jurus Gabungan Khadam'))tambah('p','🐾 Kesan Jurus +20%','#fbbf24');
+ });
+ return hasil;
+}
+function paparKesanSepanduk(st,baris,action){
+ if(!st)return;
+ kesanDariLog(baris,action).forEach(k=>cvBannerKesan(k.sasaran==='e'?st.e:st.p,k.teks,k.warna,k.tempoh));
+}
 function cvLukisFighter(ctx,x,y,arah,st,img,now,bos){
  const tinggi=250*(st.pose==='kalah'?.72:1)*(bos?1.12:1);
  const nisbah=Math.max(.45,1-Math.max(0,-st.y)/190);
@@ -1767,7 +1832,7 @@ function cvLukisFighter(ctx,x,y,arah,st,img,now,bos){
   ctx.restore();}
  if(st.shield>now){ctx.save();ctx.strokeStyle='rgba(125,211,252,.95)';ctx.lineWidth=7;ctx.lineCap='round';
   ctx.beginPath();ctx.arc(x+arah*52,315,78,arah>0?-1.15:Math.PI-1.15,arah>0?1.15:Math.PI+1.15);ctx.stroke();ctx.restore();}
- if(st.ban&&st.banT>now){ctx.save();ctx.font='bold 34px system-ui';ctx.textAlign='center';
+ if(st.ban&&st.banT>now){ctx.save();const saizBan=st.ban.length>26?23:(st.ban.length>17?28:34);ctx.font='bold '+saizBan+'px system-ui';ctx.textAlign='center';
   const bx=st.banX||x;
   ctx.lineWidth=6;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.strokeText(st.ban,bx,150);
   if(st.banWarna2){const gb=ctx.createLinearGradient(bx-170,0,bx+170,0);gb.addColorStop(0,st.banWarna);gb.addColorStop(1,st.banWarna2);ctx.fillStyle=gb;}
@@ -1888,7 +1953,7 @@ async function cvMeluru(A,D,arah,profil,pose,kena,dmg,krit){
  await cvTunggu(280);
  await cvTween(300,t=>{A.x=arah*profil.jarak*(1-t);A.y=0;A.lean=profil.condong*(1-t);});
  A.pose='idle';if(D.pose==='terkena'){D.pose='idle';D.lean=0;}}
-function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh){
+function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh,barisBaru){
  if(!arena25On)return;
  if(!window.cv)window.cv=cvBaru();
  mulaCanvasArena();
@@ -1902,10 +1967,10 @@ function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh){
    if(kenaMusuh){st.e.flash=1;st.e.pose='terkena';cvBanner(st.e,'-'+(dmgMusuh||''),'#fca5a5');setTimeout(()=>st.e.flash=0,180);}
    await cvTween(320,t=>{st.petX=300*(1-t);st.petY=0;});st.petPose='idle';
    if(st.e.pose==='terkena')st.e.pose='idle';}
-  else if(action==='khadam_lindung'){st.p.shield=performance.now()+1100;cvBanner(st.p,'Khadam Lindung','#7dd3fc');await cvTween(220,t=>{st.petX=78*t;st.petY=-26*Math.sin(Math.PI*t);});await cvTunggu(500);await cvTween(260,t=>{st.petX=78*(1-t);st.petY=0;});}
+  else if(action==='khadam_lindung'){st.p.shield=performance.now()+1100;cvBanner(st.p,'Khadam Lindung','#7dd3fc');await cvTween(220,t=>{st.petX=78*t;st.petY=-26*Math.sin(Math.PI*t);});await cvTunggu(500);await cvTween(260,t=>{st.petX=78*(1-t);st.petY=0;});if(kenaSaya&&match&&match.status==='active')await cvMeluru(st.e,st.p,-1,profilE,'serang',true,dmgSaya,false);}
   else if(action==='tangkis'){st.p.pose='tangkis';st.p.shield=performance.now()+1200;
    cvBanner(st.p,'Tangkis','#7dd3fc');
-   await cvMeluru(st.e,st.p,-1,profilE,'serang',false,0,false);
+   await cvMeluru(st.e,st.p,-1,profilE,'serang',kenaSaya,dmgSaya,false);
    st.p.pose='idle';}
   else if(['attack','skill','jurus_gelaran'].includes(action)){
    const pose=action==='attack'?'serang':'jurus';
@@ -1918,9 +1983,10 @@ function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh){
     await cvMeluru(st.e,st.p,-1,profilE,'serang',true,dmgSaya,false);}
   else if(kenaSaya&&match&&match.status==='active'){
    await cvMeluru(st.e,st.p,-1,profilE,'serang',true,dmgSaya,false);}
-  if(match&&match.status==='won'){st.tamat=true;st.e.pose='kalah';st.e.lean=.12;st.e.y=10;st.p.pose='menang';cvBanner(st.p,'Menang','#86efac');}
-  if(match&&match.status==='lost'){st.tamat=true;st.p.pose='kalah';st.p.lean=.85;st.p.y=18;st.e.pose='menang';cvBanner(st.p,'Kalah','#fca5a5');}
-  if(match&&(match.status==='retreated'||action==='retreat')){st.tamat=true;st.p.pose='berundur';cvBanner(st.p,'Berundur','#e5e7eb');}
+  paparKesanSepanduk(st,barisBaru,action);
+  if(match&&match.status==='won'){st.tamat=true;st.e.pose='kalah';st.e.lean=.12;st.e.y=10;st.p.pose='menang';cvBannerKesan(st.p,'Menang','#86efac',1450);}
+  if(match&&match.status==='lost'){st.tamat=true;st.p.pose='kalah';st.p.lean=.85;st.p.y=18;st.e.pose='menang';cvBannerKesan(st.p,'Kalah','#fca5a5',1450);}
+  if(match&&(match.status==='retreated'||action==='retreat')){st.tamat=true;st.p.pose='berundur';cvBannerKesan(st.p,'Berundur','#e5e7eb',1450);}
  })();
 }
 function renderMatch(){setTimeout(()=>{try{jadualAuto()}catch(e){}},50);
@@ -2028,8 +2094,11 @@ function renderPakai(){
 }
 async function pakaiBarang(code){
  if(!match)return toast('Tiada pertarungan aktif',false);
+ const hpSayaLama=match.player_hp,hpMusuhLama=match.enemy_hp,panjangLogLama=(match.log||[]).length;
  const{data,error}=await sb.rpc('act_in_match',{p_match_id:match.id,p_action:'pakai',p_jurus_code:code});
  if(error)return fail(error); match=data;tutupAksiFlex();renderMatch();renderJurusPilih();renderPakai();loadSejarahLog();loadJurusPilih();
+ const barisBaru=(match.log||[]).slice(panjangLogLama);
+ animArena('pakai',barisBaru.join(' '),match.player_hp<hpSayaLama,match.enemy_hp<hpMusuhLama,hpSayaLama-match.player_hp,hpMusuhLama-match.enemy_hp,barisBaru);
  refreshDash();
 }
 let actSibuk=false;
@@ -2045,11 +2114,12 @@ async function act(action){
   if(!segar.error){match=segar.data;if(match){renderMatch();renderJurusPilih();renderPakai();}}
   return;
  }
- const hpSayaLama=match.player_hp,hpMusuhLama=match.enemy_hp;match=data;renderMatch();renderJurusPilih();renderPakai();
- const logBaru=(match.log||[]).slice(-6).join(' ');
+ const hpSayaLama=match.player_hp,hpMusuhLama=match.enemy_hp,panjangLogLama=(match.log||[]).length;match=data;renderMatch();renderJurusPilih();renderPakai();
+ const barisBaru=(match.log||[]).slice(panjangLogLama);
+ const logBaru=barisBaru.join(' ');
  const paneMusuh=$('pane-enemy'),paneSaya=$('pane-player');
  if(paneMusuh&&match.enemy_hp<hpMusuhLama)paneMusuh.classList.add(logBaru.includes('KRITIKAL')?'anim-crit':'anim-hit');
- animArena(action,logBaru,match.player_hp<hpSayaLama,match.enemy_hp<hpMusuhLama,hpSayaLama-match.player_hp,hpMusuhLama-match.enemy_hp);
+ animArena(action,logBaru,match.player_hp<hpSayaLama,match.enemy_hp<hpMusuhLama,hpSayaLama-match.player_hp,hpMusuhLama-match.enemy_hp,barisBaru);
  const jurusAktif=action==='skill'?jurusDimiliki.find(j=>j.code===jurusDipilih):null;
  const lengahPukul=!arena25On?0:(action==='jurus_gelaran'?920:(jurusAktif&&jurusAktif.unsur2&&!jurusAktif.aliran?780:0));
  if(match.enemy_hp<hpMusuhLama){const krit=logBaru.includes('KRITIKAL');const kesanPukul=()=>{bunyi(krit?'kritikal':'pukul');getar(krit?[70,40,90]:45);const st=$('arena25');if(st){st.classList.remove('gegar');void st.offsetWidth;st.classList.add('gegar');}};if(lengahPukul)setTimeout(kesanPukul,lengahPukul);else kesanPukul();}
@@ -2068,38 +2138,27 @@ async function act(action){
  refreshDash();loadMissions();
  }finally{actSibuk=false;jadualAuto();}
 }
-let trainCat='semua',trainData=[],trainInfo=null;
+let trainCat='semua',trainData=[];
  function setTrainCat(c){trainCat=c;document.querySelectorAll('[data-tcat]').forEach(b=>b.classList.toggle('active',b.dataset.tcat===c));renderTraining();}
  function renderTraining(){const lvl=dash.character.level;const bd=$('tr-lvl-badge');if(bd)bd.textContent='Lv '+lvl;
-  const sesi=trainInfo?trainInfo.sesi_total:0;
-  const ringkasan=trainInfo?`<div class="small" style="margin-bottom:8px">🧘 Sesi terkumpul: <b>${trainInfo.sesi_total}</b> • Statistik hari ini: <b>${trainInfo.sesi_stat_hari_ini}/${trainInfo.had_stat_harian}</b> • Tenaga/XP hari ini: <b>${trainInfo.sesi_tenaga_hari_ini}/${trainInfo.had_tenaga_harian}</b><br>Bonus latihan ATK ${trainInfo.bonus_atk}/${trainInfo.cap_atk} • DEF ${trainInfo.bonus_def}/${trainInfo.cap_def} • HP ${trainInfo.bonus_hp}/${trainInfo.cap_hp} • Tenaga ${trainInfo.bonus_tenaga}/${trainInfo.cap_tenaga}</div>`:'';
   const list=trainData.filter(t=>trainCat==='semua'||t.kategori===trainCat);
-  $('training').innerHTML=ringkasan+(list.length?list.map(t=>{
-   const k=Math.round(t.base_coins*(1+(lvl-1)*0.14)*(1+sesi*0.02));
+  $('training').innerHTML=list.length?list.map(t=>{
+   const k=Math.round(t.base_coins*(1+(lvl-1)*0.14));
    const en=Math.min(250,Math.round(t.base_energy*(1+(lvl-1)*0.06)));
    const hp=Math.min(500,Math.round(t.base_hp*(1+(lvl-1)*0.05)));
-   const stat=(t.add_atk+t.add_def+t.add_max_hp+t.add_max_energy)>0;
-   const hadPenuh=trainInfo&&(stat?trainInfo.sesi_stat_hari_ini>=trainInfo.had_stat_harian:trainInfo.sesi_tenaga_hari_ini>=trainInfo.had_tenaga_harian);
-   const capPenuh=trainInfo&&((t.add_atk>0&&trainInfo.bonus_atk+t.add_atk>trainInfo.cap_atk)||(t.add_def>0&&trainInfo.bonus_def+t.add_def>trainInfo.cap_def)||(t.add_max_hp>0&&trainInfo.bonus_hp+t.add_max_hp>trainInfo.cap_hp)||(t.add_max_energy>0&&trainInfo.bonus_tenaga+t.add_max_energy>trainInfo.cap_tenaga));
-   const label=capPenuh?'Cap Penuh':(hadPenuh?'Had Hari Ini':'Bertapa');
    return `<div class="item"><div class="info"><b>${t.icon} ${esc(t.name)}</b>
     ${t.sasaran?`<div class="small"><b>${esc(t.sasaran)}</b></div>`:''}
     ${t.catatan?`<div class="small">${esc(t.catatan)}</div>`:''}
     <div class="small">Kos ${k} syiling • ${en} tenaga • ${hp} HP</div></div>
-    <button ${hadPenuh||capPenuh?'disabled':''} onclick="train('${t.code}')">${label}</button></div>`;}).join('')
-   :'<div class="small">Tiada pertapaan dalam kategori ini.</div>');}
+    <button onclick="train('${t.code}')">Bertapa</button></div>`;}).join('')
+   :'<div class="small">Tiada pertapaan dalam kategori ini.</div>';}
  async function loadTraining(){
-  const[senarai,info]=await Promise.all([
-   sb.from('training_definitions').select('*').eq('is_active',true),
-   sb.rpc('get_my_training_info')
-  ]);
-  if(senarai.error)return fail(senarai.error);
-  trainData=senarai.data||[];trainInfo=info.data||null;renderTraining();}
+  const{data,error}=await sb.from('training_definitions').select('*').eq('is_active',true);
+  if(error)return fail(error);trainData=data||[];renderTraining();}
  async function train(code){
- const{data,error}=await sb.rpc('do_training',{p_training_code:code});
- if(error)return fail(error); localStorage.setItem('panduan_latihan_'+(dash?dash.character.id:''),'1');
- toast(data&&data.cost_coins?'Pertapaan selesai! Kos '+data.cost_coins+' syiling.':'Pertapaan selesai!');
- await refreshDash();loadMissions();loadTraining();
+ const{error}=await sb.rpc('do_training',{p_training_code:code});
+ if(error)return fail(error); localStorage.setItem('panduan_latihan_'+(dash?dash.character.id:''),'1');toast('Pertapaan selesai!');
+ refreshDash();loadMissions();loadTraining();
 }
 async function loadMissions(){
  const{data,error}=await sb.rpc('get_my_missions');
