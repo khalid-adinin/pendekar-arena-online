@@ -1293,6 +1293,12 @@ async function rpcDo(fn,msg,args){
 }
 let gelanggangData=[],gelanggangMode='npc',gelanggangDiff='normal',gelanggangDiffDipilih=false;
 async function loadEnemies(){
+ /* Fasa 3F: backend kira stat paparan sama seperti start_match.
+    Jika RPC belum dipasang, fallback senarai lama supaya game tidak rosak. */
+ const rpc=await sb.rpc('get_gelanggang_musuh');
+ if(!rpc.error&&Array.isArray(rpc.data)&&rpc.data.length){
+  gelanggangData=rpc.data;renderGelanggang();return;
+ }
  const{data,error}=await sb.from('enemy_definitions').select('*').eq('is_active',true).order('level');
  if(error)return fail(error);
  gelanggangData=data;renderGelanggang();
@@ -1379,9 +1385,9 @@ function renderGelanggang(){
   body=`<div class="gp-pilihan">`+diffs.map(d=>`<button class="${d[0]===gelanggangDiff?'active':''}" onclick="pilihTahap('${d[0]}')">${d[1]}</button>`).join('')+
    `</div><div class="gp-desc">${desc}</div>`+
    (list.length?list.map(e=>{const locked=e.level>lv+2;
-    const eff=Math.max(e.level,lv+(e.category==='acara'?2:e.kind==='boss'?1:-2)),dl=eff-e.level;
-    const ehp=Math.round(e.hp*(1+0.10*dl)+18*dl),eatk=e.attack+Math.round(2.4*dl),edef=e.defense+Math.round(1.7*dl);
-    const jurang=Math.max(0,lv-e.level),gap=jurang<=2?1:jurang<=5?0.7:jurang<=8?0.45:0.25,skala=Math.min(1.6,1+0.10*dl);const rcoin=Math.round(e.reward_coins*skala*gap),rxp=Math.round(e.reward_xp*skala*gap);
+    const eff=e.preview_level||Math.max(e.level,lv+(e.category==='acara'?2:e.kind==='boss'?1:-2)),dl=eff-e.level;
+    const ehp=e.preview_hp||Math.round(e.hp*(1+0.10*dl)+18*dl),eatk=e.preview_attack||e.attack+Math.round(2.4*dl),edef=e.preview_defense||e.defense+Math.round(1.7*dl);
+    const jurang=Math.max(0,lv-e.level),gap=jurang<=2?1:jurang<=5?0.7:jurang<=8?0.45:0.25,skala=Math.min(1.6,1+0.10*dl);const rcoin=e.preview_reward_coins||Math.round(e.reward_coins*skala*gap),rxp=e.preview_reward_xp||Math.round(e.reward_xp*skala*gap);
     const rec=e.level>=lv-1&&e.level<=lv+1;
     const unsurIkon={api:'🔥 Api',air:'💧 Air',tanah:'🌍 Tanah',angin:'🌪️ Angin',petir:'⚡ Petir',cahaya:'🌅 Cahaya',kegelapan:'🌑 Kegelapan'}[e.unsur]||'';
     const alam=e.category==='kayangan'?' • ☁️ Alam Kayangan':e.category==='hard'?' • 🌋 Alam Sakti':e.category==='medium'?' • 🏯 Gelanggang Daerah':'';
@@ -1389,7 +1395,7 @@ function renderGelanggang(){
     <div class="gp-info"><b>${esc(e.name)}</b> <span class="small">(Lv ${eff}${dl>0?' ⚖️':''})${e.kind==='boss'?' 👑 BOS':''}${rec?' ⭐':''}</span>
     <div class="small">HP ${ehp} • ATK ${eatk} • DEF ${edef}${unsurIkon?' • '+unsurIkon:''}${alam}</div></div>
     <div class="gp-btns">
-    <button class="gp-i" onclick="toast('${esc(e.name)}: ganjaran ${rcoin} syiling, ${rxp} XP, kos ${e.kind==='boss'?20:10} tenaga')">ℹ️</button>
+    <button class="gp-i" onclick="toast('${esc(e.name)}: ganjaran asas ${rcoin} syiling, ${rxp} XP, kos ${e.kind==='boss'?20:10} tenaga')">ℹ️</button>
     <button class="gp-lawan" ${locked?'disabled':''} onclick="startMatch('${e.code}')">${locked?'🔒 Lv '+(e.level-2):'Lawan'}</button>
      </div></div>`;}).join('')
    :'<div class="gp-desc" style="padding-bottom:12px">Tiada '+(isBos?'bos':'lawan')+' pada tahap ini lagi.</div>');
@@ -2133,7 +2139,7 @@ async function act(action){
   setTimeout(()=>{if(match&&match.status!=='active')showTab('arena');},4200);
   if(['Founder (KA)','Co Founder (SSS)'].includes(match.opponent_name)&&(match.status==='won'||match.status==='lost')){const cl=await sb.rpc('claim_admin_shadow_xp',{p_result:match.status});if(cl.error)toast('Tuntutan Bayangan Admin gagal: '+cl.error.message,false);else if(cl.data&&cl.data.claimed)toast('👑 Bayangan Admin: +5,000 XP mingguan dituntut!',true);} toast(match.status==='won'?`Menang! +${match.reward_coins} syiling, +${match.reward_xp} XP`:'Pertarungan tamat: '+match.status,
    match.status==='won');
-  sb.rpc('refresh_my_shadow');loadSejarahLog();loadShadow();loadClanDaily();loadClanShop();loadClanChat();loadLeaderboard();
+  sb.rpc('refresh_my_shadow');loadSejarahLog();loadShadow();loadClanDaily();loadClanShop();loadClanChat();loadLeaderboard();loadEnemies();
  }
  refreshDash();loadMissions();
  }finally{actSibuk=false;jadualAuto();}
@@ -2189,16 +2195,16 @@ async function loadBag(){
 }
 async function equip(code){
  const{error}=await sb.rpc('equip_item',{p_item_code:code});
- if(error)return fail(error); toast('Equipment ditukar.');loadBag();
+ if(error)return fail(error); toast('Equipment ditukar.');loadBag();loadEnemies();
 }
 async function exchangeToken(p){const{data,error}=await sb.rpc('exchange_token',{p_pakej:p});
  if(error)return fail(error);toast('🔄 Tukar Token berjaya: '+data.msg);refreshDash();loadBag();}
 async function asahItem(code){const{error}=await sb.rpc('asah_item',{p_item_code:code});
- if(error)return fail(error);toast('🪨 Kelengkapan diasah, ketajaman penuh semula!');refreshDash();loadBag();}
+ if(error)return fail(error);toast('🪨 Kelengkapan diasah, ketajaman penuh semula!');refreshDash();loadBag();loadEnemies();}
 async function upgradeItem(code){
  const{error}=await sb.rpc('upgrade_item',{p_item_code:code});
  if(error)return fail(error); toast('Item dinaik taraf!');
- refreshDash();loadBag();
+ refreshDash();loadBag();loadEnemies();
 }
 function infoUnsur(k){const u=UNSUR.find(x=>x.k===k);if(!u)return '';
  return `<div class="small">${u.desc}</div><div class="small">⚔️ Unggul vs ${u.beats} (+20% DMG) • ${u.weak.startsWith('tiada')?'Lemah vs tiada • Neutral lawan 5 elemen asas':'Lemah vs '+u.weak+' (-12% DMG)'}</div>
