@@ -805,6 +805,13 @@ body.kurang-animasi #tab-fight>.card,body.kurang-animasi .jf-icon,body.kurang-an
 /* Panel pilihan: tengah skrin */
 #jurus-flex,#aksi-flex{position:fixed!important;left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(94vw,520px)!important;max-height:82vh!important;overflow-y:auto!important;z-index:200!important;animation:none!important}
 </style>
+<style>
+/* Baiki Berundur/Herba: panel di atas, boleh ditekan, sebab herba tidak boleh guna dipapar */
+#aksi-flex{pointer-events:auto!important;z-index:300!important}
+#aksi-flex #pakai-pilih button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;line-height:1.25}
+#aksi-flex #pakai-pilih button .kecil{font-size:11px;font-weight:700;opacity:.95}
+#aksi-flex #pakai-pilih button.herba-off{opacity:.55;filter:grayscale(.35)}
+</style>
 </head><body class="tema-zamrud">
 <div id="toast"></div><div id="notif"></div>
 <div id="panel-setting" class="hidden"><h2 style="margin:2px 0 8px">⚙️ Setting Paparan</h2>
@@ -944,7 +951,7 @@ body.tema-cerah .baris-anda{background:#fde9c8!important;outline:2px solid #b453
    </div>
    <div class="row">
     <button class="butang-tangkis" onclick="bukaAksiFlex('tangkis')">🛡️ Tangkis</button>
-    <button class="butang-berundur" onclick="bukaAksiFlex('berundur')">🏃 Berundur</button>
+    <button class="butang-berundur" id="btn-berundur" onclick="bukaAksiFlex('berundur')">🏃 Berundur / 🌿 Herba</button>
    </div>
    <button class="green hidden" id="btn-tutup-fight" onclick="showTab('arena')">Tutup</button>
   </div>
@@ -2052,28 +2059,51 @@ function tutupAksiFlex(){$('aksi-flex').classList.add('hidden');}
 function pilihAksi(action){tutupAksiFlex();act(action);}
 function bukaAksiFlex(jenis){
  tutupJurusFlex();
- const ks=window.khadamState||{kcd:0,noPet:true,tenaga:99,aktif:true};
- const khadamOff=!ks.aktif||ks.noPet||ks.kcd>0||ks.tenaga<15;
- const labelKhadam=ks.noPet?'🐾 Tiada Khadam':ks.kcd>0?`🐾 Khadam Berehat (${ks.kcd})`:null;
- if(jenis==='serang'){
-  $('aksi-title').textContent='⚔️ Pilih Serangan';
-  $('aksi-pilih').innerHTML=
-   `<button class="aksi-kad kad-aksi-serang" onclick="pilihAksi('attack')">👊 Serang<span class="kecil">Serangan biasa dengan senjata</span></button>
-    <button class="aksi-kad kad-aksi-khadam" ${khadamOff?'disabled':''} onclick="pilihAksi('khadam_serang')">${labelKhadam||'🐾 Khadam Serang'}<span class="kecil">${match&&match.pet_name?esc(match.pet_name)+' menyerang musuh • 15 tenaga':'15 tenaga'}</span></button>`;
- }else if(jenis==='tangkis'){
-  $('aksi-title').textContent='🛡️ Pilih Pertahanan';
-  $('aksi-pilih').innerHTML=
-   `<button class="aksi-kad kad-aksi-tangkis" onclick="pilihAksi('tangkis')">🛡️ Tangkis<span class="kecil">Bertahan untuk pusingan ini</span></button>
-    <button class="aksi-kad kad-aksi-lindung" ${khadamOff?'disabled':''} onclick="pilihAksi('khadam_lindung')">${labelKhadam||'🐾 Khadam Lindung'}<span class="kecil">${match&&match.pet_name?esc(match.pet_name)+' melindungi anda • 15 tenaga':'15 tenaga'}</span></button>`;
- }else{
-  $('aksi-title').textContent='🏃 Berundur atau Item Herba';
-  $('aksi-pilih').innerHTML=
-   `<button class="aksi-kad kad-aksi-berundur" onclick="pilihAksi('retreat')">🏃 Berundur<span class="kecil">Tinggalkan pertarungan</span></button>
-    <div class="small" style="flex:1 1 100%">🌿 Item Herba: HP, Tenaga &amp; Sukma (had 2)</div><div id="pakai-pilih"></div>`;
-  renderPakai();
+ const panel=$('aksi-flex');
+ if(panel)panel.classList.remove('hidden');
+ try{
+  const ks=window.khadamState||{kcd:0,noPet:true,tenaga:99,aktif:true};
+  const khadamOff=!ks.aktif||ks.noPet||ks.kcd>0||ks.tenaga<15;
+  const labelKhadam=ks.noPet?'🐾 Tiada Khadam':ks.kcd>0?`🐾 Khadam Berehat (${ks.kcd})`:null;
+  if(jenis==='serang'){
+   $('aksi-title').textContent='⚔️ Pilih Serangan';
+   $('aksi-pilih').innerHTML=
+    `<button class="aksi-kad kad-aksi-serang" onclick="pilihAksi('attack')">👊 Serang<span class="kecil">Serangan biasa dengan senjata</span></button>
+     <button class="aksi-kad kad-aksi-khadam" ${khadamOff?'disabled':''} onclick="pilihAksi('khadam_serang')">${labelKhadam||'🐾 Khadam Serang'}<span class="kecil">${match&&match.pet_name?esc(match.pet_name)+' menyerang musuh • 15 tenaga':'15 tenaga'}</span></button>`;
+  }else if(jenis==='tangkis'){
+   $('aksi-title').textContent='🛡️ Pilih Pertahanan';
+   $('aksi-pilih').innerHTML=
+    `<button class="aksi-kad kad-aksi-tangkis" onclick="pilihAksi('tangkis')">🛡️ Tangkis<span class="kecil">Bertahan untuk pusingan ini</span></button>
+     <button class="aksi-kad kad-aksi-lindung" ${khadamOff?'disabled':''} onclick="pilihAksi('khadam_lindung')">${labelKhadam||'🐾 Khadam Lindung'}<span class="kecil">${match&&match.pet_name?esc(match.pet_name)+' melindungi anda • 15 tenaga':'15 tenaga'}</span></button>`;
+  }else{
+   $('aksi-title').textContent='🏃 Berundur atau Item Herba';
+   $('aksi-pilih').innerHTML=
+    `<button class="aksi-kad kad-aksi-berundur" onclick="pilihAksi('retreat')">🏃 Berundur<span class="kecil">Tinggalkan pertarungan</span></button>
+     <div class="small" style="flex:1 1 100%">🌿 Item Herba: HP, Tenaga &amp; Sukma (had 2 setiap pertarungan)</div><div id="pakai-pilih"><span class="small">Memuatkan herba…</span></div>`;
+   renderPakai();
+   muatHerbaSegar();
+  }
+ }catch(e){
+  const kotak=$('aksi-pilih');
+  if(kotak)kotak.innerHTML='<div class="small" style="flex:1 1 100%">⚠️ Panel gagal dibuka: '+esc((e&&e.message)||e)+'</div><button class="alt" onclick="bukaAksiFlex(\''+jenis+'\')">Cuba lagi</button>';
+  toast('Panel aksi gagal dibuka: '+((e&&e.message)||e),false);
  }
- $('aksi-flex').classList.remove('hidden');
- if(typeof terjemahUI==='function')terjemahUI();
+ try{if(typeof terjemahUI==='function')terjemahUI();}catch(e){}
+}
+async function muatHerbaSegar(){
+ if(window.__muatHerba)return;
+ window.__muatHerba=true;
+ try{
+  const{data,error}=await sb.rpc('get_my_inventory');
+  if(error)throw error;
+  if(Array.isArray(data))window.pakaiDimiliki=data.filter(i=>i&&i.jenis==='pakai');
+  renderPakai();
+ }catch(e){
+  const el=$('pakai-pilih');
+  if(el&&!(Array.isArray(window.pakaiDimiliki)&&window.pakaiDimiliki.length)){
+   el.innerHTML='<span class="small">⚠️ Herba gagal dimuatkan: '+esc((e&&e.message)||e)+'</span><button class="alt" onclick="muatHerbaSegar()">Muat semula herba</button>';
+  }
+ }finally{window.__muatHerba=false;}
 }
 function renderJurusPilih(){
  const cds=(match&&match.jurus_cds)||{};
@@ -2090,22 +2120,54 @@ function renderJurusPilih(){
 }
 function lepasJurus(code){jurusDipilih=code;tutupJurusFlex();act('skill');}
 function pilihJurus(code){lepasJurus(code);}
+function qtyHerba(i){return Number((i&&(i.quantity??i.qty??i.jumlah??i.kuantiti))||0)||0;}
 function renderPakai(){
- const list=window.pakaiDimiliki||[];
- const used=(match&&match.pakai_count)||0;
  const ppEl=$('pakai-pilih');if(!ppEl)return;
- ppEl.innerHTML=list.length?list.map(i=>
-  `<button class="alt" ${(i.quantity||0)<=0||used>=2||i.code==='sukma'?'disabled':''} onclick="pakaiBarang('${i.code}')">${i.icon} ${esc(i.name)}${i.unsur?' '+emojiUnsur(i.unsur).split(' ')[0]:''} x${i.quantity||0}${i.code==='sukma'?' (auto)':''}</button>`).join('')
-  :'<span class="small">Tiada barang. Beli di Kedai.</span>';
+ const list=Array.isArray(window.pakaiDimiliki)?window.pakaiDimiliki:[];
+ const used=Number((match&&match.pakai_count)||0)||0;
+ const kepala='<div class="small" style="flex:1 1 100%">Digunakan dalam pertarungan ini: '+used+'/2</div>';
+ if(!list.length){ppEl.innerHTML=kepala+'<span class="small">Tiada barang herba. Beli di Kedai atau tukar token.</span>';return;}
+ ppEl.innerHTML=kepala+list.map(i=>{
+  const code=String((i&&i.code)||'');
+  const qty=qtyHerba(i);
+  const sebab=window.pakaiSibuk?'Menggunakan…':code==='sukma'?'Auto bila HP 0':used>=2?'Had 2 sudah penuh':qty<=0?'Stok habis':'Ketuk untuk guna';
+  const ikonUnsur=i&&i.unsur?String(emojiUnsur(String(i.unsur))).split(' ')[0]:'';
+  const kodSelamat=code.replace(/[^a-zA-Z0-9_-]/g,'');
+  return `<button class="alt ${sebab==='Ketuk untuk guna'?'':'herba-off'}" onclick="cubaPakaiBarang('${kodSelamat}')"><span>${(i&&i.icon)||'🌿'} ${esc((i&&i.name)||code||'Herba')}${ikonUnsur?' '+ikonUnsur:''} x${qty}</span><span class="kecil">${sebab}</span></button>`;
+ }).join('');
+}
+function cubaPakaiBarang(code){
+ const list=Array.isArray(window.pakaiDimiliki)?window.pakaiDimiliki:[];
+ const item=list.find(i=>String((i&&i.code)||'')===code);
+ const used=Number((match&&match.pakai_count)||0)||0;
+ if(window.pakaiSibuk||actSibuk)return toast('Tunggu aksi semasa selesai dahulu.',false);
+ if(!match||match.status!=='active')return toast('Tiada pertarungan aktif.',false);
+ if(code==='sukma')return toast('Sukma aktif sendiri apabila HP jatuh ke 0.',false);
+ if(used>=2)return toast('Had herba 2 kali setiap pertarungan sudah penuh.',false);
+ if(!item||qtyHerba(item)<=0){toast('Stok herba ini habis.',false);muatHerbaSegar();return;}
+ pakaiBarang(code);
 }
 async function pakaiBarang(code){
- if(!match)return toast('Tiada pertarungan aktif',false);
+ if(!match||match.status!=='active')return toast('Tiada pertarungan aktif',false);
+ if(actSibuk)return toast('Tunggu aksi semasa selesai dahulu.',false);
  const hpSayaLama=match.player_hp,hpMusuhLama=match.enemy_hp,panjangLogLama=(match.log||[]).length;
- const{data,error}=await sb.rpc('act_in_match',{p_match_id:match.id,p_action:'pakai',p_jurus_code:code});
- if(error)return fail(error); match=data;tutupAksiFlex();renderMatch();renderJurusPilih();renderPakai();loadSejarahLog();loadJurusPilih();
- const barisBaru=(match.log||[]).slice(panjangLogLama);
- animArena('pakai',barisBaru.join(' '),match.player_hp<hpSayaLama,match.enemy_hp<hpMusuhLama,hpSayaLama-match.player_hp,hpMusuhLama-match.enemy_hp,barisBaru);
- refreshDash();
+ actSibuk=true;window.pakaiSibuk=true;renderPakai();
+ try{
+  const{data,error}=await sb.rpc('act_in_match',{p_match_id:match.id,p_action:'pakai',p_jurus_code:code});
+  if(error)throw error;
+  match=data;tutupAksiFlex();renderMatch();renderJurusPilih();renderPakai();loadSejarahLog();loadJurusPilih();
+  const barisBaru=(match.log||[]).slice(panjangLogLama);
+  animArena('pakai',barisBaru.join(' '),match.player_hp<hpSayaLama,match.enemy_hp<hpMusuhLama,hpSayaLama-match.player_hp,hpMusuhLama-match.enemy_hp,barisBaru);
+  refreshDash();
+ }catch(e){
+  fail(e);
+  const kotak=$('fight-ralat');
+  if(kotak){kotak.textContent='⚠️ Herba gagal digunakan: '+((e&&e.message)||e);kotak.classList.remove('hidden');}
+ }finally{
+  actSibuk=false;window.pakaiSibuk=false;
+  const panel=$('aksi-flex');
+  if(panel&&!panel.classList.contains('hidden'))renderPakai();
+ }
 }
 let actSibuk=false;
 async function act(action){
