@@ -1443,7 +1443,9 @@ async function loadShadow(){
 async function sambungPertarungan(senyap){
  const{data,error}=await sb.rpc('get_active_match');
  if(error||!data)return false;
- match=data;renderMatch();loadJurusPilih();showTab('fight');
+ match=data;
+ window.modPertarungan=!match.enemy_code?'bayangan':(/^(b_|e_)/.test(match.enemy_code)?'bos':'npc');
+ renderMatch();loadJurusPilih();showTab('fight');
  if(!senyap)toast('Pertarungan yang belum tamat disambung semula.');
  return true;
 }
@@ -2120,17 +2122,19 @@ function renderJurusPilih(){
 }
 function lepasJurus(code){jurusDipilih=code;tutupJurusFlex();act('skill');}
 function pilihJurus(code){lepasJurus(code);}
+function duelBayanganAktif(){return window.modPertarungan==='bayangan'||!!(match&&!match.enemy_code&&match.opponent_name);}
 function qtyHerba(i){return Number((i&&(i.quantity??i.qty??i.jumlah??i.kuantiti))||0)||0;}
 function renderPakai(){
  const ppEl=$('pakai-pilih');if(!ppEl)return;
  const list=Array.isArray(window.pakaiDimiliki)?window.pakaiDimiliki:[];
  const used=Number((match&&match.pakai_count)||0)||0;
- const kepala='<div class="small" style="flex:1 1 100%">Digunakan dalam pertarungan ini: '+used+'/2</div>';
+ const bayangan=duelBayanganAktif();
+ const kepala='<div class="small" style="flex:1 1 100%">'+(bayangan?'🌑 Duel Bayangan: barang pakai habis dilarang demi keadilan duel.':'Digunakan dalam pertarungan ini: '+used+'/2')+'</div>';
  if(!list.length){ppEl.innerHTML=kepala+'<span class="small">Tiada barang herba. Beli di Kedai atau tukar token.</span>';return;}
  ppEl.innerHTML=kepala+list.map(i=>{
   const code=String((i&&i.code)||'');
   const qty=qtyHerba(i);
-  const sebab=window.pakaiSibuk?'Menggunakan…':code==='sukma'?'Auto bila HP 0':used>=2?'Had 2 sudah penuh':qty<=0?'Stok habis':'Ketuk untuk guna';
+  const sebab=window.pakaiSibuk?'Menggunakan…':code==='sukma'?'Auto bila HP 0':bayangan?'Dilarang dalam Duel Bayangan':used>=2?'Had 2 sudah penuh':qty<=0?'Stok habis':'Ketuk untuk guna';
   const ikonUnsur=i&&i.unsur?String(emojiUnsur(String(i.unsur))).split(' ')[0]:'';
   const kodSelamat=code.replace(/[^a-zA-Z0-9_-]/g,'');
   return `<button class="alt ${sebab==='Ketuk untuk guna'?'':'herba-off'}" onclick="cubaPakaiBarang('${kodSelamat}')"><span>${(i&&i.icon)||'🌿'} ${esc((i&&i.name)||code||'Herba')}${ikonUnsur?' '+ikonUnsur:''} x${qty}</span><span class="kecil">${sebab}</span></button>`;
@@ -2143,6 +2147,7 @@ function cubaPakaiBarang(code){
  if(window.pakaiSibuk||actSibuk)return toast('Tunggu aksi semasa selesai dahulu.',false);
  if(!match||match.status!=='active')return toast('Tiada pertarungan aktif.',false);
  if(code==='sukma')return toast('Sukma aktif sendiri apabila HP jatuh ke 0.',false);
+ if(duelBayanganAktif())return toast('Barang pakai habis tidak boleh digunakan dalam Duel Bayangan.',false);
  if(used>=2)return toast('Had herba 2 kali setiap pertarungan sudah penuh.',false);
  if(!item||qtyHerba(item)<=0){toast('Stok herba ini habis.',false);muatHerbaSegar();return;}
  pakaiBarang(code);
