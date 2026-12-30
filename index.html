@@ -1342,6 +1342,14 @@ function teksGanjaranSejarah(m){
   ?`🎁 Rewards: +${m.reward_coins||0} coins • +${m.reward_xp||0} XP • Item: ${itemTeks}`
   :`🎁 Ganjaran: +${m.reward_coins||0} syiling • +${m.reward_xp||0} XP • Item: ${itemTeks}`;
 }
+function namaMusuhSejarah(m,nama){
+ if(m.opponent_name)return (m.kind==='shadow'?'Duel Bayangan — ':'')+m.opponent_name;
+ const teksLog=(m.log||[]).join('\n');
+ const padanan=teksLog.match(/Duel Bayangan bermula melawan (.+?) \(Tahap/);
+ if(padanan)return 'Duel Bayangan — '+padanan[1];
+ if(m.kind==='shadow'||teksLog.includes('Duel Bayangan bermula'))return 'Duel Bayangan';
+ return nama[m.enemy_code]||m.enemy_code||'Musuh Gelanggang';
+}
 async function loadSejarahLog(){
  const el=$('sejarah-log'); if(!el)return;
  const{data,error}=await sb.rpc('get_my_match_history');
@@ -1354,7 +1362,7 @@ async function loadSejarahLog(){
   const masa=new Date(m.created_at).toLocaleString('ms-MY',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   return `<div style="border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:8px;margin-top:8px">
    <div class="row" style="justify-content:space-between;align-items:center">
-    <b style="font-size:13px">${st[m.status]||m.status} • ${esc(nama[m.enemy_code]||m.enemy_code||'Musuh Gelanggang')}</b>
+    <b style="font-size:13px">${st[m.status]||m.status} • ${esc(namaMusuhSejarah(m,nama))}</b>
     <span class="small">${masa}</span></div>
    <div class="small">Pusingan ${m.turn} • HP anda ${m.player_hp}/${m.player_max_hp} • HP musuh ${m.enemy_hp}/${m.enemy_max_hp}</div>
    <div class="small" style="margin-top:3px;color:#92400e"><b>${esc(teksGanjaranSejarah(m))}</b></div>
@@ -1369,7 +1377,7 @@ function toggleSejarah(i){$('sejarah-'+i).classList.toggle('hidden');}
 async function salinSejarah(i){
  const m=sejarahData[i]; if(!m)return;
  const nama={}; (gelanggangData||[]).forEach(e=>nama[e.code]=e.name);
- const teks=`LOG PERLAWANAN: ${nama[m.enemy_code]||m.enemy_code}${nama[m.enemy_code]&&m.enemy_code?' ('+m.enemy_code+')':''} • ${m.status} • Pusingan ${m.turn} • HP ${m.player_hp}/${m.player_max_hp} lawan ${m.enemy_hp}/${m.enemy_max_hp}\n${teksGanjaranSejarah(m)}\n`+(m.log||[]).join('\n');
+ const teks=`LOG PERLAWANAN: ${namaMusuhSejarah(m,nama)}${nama[m.enemy_code]&&m.enemy_code?' ('+m.enemy_code+')':''} • ${m.status} • Pusingan ${m.turn} • HP ${m.player_hp}/${m.player_max_hp} lawan ${m.enemy_hp}/${m.enemy_max_hp}\n${teksGanjaranSejarah(m)}\n`+(m.log||[]).join('\n');
  try{await navigator.clipboard.writeText(teks);toast('Log disalin. Tampal dalam chat untuk audit.');}
  catch(e){const ta=document.createElement('textarea');ta.value=teks;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Log disalin. Tampal dalam chat untuk audit.');}
 }
@@ -1426,8 +1434,8 @@ async function loadShadow(){
    +(st.data.claimed_this_week?'✅ Ganjaran minggu ini sudah dituntut.':'⭐ Ganjaran minggu ini belum dituntut.')+'</div>'
    +(st.data.admins||[]).map(a=>{
       const o=data.find(x=>x.name===a.nickname);
-      return '<div class="item"><span class="ava-kecil admin-ava-lingkaran" style="border-radius:50%;border:2px solid #d4a017;overflow:hidden;background:#000"><img style="width:118%;height:118%;object-fit:contain;object-position:50% 100%" src="'+(a.nickname.indexOf('Co Founder')===0?AVATAR_ADMIN.perempuan:AVATAR_ADMIN.lelaki)+'" alt=""></span><div class="info"><b>🖤💛 '+esc(a.nickname)+'</b> <span class="small">'+esc(a.admin_title)+' • Lv. ∞</span>'
-      +'<div class="small">Avatar hitam emas khas Admin</div></div>'
+      return '<div class="item"><span class="ava-kecil admin-ava-lingkaran" style="border-radius:50%;border:2px solid #d4a017;overflow:hidden;background:#000"><img style="width:118%;height:118%;object-fit:contain;object-position:50% 100%" src="'+(a.nickname.indexOf('Co Founder')===0?AVATAR_ADMIN.perempuan:AVATAR_ADMIN.lelaki)+'" alt=""></span><div class="info"><b>🖤💛 '+esc(a.nickname)+'</b>'
+      +'<div class="small">Lv. ∞ • Avatar hitam emas khas Admin</div></div>'
       +(o?'<button '+(o.cooldown?'disabled':'')+' onclick="startShadow(\''+o.id+'\')">Duel</button>':'<button disabled>Belum tersedia</button>')
       +'</div>';}).join('')
    +'</div>';
