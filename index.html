@@ -832,9 +832,22 @@ body.kurang-animasi #tab-fight>.card,body.kurang-animasi .jf-icon,body.kurang-an
 <div class="row" style="margin-top:10px"><button class="alt" onclick="resetSetting()">↩️ Reset Asal</button><button onclick="toggleSetting()">Tutup</button></div>
 <div class="small">Setting disimpan pada telefon ini sahaja.</div></div>
 <div class="wrap">
-<div class="headrow"><div><h1>PENDEKAR<br>ARENA</h1>
-<div class="sub">Gelanggang Persilatan &amp;<br>Pertapaan</div></div>
-<div style="display:flex;flex-direction:column;align-items:stretch;gap:4px"><select id="theme-select" onchange="applyTheme(this.value)" aria-label="Tema Arena">
+<style>
+.headrow{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.headrow-kiri{justify-self:start;min-width:0}
+.headrow-logo{justify-self:center;display:flex;flex-direction:column;align-items:center;min-width:0}
+.logo-header{display:block;width:min(240px,40vw);max-height:74px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+.headrow-logo .sub{text-align:center;margin-top:1px}
+.headrow-kanan{justify-self:end;width:118px}
+.headrow-kanan select{padding:6px;font-size:13px;margin:0}
+.headrow-kanan button{padding:6px 2px!important;font-size:12px}
+@media(max-width:480px){.headrow-kiri .sub{display:none}.headrow-kanan{width:92px}.logo-header{max-height:64px}}
+#create-preview-wrap{display:flex;justify-content:center;margin:2px 0 8px}
+#create-preview{width:132px;height:132px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
+</style>
+<div class="headrow"><div class="headrow-kiri"><div class="sub">Gelanggang<br>Persilatan &amp;<br>Pertapaan</div></div>
+<div class="headrow-logo"><img class="logo-header" src="assets/logo.webp" alt="Pendekar Arena" onerror="this.style.display='none'"><div class="sub">Gelanggang Persilatan &amp; Pertapaan</div></div>
+<div class="headrow-kanan" style="display:flex;flex-direction:column;align-items:stretch;gap:4px"><select id="theme-select" onchange="applyTheme(this.value)" aria-label="Tema Arena">
  <option value="malam">🌙 Malam</option>
  <option value="cerah">☀️ Cerah</option>
  <option value="emas">✨ Emas</option>
@@ -913,8 +926,9 @@ body.tema-cerah .baris-anda{background:#fde9c8!important;outline:2px solid #b453
   <h2 style="margin-top:0">🥋 Cipta Watak Pendekar</h2>
   <div class="small" style="margin-bottom:10px">Pilih nama dan perguruan anda. Elemen pertama terkunci mengikut perguruan.</div>
   <input id="nickname" placeholder="Nickname pendekar (3-24 aksara)">
-  <select id="gender"><option value="lelaki">Lelaki</option><option value="perempuan">Perempuan</option></select>
-  <select id="aliran">
+  <select id="gender" onchange="kemasPratontonWatak()"><option value="lelaki">Lelaki</option><option value="perempuan">Perempuan</option></select>
+  <div id="create-preview-wrap"><img id="create-preview" src="assets/img012.webp" alt="Pratonton pendekar"></div>
+  <select id="aliran" onchange="kemasPratontonWatak()">
    <option value="Perguruan Bara Agung">🔥 Perguruan Bara Agung</option><option value="Perguruan Bayu Gemerisik">🌪️ Perguruan Bayu Gemerisik</option>
    <option value="Perguruan Arus Embun">💧 Perguruan Arus Embun</option><option value="Perguruan Rimba Huni">🌍 Perguruan Rimba Huni</option>
    <option value="Perguruan Titah Halilintar">⚡ Perguruan Titah Halilintar</option><option value="Perguruan Pendeta Purnama">🌅 Perguruan Pendeta Purnama</option><option value="Perguruan Bayang Gerhana">🌑 Perguruan Bayang Gerhana</option>
@@ -1255,7 +1269,7 @@ function renderDash(){
  $('dash').classList.toggle('mini',mini);
  const barL=(cls,v,mx,label)=>`<div class="bar"><div class="${cls}${cls==='hp'&&v<mx*0.3?' hp-rendah':''}" style="width:${Math.min(100,Math.max(0,v/mx*100))}%"></div><span class="bar-label">${label} ${v}/${mx}</span></div>`;
  $('dash').innerHTML=
- `<div class="prof-top"><div class="prof-ava-wrap" onclick="toggleProfMini()" title="Ketuk untuk kecilkan/besarkan profil"><div class="avatar ${c.avatar_key==='admin_black_gold'?'admin-ava-lingkaran':''}"><img class="avatar-sprite" src="${c.avatar_key==='admin_black_gold'?(c.gender==='perempuan'?AVATAR_ADMIN.perempuan:AVATAR_ADMIN.lelaki):(SPRITE_PERGURUAN[ALIRAN_UNSUR[c.aliran]]||SPRITE_PERGURUAN.angin)}" alt=""></div><span class="prof-lv">${c.avatar_key==='admin_black_gold'?'Lv ∞':'Lv '+c.level}</span></div>
+ `<div class="prof-top"><div class="prof-ava-wrap" onclick="toggleProfMini()" title="Ketuk untuk kecilkan/besarkan profil"><div class="avatar ${c.avatar_key==='admin_black_gold'?'admin-ava-lingkaran':''}"><img class="avatar-sprite" src="${c.avatar_key==='admin_black_gold'?(c.gender==='perempuan'?AVATAR_ADMIN.perempuan:AVATAR_ADMIN.lelaki):spritePerguruanSrc(ALIRAN_UNSUR[c.aliran],c.gender)}" alt=""></div><span class="prof-lv">${c.avatar_key==='admin_black_gold'?'Lv ∞':'Lv '+c.level}</span></div>
   <div class="prof-nama"><b class="${c.avatar_key==='admin_black_gold'?'admin-nama':''}">${c.avatar_key==='admin_black_gold'?'👑 ':''}${esc(c.nickname)}</b>
   <div><span class="prof-perguruan">${emojiAliran(c.aliran)||'🥋 Pendekar'}</span></div>
   <div class="prof-maqam">☯️ ${maqamTitle(c.level,c.gender)}${c.clan_code?' • ['+esc(c.clan_code)+']':''}</div>
@@ -1442,7 +1456,7 @@ async function loadShadow(){
   }
  }catch(e){}
  const biasa=data.filter(o=>!o.is_admin_shadow);
- $('shadow').innerHTML=adminHtml+(biasa.length?biasa.map(o=>`<div class="item">${avatarSprite(o.aliran,'ava-kecil bayang-ava')}<div class="info">
+ $('shadow').innerHTML=adminHtml+(biasa.length?biasa.map(o=>`<div class="item">${avatarSprite(o.aliran,'ava-kecil bayang-ava',o.gender)}<div class="info">
   <b>${o.is_bot?'🤖':'👤'} ${esc(o.name)}</b> <span class="small">Tahap ${o.level}</span>
   <div class="small">${emojiAliran(o.aliran)}<br>HP ${o.max_hp} • ATK ${o.attack} • DEF ${o.defense}${o.cooldown?' • ⏳ cooldown':''}</div></div>
   <button ${o.cooldown?'disabled':''} onclick="startShadow('${o.id}')">Duel</button></div>`).join('')
@@ -1547,6 +1561,9 @@ function jadualAuto(){clearTimeout(autoTimer);if(!autoLawanOn||!match||match.sta
 function langkauArena(){document.querySelectorAll('.arena25 .meluru,.arena25 .terundur,.arena25 .perisai25,.arena25 .melindung').forEach(e=>e.classList.remove('meluru','terundur','perisai25','melindung'));const fx=$('arena-fx');if(fx)fx.classList.remove('pop');}
 const SPRITE_SERANG={angin:'assets/img001.webp',api:'assets/img002.webp',air:'assets/img003.webp',tanah:'assets/img004.webp',petir:'assets/img005.webp',cahaya:'assets/img006.webp',kegelapan:'assets/img007.webp',admin_lelaki:'assets/img008.webp',admin_perempuan:'assets/img009.webp'};
 const AVATAR_ADMIN={lelaki:'assets/img010.webp',perempuan:'assets/img011.webp'};const SPRITE_PERGURUAN={api:'assets/img012.webp',air:'assets/img013.webp',tanah:'assets/img014.webp',angin:'assets/img015.webp',petir:'assets/img016.webp',kegelapan:'assets/img017.webp',cahaya:'assets/img018.webp'};
+const SPRITE_PERGURUAN_PEREMPUAN={api:'assets/img082.webp',air:'assets/img083.webp',tanah:'assets/img084.webp',angin:'assets/img085.webp',petir:'assets/img086.webp',kegelapan:'assets/img087.webp',cahaya:'assets/img088.webp'};
+function spritePerguruanSrc(elemen,gender){return gender==='perempuan'?(SPRITE_PERGURUAN_PEREMPUAN[elemen]||SPRITE_PERGURUAN_PEREMPUAN.angin):(SPRITE_PERGURUAN[elemen]||SPRITE_PERGURUAN.angin);}
+function kemasPratontonWatak(){const g=document.getElementById('gender'),a=document.getElementById('aliran'),p=document.getElementById('create-preview');if(!g||!a||!p)return;const e=(typeof ALIRAN_UNSUR!=='undefined'&&ALIRAN_UNSUR[a.value])||'api';p.src=spritePerguruanSrc(e,g.value);}
 const SPRITE_MUSUH={npc_1:'assets/img019.webp',b_1:'assets/img020.webp',npc_2:'assets/img021.webp',b_2:'assets/img022.webp',npc_3:'assets/img023.webp',b_3:'assets/img024.webp',b_4:'assets/img025.webp',npc_4:'assets/img026.webp',b_5:'assets/img027.webp',npc_5:'assets/img028.webp',npc_6:'assets/img029.webp',npc_7:'assets/img030.webp',npc_10:'assets/img031.webp',npc_cahaya:'assets/img032.webp',npc_kegelapan:'assets/img033.webp',npc_12:'assets/img034.webp',npc_19:'assets/img035.webp',npc_23:'assets/img036.webp',npc_21:'assets/img037.webp',b_6:'assets/img038.webp',b_7:'assets/img039.webp',b_8:'assets/img040.webp',npc_8:'assets/img041.webp',b_9:'assets/img042.webp',npc_9:'assets/img043.webp',b_10:'assets/img044.webp',b_11:'assets/img045.webp',npc_11:'assets/img046.webp',e_gerhana:'assets/img047.webp',npc_13:'assets/img048.webp',npc_14:'assets/img049.webp',npc_15:'assets/img050.webp',b_12:'assets/img051.webp',b_13:'assets/img052.webp',b_14:'assets/img053.webp',b_15:'assets/img054.webp',b_16:'assets/img055.webp',b_cahaya:'assets/img056.webp',b_kegelapan:'assets/img057.webp',npc_16:'assets/img058.webp',npc_17:'assets/img059.webp',npc_18:'assets/img060.webp',npc_20:'assets/img061.webp',npc_22:'assets/img062.webp',npc_24:'assets/img063.webp',npc_25:'assets/img064.webp',npc_26:'assets/img065.webp',npc_27:'assets/img066.webp',npc_28:'assets/img067.webp',npc_29:'assets/img068.webp',npc_30:'assets/img069.webp',b_17:'assets/img070.webp',b_18:'assets/img071.webp',b_19:'assets/img072.webp',b_20:'assets/img073.webp',b_21:'assets/img074.webp',b_22:'assets/img075.webp',b_23:'assets/img076.webp',b_24:'assets/img077.webp',cb_1:'assets/img078.webp',cb_2:'assets/img079.webp',cb_3:'assets/img080.webp',cb_4:'assets/img081.webp'};
 /* Manifest pose musuh: 63 musuh x serang/jurus/tangkis/terkena/kalah = 315 sprite. Pose menang ikut corak nama sama dan fallback ke sprite asas jika fail belum ada. */
 const MANIFEST_POSE_MUSUH={
@@ -1617,12 +1634,12 @@ function poseMusuhSrc(src,pose){const m=String(src||'').match(/(img\d+)\.webp$/)
 function semakManifestPoseMusuh(){const senarai=[];Object.keys(MANIFEST_POSE_MUSUH).forEach(k=>{senarai.push(MANIFEST_POSE_MUSUH[k].serang,MANIFEST_POSE_MUSUH[k].jurus,MANIFEST_POSE_MUSUH[k].tangkis,MANIFEST_POSE_MUSUH[k].terkena,MANIFEST_POSE_MUSUH[k].kalah);});return{jumlah:senarai.length,senarai};}
 function spriteGambar(elemen,opt){
  opt=opt||{};const gaya=opt.gaya||'pemain';
- const srcKhas=opt.kod&&SPRITE_MUSUH[opt.kod];const src=srcKhas||SPRITE_PERGURUAN[gaya==='bayangan'?'kegelapan':elemen]||SPRITE_PERGURUAN.angin;
+ const srcKhas=opt.kod&&SPRITE_MUSUH[opt.kod];const src=srcKhas||spritePerguruanSrc(gaya==='bayangan'?'kegelapan':elemen,opt.gender);
  const kelas=gaya==='bayangan'?'sprite-img bayangan-img':gaya==='bos'?(srcKhas?'sprite-img musuh-img bos-khas':'sprite-img musuh-img bos-img'):gaya==='musuh'?'sprite-img musuh-img':'sprite-img';
  const lencana='';const mahkota='';
  return `<span class="sprite-wrap${opt.arah==='kiri'?' flip':''}${gaya==='bos'?' bos-wrap':''}"><img class="${kelas}" src="${src}" alt="">${lencana}${mahkota}</span>`;
 }
-function avatarSprite(aliran,kelas){const e=ALIRAN_UNSUR[aliran]||'angin';return `<span class="${kelas||'ava-kecil'}"><img src="${SPRITE_PERGURUAN[e]||SPRITE_PERGURUAN.angin}" alt=""></span>`;}
+function avatarSprite(aliran,kelas,gender){const e=ALIRAN_UNSUR[aliran]||'angin';return `<span class="${kelas||'ava-kecil'}"><img src="${spritePerguruanSrc(e,gender)}" alt=""></span>`;}
 function spriteChibi(elemen,opt){
  opt=opt||{};const gaya=opt.gaya||'pemain';
  const angin=elemen==='angin';
@@ -1738,7 +1755,7 @@ function arena25HTML(){
 }
 window.poseAda={};
 function kunciPoseSaya(){const c=dash&&dash.character;if(!c)return null;
- return c.avatar_key==='admin_black_gold'?(c.gender==='perempuan'?'admin_perempuan':'admin_lelaki'):ALIRAN_UNSUR[c.aliran];}
+ return c.avatar_key==='admin_black_gold'?(c.gender==='perempuan'?'admin_perempuan':'admin_lelaki'):(ALIRAN_UNSUR[c.aliran]+(c.gender==='perempuan'?'_perempuan':''));}
 function kunciPoseMusuh(){if(!match)return null;
  if(match.opponent_name==='Founder (KA)')return 'admin_lelaki';
  if(match.opponent_name==='Co Founder (SSS)')return 'admin_perempuan';
@@ -1819,7 +1836,8 @@ function cvImej(src,fallback){
  const i=new Image();i.onerror=()=>{if(fallback&&!i.dataset.fb){i.dataset.fb=1;i.src=fallback;}};
  i.src=src;cvCache[src]=i;return i;}
 function cvSrcP(pose){const k=window.cvInfo.kunciP;
- return cvImej('assets/pose/'+k+'_'+pose+'.webp','assets/pose/'+k+'_menang.webp');}
+ const fb=k&&k.endsWith('_perempuan')?spritePerguruanSrc(k.replace('_perempuan',''),'perempuan'):'assets/pose/'+k+'_menang.webp';
+ return cvImej('assets/pose/'+k+'_'+pose+'.webp',fb);}
 function cvSrcE(pose){const info=window.cvInfo;
  if(info.kunciE)return cvImej('assets/pose/'+info.kunciE+'_'+pose+'.webp','assets/pose/'+info.kunciE+'_menang.webp');
  const src=SPRITE_MUSUH[info.kodE]||SPRITE_PERGURUAN[info.elemenE]||SPRITE_PERGURUAN.kegelapan;
@@ -3092,7 +3110,7 @@ async function loadLeaderboard(){
  if(error){$('leaderboard').innerHTML='<div class="small">Papan pendahulu tidak dapat dimuatkan.</div>';return;}
  const medal=['🥇','🥈','🥉'];
  $('leaderboard').innerHTML=(data&&data.length)?data.map(p=>
-  `<div class="item ${p.is_me?'baris-anda':''}">${avatarSprite(p.aliran)}
+  `<div class="item ${p.is_me?'baris-anda':''}">${avatarSprite(p.aliran,null,p.gender)}
    <div class="info"><b>${medal[p.rank-1]||'#'+p.rank} ${esc(p.nickname)}${p.title_name?' '+p.title_icon+' '+esc(p.title_name):''}${p.clan_code?' ['+esc(p.clan_code)+']':''}${p.is_me?' (anda)':''}</b>
    <div class="small">${esc(emojiAliran(p.aliran))}${p.gelaran?'<br>✨ '+esc(p.gelaran):''}</div></div>
    <div style="text-align:right"><b>Tahap ${p.level}</b>
@@ -3393,7 +3411,7 @@ async function showProfile(nickname){
  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:99;display:flex;align-items:center;justify-content:center;padding:18px';
  d.onclick=e=>{if(e.target===d)d.remove();};
  d.innerHTML=`<div class="card" style="max-width:480px;width:100%;max-height:88vh;overflow-y:auto">
-  <div style="display:flex;gap:12px;align-items:center">${avatarSprite(p.aliran,'ava-besar')}<div><h2 style="margin:0">${esc(p.nickname)}${p.title_name?' '+p.title_icon+' '+esc(p.title_name):''}${p.clan_code?' ['+esc(p.clan_code)+']':''}</h2>
+  <div style="display:flex;gap:12px;align-items:center">${avatarSprite(p.aliran,'ava-besar',p.gender)}<div><h2 style="margin:0">${esc(p.nickname)}${p.title_name?' '+p.title_icon+' '+esc(p.title_name):''}${p.clan_code?' ['+esc(p.clan_code)+']':''}</h2>
   <div class="small">${esc(emojiAliran(p.aliran))} • Tahap ${p.level} • ${p.wins} menang • ${p.losses} kalah</div></div></div>
   ${p.gelaran?`<div style="margin-top:6px"><b>✨ ${esc(p.gelaran)}</b></div>`:''}
   <h3 style="margin:14px 0 4px">⚔️ Kelengkapan</h3>
@@ -3575,7 +3593,7 @@ function renderProfile(){
  const warna=WARNA_UNSUR[st.dom]||['#f0b429','rgba(240,180,40,.3)'];
  const slot=(label,item)=>`<div class="id-slot"><div class="small">${label}</div><b>${item?esc(item.icon||'')+' '+esc(item.name):'— kosong —'}</b><div class="small">${item&&item.unsur?emojiUnsur(item.unsur):'tiada elemen'}</div></div>`;
  $('profilecard').innerHTML=
-  `<div class="id-kad" style="--id-warna:${warna[0]};--id-glow:${warna[1]}">${c.avatar_key==='admin_black_gold'?'<span class="id-ava"><img src="'+(c.gender==='perempuan'?AVATAR_ADMIN.perempuan:AVATAR_ADMIN.lelaki)+'" alt=""></span>':avatarSprite(c.aliran,'id-ava')}
+  `<div class="id-kad" style="--id-warna:${warna[0]};--id-glow:${warna[1]}">${c.avatar_key==='admin_black_gold'?'<span class="id-ava"><img src="'+(c.gender==='perempuan'?AVATAR_ADMIN.perempuan:AVATAR_ADMIN.lelaki)+'" alt=""></span>':avatarSprite(c.aliran,'id-ava',c.gender)}
    <div class="id-nama">${c.avatar_key==='admin_black_gold'?'👑 ':''}${esc(c.nickname)} <span class="small">${c.avatar_key==='admin_black_gold'?'Lv ∞':'Lv '+c.level}</span></div>
    <div><span class="prof-perguruan">${esc(emojiAliran(c.aliran)||'🥋 Belum memilih perguruan')}</span></div>
    <div class="prof-maqam">☯️ ${maqamTitle(c.level,c.gender)}${c.clan_code?' • ['+esc(c.clan_code)+']':''}</div>
@@ -3616,7 +3634,7 @@ async function saveBiodata(){
 async function loadBiodataList(){
  const{data,error}=await sb.rpc('get_biodata_list');
  if(error){$('peer-biodata').innerHTML='<div class="small">Belum aktif: '+esc(error.message)+'</div>';return;}
- $('peer-biodata').innerHTML=data.map(p=>`<div class="item">${avatarSprite(p.aliran)}<div class="info">
+ $('peer-biodata').innerHTML=data.map(p=>`<div class="item">${avatarSprite(p.aliran,null,p.gender)}<div class="info">
   <b>${esc(p.nickname)}${p.clan_code?' ['+esc(p.clan_code)+']':''}</b>
   <div class="small">Tahap ${p.level} • ${esc(emojiAliran(p.aliran))}</div>
   ${p.bio_fullname?`<div class="small">🪪 ${esc(p.bio_fullname)}${p.bio_age?', '+p.bio_age+' tahun':''}</div>`:''}
