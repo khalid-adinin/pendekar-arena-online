@@ -1548,73 +1548,73 @@ function langkauArena(){document.querySelectorAll('.arena25 .meluru,.arena25 .te
 const SPRITE_SERANG={angin:'assets/img001.webp',api:'assets/img002.webp',air:'assets/img003.webp',tanah:'assets/img004.webp',petir:'assets/img005.webp',cahaya:'assets/img006.webp',kegelapan:'assets/img007.webp',admin_lelaki:'assets/img008.webp',admin_perempuan:'assets/img009.webp'};
 const AVATAR_ADMIN={lelaki:'assets/img010.webp',perempuan:'assets/img011.webp'};const SPRITE_PERGURUAN={api:'assets/img012.webp',air:'assets/img013.webp',tanah:'assets/img014.webp',angin:'assets/img015.webp',petir:'assets/img016.webp',kegelapan:'assets/img017.webp',cahaya:'assets/img018.webp'};
 const SPRITE_MUSUH={npc_1:'assets/img019.webp',b_1:'assets/img020.webp',npc_2:'assets/img021.webp',b_2:'assets/img022.webp',npc_3:'assets/img023.webp',b_3:'assets/img024.webp',b_4:'assets/img025.webp',npc_4:'assets/img026.webp',b_5:'assets/img027.webp',npc_5:'assets/img028.webp',npc_6:'assets/img029.webp',npc_7:'assets/img030.webp',npc_10:'assets/img031.webp',npc_cahaya:'assets/img032.webp',npc_kegelapan:'assets/img033.webp',npc_12:'assets/img034.webp',npc_19:'assets/img035.webp',npc_23:'assets/img036.webp',npc_21:'assets/img037.webp',b_6:'assets/img038.webp',b_7:'assets/img039.webp',b_8:'assets/img040.webp',npc_8:'assets/img041.webp',b_9:'assets/img042.webp',npc_9:'assets/img043.webp',b_10:'assets/img044.webp',b_11:'assets/img045.webp',npc_11:'assets/img046.webp',e_gerhana:'assets/img047.webp',npc_13:'assets/img048.webp',npc_14:'assets/img049.webp',npc_15:'assets/img050.webp',b_12:'assets/img051.webp',b_13:'assets/img052.webp',b_14:'assets/img053.webp',b_15:'assets/img054.webp',b_16:'assets/img055.webp',b_cahaya:'assets/img056.webp',b_kegelapan:'assets/img057.webp',npc_16:'assets/img058.webp',npc_17:'assets/img059.webp',npc_18:'assets/img060.webp',npc_20:'assets/img061.webp',npc_22:'assets/img062.webp',npc_24:'assets/img063.webp',npc_25:'assets/img064.webp',npc_26:'assets/img065.webp',npc_27:'assets/img066.webp',npc_28:'assets/img067.webp',npc_29:'assets/img068.webp',npc_30:'assets/img069.webp',b_17:'assets/img070.webp',b_18:'assets/img071.webp',b_19:'assets/img072.webp',b_20:'assets/img073.webp',b_21:'assets/img074.webp',b_22:'assets/img075.webp',b_23:'assets/img076.webp',b_24:'assets/img077.webp',cb_1:'assets/img078.webp',cb_2:'assets/img079.webp',cb_3:'assets/img080.webp',cb_4:'assets/img081.webp'};
-/* Manifest pose musuh: 63 musuh x serang/jurus = 126 sprite. Pose tangkis/terkena/menang/kalah ikut corak nama sama dan fallback ke sprite asas jika fail belum ada. */
+/* Manifest pose musuh: 63 musuh x serang/jurus/tangkis/terkena = 252 sprite. Pose menang/kalah ikut corak nama sama dan fallback ke sprite asas jika fail belum ada. */
 const MANIFEST_POSE_MUSUH={
-img019:{serang:'assets/musuh/img019_serang.webp',jurus:'assets/musuh/img019_jurus.webp'},
-img020:{serang:'assets/musuh/img020_serang.webp',jurus:'assets/musuh/img020_jurus.webp'},
-img021:{serang:'assets/musuh/img021_serang.webp',jurus:'assets/musuh/img021_jurus.webp'},
-img022:{serang:'assets/musuh/img022_serang.webp',jurus:'assets/musuh/img022_jurus.webp'},
-img023:{serang:'assets/musuh/img023_serang.webp',jurus:'assets/musuh/img023_jurus.webp'},
-img024:{serang:'assets/musuh/img024_serang.webp',jurus:'assets/musuh/img024_jurus.webp'},
-img025:{serang:'assets/musuh/img025_serang.webp',jurus:'assets/musuh/img025_jurus.webp'},
-img026:{serang:'assets/musuh/img026_serang.webp',jurus:'assets/musuh/img026_jurus.webp'},
-img027:{serang:'assets/musuh/img027_serang.webp',jurus:'assets/musuh/img027_jurus.webp'},
-img028:{serang:'assets/musuh/img028_serang.webp',jurus:'assets/musuh/img028_jurus.webp'},
-img029:{serang:'assets/musuh/img029_serang.webp',jurus:'assets/musuh/img029_jurus.webp'},
-img030:{serang:'assets/musuh/img030_serang.webp',jurus:'assets/musuh/img030_jurus.webp'},
-img031:{serang:'assets/musuh/img031_serang.webp',jurus:'assets/musuh/img031_jurus.webp'},
-img032:{serang:'assets/musuh/img032_serang.webp',jurus:'assets/musuh/img032_jurus.webp'},
-img033:{serang:'assets/musuh/img033_serang.webp',jurus:'assets/musuh/img033_jurus.webp'},
-img034:{serang:'assets/musuh/img034_serang.webp',jurus:'assets/musuh/img034_jurus.webp'},
-img035:{serang:'assets/musuh/img035_serang.webp',jurus:'assets/musuh/img035_jurus.webp'},
-img036:{serang:'assets/musuh/img036_serang.webp',jurus:'assets/musuh/img036_jurus.webp'},
-img037:{serang:'assets/musuh/img037_serang.webp',jurus:'assets/musuh/img037_jurus.webp'},
-img038:{serang:'assets/musuh/img038_serang.webp',jurus:'assets/musuh/img038_jurus.webp'},
-img039:{serang:'assets/musuh/img039_serang.webp',jurus:'assets/musuh/img039_jurus.webp'},
-img040:{serang:'assets/musuh/img040_serang.webp',jurus:'assets/musuh/img040_jurus.webp'},
-img041:{serang:'assets/musuh/img041_serang.webp',jurus:'assets/musuh/img041_jurus.webp'},
-img042:{serang:'assets/musuh/img042_serang.webp',jurus:'assets/musuh/img042_jurus.webp'},
-img043:{serang:'assets/musuh/img043_serang.webp',jurus:'assets/musuh/img043_jurus.webp'},
-img044:{serang:'assets/musuh/img044_serang.webp',jurus:'assets/musuh/img044_jurus.webp'},
-img045:{serang:'assets/musuh/img045_serang.webp',jurus:'assets/musuh/img045_jurus.webp'},
-img046:{serang:'assets/musuh/img046_serang.webp',jurus:'assets/musuh/img046_jurus.webp'},
-img047:{serang:'assets/musuh/img047_serang.webp',jurus:'assets/musuh/img047_jurus.webp'},
-img048:{serang:'assets/musuh/img048_serang.webp',jurus:'assets/musuh/img048_jurus.webp'},
-img049:{serang:'assets/musuh/img049_serang.webp',jurus:'assets/musuh/img049_jurus.webp'},
-img050:{serang:'assets/musuh/img050_serang.webp',jurus:'assets/musuh/img050_jurus.webp'},
-img051:{serang:'assets/musuh/img051_serang.webp',jurus:'assets/musuh/img051_jurus.webp'},
-img052:{serang:'assets/musuh/img052_serang.webp',jurus:'assets/musuh/img052_jurus.webp'},
-img053:{serang:'assets/musuh/img053_serang.webp',jurus:'assets/musuh/img053_jurus.webp'},
-img054:{serang:'assets/musuh/img054_serang.webp',jurus:'assets/musuh/img054_jurus.webp'},
-img055:{serang:'assets/musuh/img055_serang.webp',jurus:'assets/musuh/img055_jurus.webp'},
-img056:{serang:'assets/musuh/img056_serang.webp',jurus:'assets/musuh/img056_jurus.webp'},
-img057:{serang:'assets/musuh/img057_serang.webp',jurus:'assets/musuh/img057_jurus.webp'},
-img058:{serang:'assets/musuh/img058_serang.webp',jurus:'assets/musuh/img058_jurus.webp'},
-img059:{serang:'assets/musuh/img059_serang.webp',jurus:'assets/musuh/img059_jurus.webp'},
-img060:{serang:'assets/musuh/img060_serang.webp',jurus:'assets/musuh/img060_jurus.webp'},
-img061:{serang:'assets/musuh/img061_serang.webp',jurus:'assets/musuh/img061_jurus.webp'},
-img062:{serang:'assets/musuh/img062_serang.webp',jurus:'assets/musuh/img062_jurus.webp'},
-img063:{serang:'assets/musuh/img063_serang.webp',jurus:'assets/musuh/img063_jurus.webp'},
-img064:{serang:'assets/musuh/img064_serang.webp',jurus:'assets/musuh/img064_jurus.webp'},
-img065:{serang:'assets/musuh/img065_serang.webp',jurus:'assets/musuh/img065_jurus.webp'},
-img066:{serang:'assets/musuh/img066_serang.webp',jurus:'assets/musuh/img066_jurus.webp'},
-img067:{serang:'assets/musuh/img067_serang.webp',jurus:'assets/musuh/img067_jurus.webp'},
-img068:{serang:'assets/musuh/img068_serang.webp',jurus:'assets/musuh/img068_jurus.webp'},
-img069:{serang:'assets/musuh/img069_serang.webp',jurus:'assets/musuh/img069_jurus.webp'},
-img070:{serang:'assets/musuh/img070_serang.webp',jurus:'assets/musuh/img070_jurus.webp'},
-img071:{serang:'assets/musuh/img071_serang.webp',jurus:'assets/musuh/img071_jurus.webp'},
-img072:{serang:'assets/musuh/img072_serang.webp',jurus:'assets/musuh/img072_jurus.webp'},
-img073:{serang:'assets/musuh/img073_serang.webp',jurus:'assets/musuh/img073_jurus.webp'},
-img074:{serang:'assets/musuh/img074_serang.webp',jurus:'assets/musuh/img074_jurus.webp'},
-img075:{serang:'assets/musuh/img075_serang.webp',jurus:'assets/musuh/img075_jurus.webp'},
-img076:{serang:'assets/musuh/img076_serang.webp',jurus:'assets/musuh/img076_jurus.webp'},
-img077:{serang:'assets/musuh/img077_serang.webp',jurus:'assets/musuh/img077_jurus.webp'},
-img078:{serang:'assets/musuh/img078_serang.webp',jurus:'assets/musuh/img078_jurus.webp'},
-img079:{serang:'assets/musuh/img079_serang.webp',jurus:'assets/musuh/img079_jurus.webp'},
-img080:{serang:'assets/musuh/img080_serang.webp',jurus:'assets/musuh/img080_jurus.webp'},
-img081:{serang:'assets/musuh/img081_serang.webp',jurus:'assets/musuh/img081_jurus.webp'}};
+img019:{serang:'assets/musuh/img019_serang.webp',jurus:'assets/musuh/img019_jurus.webp',tangkis:'assets/musuh/img019_tangkis.webp',terkena:'assets/musuh/img019_terkena.webp'},
+img020:{serang:'assets/musuh/img020_serang.webp',jurus:'assets/musuh/img020_jurus.webp',tangkis:'assets/musuh/img020_tangkis.webp',terkena:'assets/musuh/img020_terkena.webp'},
+img021:{serang:'assets/musuh/img021_serang.webp',jurus:'assets/musuh/img021_jurus.webp',tangkis:'assets/musuh/img021_tangkis.webp',terkena:'assets/musuh/img021_terkena.webp'},
+img022:{serang:'assets/musuh/img022_serang.webp',jurus:'assets/musuh/img022_jurus.webp',tangkis:'assets/musuh/img022_tangkis.webp',terkena:'assets/musuh/img022_terkena.webp'},
+img023:{serang:'assets/musuh/img023_serang.webp',jurus:'assets/musuh/img023_jurus.webp',tangkis:'assets/musuh/img023_tangkis.webp',terkena:'assets/musuh/img023_terkena.webp'},
+img024:{serang:'assets/musuh/img024_serang.webp',jurus:'assets/musuh/img024_jurus.webp',tangkis:'assets/musuh/img024_tangkis.webp',terkena:'assets/musuh/img024_terkena.webp'},
+img025:{serang:'assets/musuh/img025_serang.webp',jurus:'assets/musuh/img025_jurus.webp',tangkis:'assets/musuh/img025_tangkis.webp',terkena:'assets/musuh/img025_terkena.webp'},
+img026:{serang:'assets/musuh/img026_serang.webp',jurus:'assets/musuh/img026_jurus.webp',tangkis:'assets/musuh/img026_tangkis.webp',terkena:'assets/musuh/img026_terkena.webp'},
+img027:{serang:'assets/musuh/img027_serang.webp',jurus:'assets/musuh/img027_jurus.webp',tangkis:'assets/musuh/img027_tangkis.webp',terkena:'assets/musuh/img027_terkena.webp'},
+img028:{serang:'assets/musuh/img028_serang.webp',jurus:'assets/musuh/img028_jurus.webp',tangkis:'assets/musuh/img028_tangkis.webp',terkena:'assets/musuh/img028_terkena.webp'},
+img029:{serang:'assets/musuh/img029_serang.webp',jurus:'assets/musuh/img029_jurus.webp',tangkis:'assets/musuh/img029_tangkis.webp',terkena:'assets/musuh/img029_terkena.webp'},
+img030:{serang:'assets/musuh/img030_serang.webp',jurus:'assets/musuh/img030_jurus.webp',tangkis:'assets/musuh/img030_tangkis.webp',terkena:'assets/musuh/img030_terkena.webp'},
+img031:{serang:'assets/musuh/img031_serang.webp',jurus:'assets/musuh/img031_jurus.webp',tangkis:'assets/musuh/img031_tangkis.webp',terkena:'assets/musuh/img031_terkena.webp'},
+img032:{serang:'assets/musuh/img032_serang.webp',jurus:'assets/musuh/img032_jurus.webp',tangkis:'assets/musuh/img032_tangkis.webp',terkena:'assets/musuh/img032_terkena.webp'},
+img033:{serang:'assets/musuh/img033_serang.webp',jurus:'assets/musuh/img033_jurus.webp',tangkis:'assets/musuh/img033_tangkis.webp',terkena:'assets/musuh/img033_terkena.webp'},
+img034:{serang:'assets/musuh/img034_serang.webp',jurus:'assets/musuh/img034_jurus.webp',tangkis:'assets/musuh/img034_tangkis.webp',terkena:'assets/musuh/img034_terkena.webp'},
+img035:{serang:'assets/musuh/img035_serang.webp',jurus:'assets/musuh/img035_jurus.webp',tangkis:'assets/musuh/img035_tangkis.webp',terkena:'assets/musuh/img035_terkena.webp'},
+img036:{serang:'assets/musuh/img036_serang.webp',jurus:'assets/musuh/img036_jurus.webp',tangkis:'assets/musuh/img036_tangkis.webp',terkena:'assets/musuh/img036_terkena.webp'},
+img037:{serang:'assets/musuh/img037_serang.webp',jurus:'assets/musuh/img037_jurus.webp',tangkis:'assets/musuh/img037_tangkis.webp',terkena:'assets/musuh/img037_terkena.webp'},
+img038:{serang:'assets/musuh/img038_serang.webp',jurus:'assets/musuh/img038_jurus.webp',tangkis:'assets/musuh/img038_tangkis.webp',terkena:'assets/musuh/img038_terkena.webp'},
+img039:{serang:'assets/musuh/img039_serang.webp',jurus:'assets/musuh/img039_jurus.webp',tangkis:'assets/musuh/img039_tangkis.webp',terkena:'assets/musuh/img039_terkena.webp'},
+img040:{serang:'assets/musuh/img040_serang.webp',jurus:'assets/musuh/img040_jurus.webp',tangkis:'assets/musuh/img040_tangkis.webp',terkena:'assets/musuh/img040_terkena.webp'},
+img041:{serang:'assets/musuh/img041_serang.webp',jurus:'assets/musuh/img041_jurus.webp',tangkis:'assets/musuh/img041_tangkis.webp',terkena:'assets/musuh/img041_terkena.webp'},
+img042:{serang:'assets/musuh/img042_serang.webp',jurus:'assets/musuh/img042_jurus.webp',tangkis:'assets/musuh/img042_tangkis.webp',terkena:'assets/musuh/img042_terkena.webp'},
+img043:{serang:'assets/musuh/img043_serang.webp',jurus:'assets/musuh/img043_jurus.webp',tangkis:'assets/musuh/img043_tangkis.webp',terkena:'assets/musuh/img043_terkena.webp'},
+img044:{serang:'assets/musuh/img044_serang.webp',jurus:'assets/musuh/img044_jurus.webp',tangkis:'assets/musuh/img044_tangkis.webp',terkena:'assets/musuh/img044_terkena.webp'},
+img045:{serang:'assets/musuh/img045_serang.webp',jurus:'assets/musuh/img045_jurus.webp',tangkis:'assets/musuh/img045_tangkis.webp',terkena:'assets/musuh/img045_terkena.webp'},
+img046:{serang:'assets/musuh/img046_serang.webp',jurus:'assets/musuh/img046_jurus.webp',tangkis:'assets/musuh/img046_tangkis.webp',terkena:'assets/musuh/img046_terkena.webp'},
+img047:{serang:'assets/musuh/img047_serang.webp',jurus:'assets/musuh/img047_jurus.webp',tangkis:'assets/musuh/img047_tangkis.webp',terkena:'assets/musuh/img047_terkena.webp'},
+img048:{serang:'assets/musuh/img048_serang.webp',jurus:'assets/musuh/img048_jurus.webp',tangkis:'assets/musuh/img048_tangkis.webp',terkena:'assets/musuh/img048_terkena.webp'},
+img049:{serang:'assets/musuh/img049_serang.webp',jurus:'assets/musuh/img049_jurus.webp',tangkis:'assets/musuh/img049_tangkis.webp',terkena:'assets/musuh/img049_terkena.webp'},
+img050:{serang:'assets/musuh/img050_serang.webp',jurus:'assets/musuh/img050_jurus.webp',tangkis:'assets/musuh/img050_tangkis.webp',terkena:'assets/musuh/img050_terkena.webp'},
+img051:{serang:'assets/musuh/img051_serang.webp',jurus:'assets/musuh/img051_jurus.webp',tangkis:'assets/musuh/img051_tangkis.webp',terkena:'assets/musuh/img051_terkena.webp'},
+img052:{serang:'assets/musuh/img052_serang.webp',jurus:'assets/musuh/img052_jurus.webp',tangkis:'assets/musuh/img052_tangkis.webp',terkena:'assets/musuh/img052_terkena.webp'},
+img053:{serang:'assets/musuh/img053_serang.webp',jurus:'assets/musuh/img053_jurus.webp',tangkis:'assets/musuh/img053_tangkis.webp',terkena:'assets/musuh/img053_terkena.webp'},
+img054:{serang:'assets/musuh/img054_serang.webp',jurus:'assets/musuh/img054_jurus.webp',tangkis:'assets/musuh/img054_tangkis.webp',terkena:'assets/musuh/img054_terkena.webp'},
+img055:{serang:'assets/musuh/img055_serang.webp',jurus:'assets/musuh/img055_jurus.webp',tangkis:'assets/musuh/img055_tangkis.webp',terkena:'assets/musuh/img055_terkena.webp'},
+img056:{serang:'assets/musuh/img056_serang.webp',jurus:'assets/musuh/img056_jurus.webp',tangkis:'assets/musuh/img056_tangkis.webp',terkena:'assets/musuh/img056_terkena.webp'},
+img057:{serang:'assets/musuh/img057_serang.webp',jurus:'assets/musuh/img057_jurus.webp',tangkis:'assets/musuh/img057_tangkis.webp',terkena:'assets/musuh/img057_terkena.webp'},
+img058:{serang:'assets/musuh/img058_serang.webp',jurus:'assets/musuh/img058_jurus.webp',tangkis:'assets/musuh/img058_tangkis.webp',terkena:'assets/musuh/img058_terkena.webp'},
+img059:{serang:'assets/musuh/img059_serang.webp',jurus:'assets/musuh/img059_jurus.webp',tangkis:'assets/musuh/img059_tangkis.webp',terkena:'assets/musuh/img059_terkena.webp'},
+img060:{serang:'assets/musuh/img060_serang.webp',jurus:'assets/musuh/img060_jurus.webp',tangkis:'assets/musuh/img060_tangkis.webp',terkena:'assets/musuh/img060_terkena.webp'},
+img061:{serang:'assets/musuh/img061_serang.webp',jurus:'assets/musuh/img061_jurus.webp',tangkis:'assets/musuh/img061_tangkis.webp',terkena:'assets/musuh/img061_terkena.webp'},
+img062:{serang:'assets/musuh/img062_serang.webp',jurus:'assets/musuh/img062_jurus.webp',tangkis:'assets/musuh/img062_tangkis.webp',terkena:'assets/musuh/img062_terkena.webp'},
+img063:{serang:'assets/musuh/img063_serang.webp',jurus:'assets/musuh/img063_jurus.webp',tangkis:'assets/musuh/img063_tangkis.webp',terkena:'assets/musuh/img063_terkena.webp'},
+img064:{serang:'assets/musuh/img064_serang.webp',jurus:'assets/musuh/img064_jurus.webp',tangkis:'assets/musuh/img064_tangkis.webp',terkena:'assets/musuh/img064_terkena.webp'},
+img065:{serang:'assets/musuh/img065_serang.webp',jurus:'assets/musuh/img065_jurus.webp',tangkis:'assets/musuh/img065_tangkis.webp',terkena:'assets/musuh/img065_terkena.webp'},
+img066:{serang:'assets/musuh/img066_serang.webp',jurus:'assets/musuh/img066_jurus.webp',tangkis:'assets/musuh/img066_tangkis.webp',terkena:'assets/musuh/img066_terkena.webp'},
+img067:{serang:'assets/musuh/img067_serang.webp',jurus:'assets/musuh/img067_jurus.webp',tangkis:'assets/musuh/img067_tangkis.webp',terkena:'assets/musuh/img067_terkena.webp'},
+img068:{serang:'assets/musuh/img068_serang.webp',jurus:'assets/musuh/img068_jurus.webp',tangkis:'assets/musuh/img068_tangkis.webp',terkena:'assets/musuh/img068_terkena.webp'},
+img069:{serang:'assets/musuh/img069_serang.webp',jurus:'assets/musuh/img069_jurus.webp',tangkis:'assets/musuh/img069_tangkis.webp',terkena:'assets/musuh/img069_terkena.webp'},
+img070:{serang:'assets/musuh/img070_serang.webp',jurus:'assets/musuh/img070_jurus.webp',tangkis:'assets/musuh/img070_tangkis.webp',terkena:'assets/musuh/img070_terkena.webp'},
+img071:{serang:'assets/musuh/img071_serang.webp',jurus:'assets/musuh/img071_jurus.webp',tangkis:'assets/musuh/img071_tangkis.webp',terkena:'assets/musuh/img071_terkena.webp'},
+img072:{serang:'assets/musuh/img072_serang.webp',jurus:'assets/musuh/img072_jurus.webp',tangkis:'assets/musuh/img072_tangkis.webp',terkena:'assets/musuh/img072_terkena.webp'},
+img073:{serang:'assets/musuh/img073_serang.webp',jurus:'assets/musuh/img073_jurus.webp',tangkis:'assets/musuh/img073_tangkis.webp',terkena:'assets/musuh/img073_terkena.webp'},
+img074:{serang:'assets/musuh/img074_serang.webp',jurus:'assets/musuh/img074_jurus.webp',tangkis:'assets/musuh/img074_tangkis.webp',terkena:'assets/musuh/img074_terkena.webp'},
+img075:{serang:'assets/musuh/img075_serang.webp',jurus:'assets/musuh/img075_jurus.webp',tangkis:'assets/musuh/img075_tangkis.webp',terkena:'assets/musuh/img075_terkena.webp'},
+img076:{serang:'assets/musuh/img076_serang.webp',jurus:'assets/musuh/img076_jurus.webp',tangkis:'assets/musuh/img076_tangkis.webp',terkena:'assets/musuh/img076_terkena.webp'},
+img077:{serang:'assets/musuh/img077_serang.webp',jurus:'assets/musuh/img077_jurus.webp',tangkis:'assets/musuh/img077_tangkis.webp',terkena:'assets/musuh/img077_terkena.webp'},
+img078:{serang:'assets/musuh/img078_serang.webp',jurus:'assets/musuh/img078_jurus.webp',tangkis:'assets/musuh/img078_tangkis.webp',terkena:'assets/musuh/img078_terkena.webp'},
+img079:{serang:'assets/musuh/img079_serang.webp',jurus:'assets/musuh/img079_jurus.webp',tangkis:'assets/musuh/img079_tangkis.webp',terkena:'assets/musuh/img079_terkena.webp'},
+img080:{serang:'assets/musuh/img080_serang.webp',jurus:'assets/musuh/img080_jurus.webp',tangkis:'assets/musuh/img080_tangkis.webp',terkena:'assets/musuh/img080_terkena.webp'},
+img081:{serang:'assets/musuh/img081_serang.webp',jurus:'assets/musuh/img081_jurus.webp',tangkis:'assets/musuh/img081_tangkis.webp',terkena:'assets/musuh/img081_terkena.webp'}};
 function poseMusuhSrc(src,pose){const m=String(src||'').match(/(img\d+)\.webp$/);if(!m||!pose||pose==='idle')return null;const rekod=MANIFEST_POSE_MUSUH[m[1]];if(rekod&&rekod[pose])return rekod[pose];return 'assets/musuh/'+m[1]+'_'+pose+'.webp';}
-function semakManifestPoseMusuh(){const senarai=[];Object.keys(MANIFEST_POSE_MUSUH).forEach(k=>{senarai.push(MANIFEST_POSE_MUSUH[k].serang,MANIFEST_POSE_MUSUH[k].jurus);});return{jumlah:senarai.length,senarai};}
+function semakManifestPoseMusuh(){const senarai=[];Object.keys(MANIFEST_POSE_MUSUH).forEach(k=>{senarai.push(MANIFEST_POSE_MUSUH[k].serang,MANIFEST_POSE_MUSUH[k].jurus,MANIFEST_POSE_MUSUH[k].tangkis,MANIFEST_POSE_MUSUH[k].terkena);});return{jumlah:senarai.length,senarai};}
 function spriteGambar(elemen,opt){
  opt=opt||{};const gaya=opt.gaya||'pemain';
  const srcKhas=opt.kod&&SPRITE_MUSUH[opt.kod];const src=srcKhas||SPRITE_PERGURUAN[gaya==='bayangan'?'kegelapan':elemen]||SPRITE_PERGURUAN.angin;
@@ -2037,15 +2037,17 @@ function cvLukis(now){
  hud(14,info.namaP,st.disp.hpP,info.hpPMax,st.disp.enP,info.enPMax,false);
  hud(484,info.namaE,st.disp.hpE,info.hpEMax,0,0,true);
  ctx.restore();}
-async function cvMeluru(A,D,arah,profil,pose,kena,dmg,krit){
+async function cvMeluru(A,D,arah,profil,pose,kena,dmg,krit,poseBertahan,labelBertahan){
  const st=window.cv;st.depan=arah>0?'p':'e';A.pose=pose;
  await cvTween(profil.masa,t=>{A.x=arah*profil.jarak*t;A.y=profil.lompat*Math.sin(Math.PI*t);A.lean=profil.condong*t;});
  if(kena){D.flash=1;D.pose='terkena';D.lean=.18;st.shake=krit?13:8;
   cvBanner(D,(krit?'KRITIKAL ':'')+'-'+(dmg||''),krit?'#fbbf24':'#fca5a5');
   setTimeout(()=>{D.flash=0;},180);}
+ else if(poseBertahan){D.pose=poseBertahan;D.shield=performance.now()+900;
+  cvBanner(D,labelBertahan||'Tangkis','#7dd3fc');}
  await cvTunggu(280);
  await cvTween(300,t=>{A.x=arah*profil.jarak*(1-t);A.y=0;A.lean=profil.condong*(1-t);});
- A.pose='idle';if(D.pose==='terkena'){D.pose='idle';D.lean=0;}}
+ A.pose='idle';if(D.pose==='terkena'||(poseBertahan&&D.pose===poseBertahan)){D.pose='idle';D.lean=0;}}
 function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh,barisBaru){
  if(!arena25On)return;
  if(!window.cv)window.cv=cvBaru();
@@ -2082,8 +2084,7 @@ function animArena(action,logBaru,kenaSaya,kenaMusuh,dmgSaya,dmgMusuh,barisBaru)
    else if(action==='skill'&&jurus&&jurus.unsur2&&!jurus.aliran){const namaDwi=spriteGabungan(jurus);cvBanner(st.p,'🌊 '+jurus.name,CV_WARNA[jurus.unsur]||'#fbbf24',CV_WARNA[jurus.unsur2]||'#38bdf8',400,900);if(namaDwi){cvImej('assets/kesan/'+namaDwi+'.webp');st.dwi={nama:namaDwi,e1:jurus.unsur,e2:jurus.unsur2,mula:performance.now(),kena:!!kenaMusuh};}bunyiManifestasi(jurus.unsur,jurus.unsur2,'dwi',kenaMusuh);if(settingPaparan.getar&&navigator.vibrate)navigator.vibrate([45,70,45]);await cvTunggu(520);}
    else if(action==='skill'&&jurus)cvBanner(st.p,jurus.name,CV_WARNA[jurus.unsur]||'#fbbf24');
    if(action!=='attack'&&!(action==='skill'&&jurus&&jurus.unsur2&&!jurus.aliran)){const el=action==='jurus_gelaran'?((kunciGelaranSaya()||'').split('+')[0]||window.cvInfo.elemenP):((jurus&&jurus.unsur)||window.cvInfo.elemenP);st.gelombang={elemen:el,x:300};cvTween(340,t=>{if(st.gelombang)st.gelombang.x=300+235*t;}).then(()=>{st.gelombang=null;});}
-   await cvMeluru(st.p,st.e,1,profilP,pose,kenaMusuh,dmgMusuh,krit);
-   if(!kenaMusuh&&(musuhTangkis||musuhElak)&&match&&match.status==='active'){st.e.pose='tangkis';st.e.shield=performance.now()+900;cvBanner(st.e,musuhElak?'Elak':'Tangkis','#7dd3fc');await cvTunggu(420);st.e.pose='idle';}
+   await cvMeluru(st.p,st.e,1,profilP,pose,kenaMusuh,dmgMusuh,krit,(!kenaMusuh&&(musuhTangkis||musuhElak)&&match&&match.status==='active')?'tangkis':null,musuhElak?'Elak':'Tangkis');
    if((kenaSaya||musuhJurus)&&match&&match.status==='active')
     await serangBalasMusuh(kenaSaya,dmgSaya);}
   else if((kenaSaya||musuhJurus)&&match&&match.status==='active'){
