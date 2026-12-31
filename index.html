@@ -3703,12 +3703,12 @@ function emojiUnsur(u){return u?(EMOJI_UNSUR[u]||u):'';}
 const ALIRAN_UNSUR={'Perguruan Bara Agung':'api','Perguruan Bayu Gemerisik':'angin','Perguruan Arus Embun':'air','Perguruan Rimba Huni':'tanah','Perguruan Titah Halilintar':'petir','Perguruan Pendeta Purnama':'cahaya','Perguruan Bayang Gerhana':'kegelapan'};
 function emojiAliran(a){return a?((EMOJI_UNSUR[ALIRAN_UNSUR[a]]||'🥋').split(' ')[0]+' '+a):'';}
 const UNSUR=[
- {k:'api',nama:'Elemen Api',ikon:'🔥',desc:'+1.0 ATK & +0.5% Kritikal setiap mata',beats:'🌪️ Angin',weak:'💧 Air'},
- {k:'air',nama:'Elemen Air',ikon:'💧',desc:'+4.5 Max HP & +1.1% Peluang Pulih setiap mata',beats:'🔥 Api',weak:'⚡ Petir'},
- {k:'tanah',nama:'Elemen Tanah',ikon:'🌍',desc:'+1.1 DEF & +1.2% Pantulan setiap mata',beats:'⚡ Petir',weak:'🌪️ Angin'},
- {k:'angin',nama:'Elemen Angin',ikon:'🌪️',desc:'+0.5 ATK & +0.8% Elak setiap mata',beats:'🌍 Tanah',weak:'🔥 Api'},
+ {k:'api',nama:'Elemen Api',ikon:'🔥',desc:'+1.0 ATK & +0.4% Kritikal setiap mata',beats:'🌪️ Angin',weak:'💧 Air'},
+ {k:'air',nama:'Elemen Air',ikon:'💧',desc:'+4.5 Max HP & +0.7% Peluang Pulih setiap mata',beats:'🔥 Api',weak:'⚡ Petir'},
+ {k:'tanah',nama:'Elemen Tanah',ikon:'🌍',desc:'+1.1 DEF & +0.7% Pantulan setiap mata',beats:'⚡ Petir',weak:'🌪️ Angin'},
+ {k:'angin',nama:'Elemen Angin',ikon:'🌪️',desc:'+0.5 ATK & +0.6% Elak setiap mata',beats:'🌍 Tanah',weak:'🔥 Api'},
  {k:'petir',nama:'Elemen Petir',ikon:'⚡',desc:'+0.8 ATK & +0.9% Tembus DEF setiap mata',beats:'💧 Air',weak:'🌍 Tanah'},
- {k:'cahaya',nama:'Elemen Cahaya',ikon:'🌅',desc:'+1.0 DEF & +0.9% Peluang Pulih setiap mata',beats:'🌑 Kegelapan',weak:'tiada, neutral lawan 5 elemen asas'},
+ {k:'cahaya',nama:'Elemen Cahaya',ikon:'🌅',desc:'+0.9 DEF & +0.7% Peluang Pulih setiap mata',beats:'🌑 Kegelapan',weak:'tiada, neutral lawan 5 elemen asas'},
  {k:'kegelapan',nama:'Elemen Kegelapan',ikon:'🌑',desc:'+0.85 ATK & +0.4% Elak setiap mata',beats:'🌅 Cahaya',weak:'tiada, neutral lawan 5 elemen asas'}];
 const GABUNGAN_UNSUR={
  'api+cahaya':['🌅🔥 Pendekar Nurul Bara Diraja','+Kritikal & Peluang Pulih'],
@@ -3772,23 +3772,39 @@ let unsurDraft=null;
 function pratontonUnsur(d){
  const EN=BAHASA==='en',fmt=n=>+(n.toFixed(1));
  const gab=kiraGabungan(d),gb=gab?gab.bonus:{atk:0,def:0,crit:0,dodge:0,heal:0,reflect:0,pierce:0};
- const elakMentah=d.angin*0.8+d.kegelapan*0.4+gb.dodge,pantulanMentah=d.tanah*1.2+gb.reflect,tembusMentah=d.petir*0.9+gb.pierce;
+ const t={
+  ketangkasan:Math.round((d.angin*6+d.kegelapan*4)/10),
+  langkah:Math.round((d.angin*7+d.tanah*3)/10),
+  refleks:Math.round((d.petir*6+d.angin*4)/10),
+  naluri:Math.round((d.kegelapan*5+d.air*5)/10),
+  keanggunan:Math.round((d.air*6+d.cahaya*4)/10),
+  keberanian:Math.round((d.api*6+d.tanah*4)/10)};
+ const elakAsasMentah=d.angin*0.6+d.kegelapan*0.4+t.ketangkasan*0.4+t.langkah*0.3;
+ const elakJumlah=Math.min(35,elakAsasMentah)+gb.dodge;
+ const pantulan=d.tanah*0.7+gb.reflect,tembusMentah=d.petir*0.9+gb.pierce;
  const f=(n,u)=>n>0?`+${fmt(n)}${u}`:null;
  const rows=[
   f(d.api*1+d.angin*0.5+d.petir*0.8+d.kegelapan*0.85+gb.atk,' ATK'),
-  f(d.tanah*1.1+d.cahaya*1.0+gb.def,' DEF'),
+  f(d.tanah*1.1+d.cahaya*0.9+gb.def,' DEF'),
   f(d.air*4.5,' Max HP'),
-  f(d.api*0.5+gb.crit,EN?'% Critical (Fire + title bonus)':'% Kritikal (tambahan Api + gelaran)'),
-  elakMentah>0?`+${fmt(Math.min(35,elakMentah))}% ${EN?'Evasion':'Elak'}${elakMentah>35?` (${EN?'raw':'mentah'} ${fmt(elakMentah)}%, ${EN?'cap':'had'} 35%)`:''}`:null,
-  f(d.air*1.1+d.cahaya*0.9+gb.heal,EN?'% Recovery Chance':'% Peluang Pulih'),
-  pantulanMentah>0?`+${fmt(Math.min(35,pantulanMentah))}% ${EN?'Reflection':'Pantulan'}${pantulanMentah>35?` (${EN?'raw':'mentah'} ${fmt(pantulanMentah)}%, ${EN?'cap':'had'} 35%)`:''}`:null,
-  tembusMentah>0?`+${fmt(Math.min(60,tembusMentah))}% ${EN?'DEF Pierce':'Tembus DEF'}${tembusMentah>60?` (${EN?'raw':'mentah'} ${fmt(tembusMentah)}%, ${EN?'cap':'had'} 60%)`:''}`:null].filter(Boolean);
+  f(d.api*0.4+t.refleks*0.4+gb.crit,EN?'% Critical (Fire + Reflexes + title)':'% Kritikal (Api + Refleks + gelaran)'),
+  elakJumlah>0?`+${fmt(elakJumlah)}% ${EN?'Evasion':'Elak'}${elakAsasMentah>35?` (${EN?'base raw':'asas mentah'} ${fmt(elakAsasMentah)}%, ${EN?'cap 35% before title':'had 35% sebelum gelaran'})`:''}`:null,
+  f(d.air*0.7+d.cahaya*0.7+t.keanggunan*0.4+gb.heal,EN?'% Recovery Chance':'% Peluang Pulih'),
+  f(pantulan,EN?'% Reflection':'% Pantulan'),
+  tembusMentah>0?`+${fmt(Math.min(60,tembusMentah))}% ${EN?'DEF Pierce':'Tembus DEF'}${tembusMentah>60?` (${EN?'raw':'mentah'} ${fmt(tembusMentah)}%, ${EN?'cap':'had'} 60%)`:''}`:null,
+  f(Math.min(15,(d.tanah+d.cahaya)*0.4),EN?'% Shield Aura (less enemy damage)':'% Aura Perisai (kurang kerosakan musuh)')].filter(Boolean);
+ const sifatTeks=[
+  t.langkah?`${EN?'Footwork':'Langkah'} ${t.langkah}: Lunge +${Math.min(15,t.langkah)}% DMG ${EN?'on turn 1':'giliran 1'}, ${EN?'Instinct Parry':'Tangkis Naluri'} ${fmt(Math.min(10,t.langkah*0.5))}%`:null,
+  t.refleks?`${EN?'Reflexes':'Refleks'} ${t.refleks}: Opportunist +${Math.min(20,t.refleks)}% DMG ${EN?'when the enemy is debuffed':'bila musuh berdebuff'}`:null,
+  t.naluri?`${EN?'Instinct':'Naluri'} ${t.naluri}: +${fmt(Math.min(20,t.naluri*0.8))}% ${EN?'jurus effect chance':'peluang kesan jurus'}`:null,
+  t.keberanian?`${EN?'Courage':'Keberanian'} ${t.keberanian}: +${Math.min(20,t.keberanian)}% DMG ${EN?'below 50% HP':'bila HP bawah 50%'}`:null].filter(Boolean).join(' • ');
  const g=gab?[gab.nama]:null;
  return `<div class="item"><div class="info"><b>👁️ ${EN?'Preview This Build':'Pratonton Binaan Ini'}</b>
   <div class="small">${rows.length?rows.join(' • '):(EN?'No points allocated yet':'Belum ada mata diagihkan')}</div>
+  ${sifatTeks?`<div class="small">${EN?'Derived traits':'Sifat terbitan'}: ${sifatTeks}</div>`:''}
   <div class="small">${EN?'Combined title':'Gelaran gabungan'}: <b>${g?g[0]:(EN?'not unlocked yet (needs 2 elements, min 3 points each)':'belum terbuka (perlu 2 unsur, min 3 mata setiap satu)')}</b>${gab?` (${EN?'pair':'pasangan'} ${gab.pair} ${EN?'points':'mata'})`:''}</div>
   ${gab?`<div class="small">${EN?'Title bonus included above':'Bonus gelaran sudah masuk jumlah di atas'}: <b>${teksBonusGabungan(gb,EN)}</b>${gab.aktif.length>1?` • ${EN?'includes stacked replaced pair':'termasuk tindanan pasangan yang diganti'}: ${gab.aktif.map(x=>GABUNGAN_UNSUR[x.kunci][0].replace(/^\S+\s+/,'')+' ('+x.pair+')').join(' + ')}`:''}</div>`:''}
-  <div class="small">${EN?'Element and title passive total before gear and buffs. Total Critical including base, gear and Parry Combo is capped at 65%. Changes instantly as you tap + and −, before you lock.':'Jumlah pasif elemen dan gelaran sebelum gear dan buff. Kritikal keseluruhan termasuk asas, gear dan Kombo Tangkis dihadkan 65%. Berubah serta-merta semasa anda tekan + dan −, sebelum anda kunci.'}</div></div></div>`;
+  <div class="small">${EN?'Element, derived-trait and title passive total before gear and buffs. Base Critical is 12% and is not included in the added Critical above; Parry Combo adds 30 percentage points to the next attack. Changes instantly as you tap + and −, before you lock.':'Jumlah pasif elemen, sifat terbitan dan gelaran sebelum gear dan buff. Kritikal asas 12% belum masuk angka tambahan Kritikal di atas; Kombo Tangkis tambah 30 mata peratus pada serangan seterusnya. Berubah serta-merta semasa anda tekan + dan −, sebelum anda kunci.'}</div></div></div>`;
 }
 function renderUnsur(){
  if(!dash)return;const c=dash.character;
@@ -3832,25 +3848,25 @@ function renderUnsur(){
 
   const d=unsurDraft,EN=BAHASA==='en',fmt=n=>+(n.toFixed(1));
   const namaEl={api:EN?'Fire':'Api',air:EN?'Water':'Air',tanah:EN?'Earth':'Tanah',angin:EN?'Wind':'Angin',petir:EN?'Lightning':'Petir',cahaya:EN?'Light':'Cahaya',kegelapan:EN?'Darkness':'Kegelapan'};
-  const elakPasif=Math.min(35,d.angin*0.8+d.kegelapan*0.4);
+  const skorSifat={ketangkasan:Math.round((d.angin*6+d.kegelapan*4)/10),langkah:Math.round((d.angin*7+d.tanah*3)/10),refleks:Math.round((d.petir*6+d.angin*4)/10),naluri:Math.round((d.kegelapan*5+d.air*5)/10),keanggunan:Math.round((d.air*6+d.cahaya*4)/10),keberanian:Math.round((d.api*6+d.tanah*4)/10)};
   const sifat=[
    {nama:EN?'🏃 Agility':'🏃 Ketangkasan',a:'angin',wa:6,b:'kegelapan',wb:4,
-    pasif:EN?`+${fmt(elakPasif)}% Evasion from Wind + Darkness (cap 35%)`:`+${fmt(elakPasif)}% Elak dari Angin + Kegelapan (had 35%)`,
+    pasif:EN?`This score adds +${fmt(skorSifat.ketangkasan*0.4)}% Evasion. With Footwork, base evasion is capped at 35% before title and jurus bonuses.`:`Nilai ini tambah +${fmt(skorSifat.ketangkasan*0.4)}% Elak. Bersama Langkah, elak asas dihadkan 35% sebelum bonus gelaran dan jurus.`,
     pencetus:EN?'Wind perguruan: Langkah Angin +15% evasion. Darkness perguruan: Selubung Kegelapan +5% damage, +10% evasion.':'Perguruan Angin: Langkah Angin +15% elak. Perguruan Kegelapan: Selubung Kegelapan +5% kerosakan, +10% elak.'},
    {nama:EN?'🌪️ Footwork':'🌪️ Langkah',a:'angin',wa:7,b:'tanah',wb:3,
-    pasif:EN?`+${fmt(d.angin*0.8)}% Evasion from Wind, +${fmt(d.tanah*1.1)} DEF and +${fmt(Math.min(35,d.tanah*1.2))}% Reflection from Earth`:`+${fmt(d.angin*0.8)}% Elak dari Angin, +${fmt(d.tanah*1.1)} DEF dan +${fmt(Math.min(35,d.tanah*1.2))}% Pantulan dari Tanah`,
+    pasif:EN?`This score adds +${fmt(skorSifat.langkah*0.3)}% Evasion, Lunge +${Math.min(15,skorSifat.langkah)}% damage on turn 1, and Instinct Parry ${fmt(Math.min(10,skorSifat.langkah*0.5))}% to cut an enemy attack to 40% when not parrying or guarding.`:`Nilai ini tambah +${fmt(skorSifat.langkah*0.3)}% Elak, Lunge +${Math.min(15,skorSifat.langkah)}% kerosakan pada giliran 1, dan Tangkis Naluri ${fmt(Math.min(10,skorSifat.langkah*0.5))}% untuk potong serangan musuh kepada 40% bila tidak tangkis atau bertahan.`,
     pencetus:EN?'Wind perguruan: Langkah Angin +15% evasion. Earth perguruan: Dinding Tanah, enemy attack −20%. Parry first, then attack for Parry Combo.':'Perguruan Angin: Langkah Angin +15% elak. Perguruan Tanah: Dinding Tanah, serangan musuh −20%. Tangkis dahulu, kemudian serang untuk Kombo Tangkis.'},
    {nama:EN?'⚡ Reflexes':'⚡ Refleks',a:'petir',wa:6,b:'angin',wb:4,
-    pasif:EN?`+${fmt(d.petir*0.9)}% DEF Pierce from Lightning, +${fmt(d.angin*0.8)}% Evasion from Wind. This score does not add Critical by itself.`:`+${fmt(d.petir*0.9)}% Tembus DEF dari Petir, +${fmt(d.angin*0.8)}% Elak dari Angin. Nilai ini sendiri tidak menambah Kritikal.`,
+    pasif:EN?`This score adds +${fmt(skorSifat.refleks*0.4)}% Critical. Opportunist adds +${Math.min(20,skorSifat.refleks)}% damage while the enemy has damage over time, is stopped, or has weakened attack.`:`Nilai ini tambah +${fmt(skorSifat.refleks*0.4)}% Kritikal. Opportunist tambah +${Math.min(20,skorSifat.refleks)}% kerosakan semasa musuh kena kerosakan berterusan, terhenti, atau serangannya dilemahkan.`,
     pencetus:EN?'Lightning perguruan: Ketepatan Petir +10% damage. Wind perguruan: Langkah Angin +15% evasion.':'Perguruan Petir: Ketepatan Petir +10% kerosakan. Perguruan Angin: Langkah Angin +15% elak.'},
    {nama:EN?'🌑 Instinct':'🌑 Naluri',a:'kegelapan',wa:5,b:'air',wb:5,
-    pasif:EN?`+${fmt(d.kegelapan*0.85)} ATK and +${fmt(d.kegelapan*0.4)}% Evasion from Darkness, +${fmt(d.air*4.5)} Max HP and +${fmt(d.air*1.1)}% Recovery Chance from Water`:`+${fmt(d.kegelapan*0.85)} ATK dan +${fmt(d.kegelapan*0.4)}% Elak dari Kegelapan, +${fmt(d.air*4.5)} Max HP dan +${fmt(d.air*1.1)}% Peluang Pulih dari Air`,
+    pasif:EN?`This score adds +${fmt(Math.min(20,skorSifat.naluri*0.8))} percentage points to jurus effect chance, capped at +20.`:`Nilai ini tambah +${fmt(Math.min(20,skorSifat.naluri*0.8))} mata peratus kepada peluang kesan jurus, dihadkan +20.`,
     pencetus:EN?'Darkness perguruan: Selubung Kegelapan +5% damage, +10% evasion. Water perguruan: Pemulihan Air, HP +4%, energy +10. Jurus effects such as Paralyse, Freeze, Silence and Burn follow the jurus itself.':'Perguruan Kegelapan: Selubung Kegelapan +5% kerosakan, +10% elak. Perguruan Air: Pemulihan Air, HP pulih 4%, tenaga +10. Kesan Lumpuh, Beku, Bisu dan Terbakar ikut jurus itu sendiri.'},
    {nama:EN?'💧 Grace':'💧 Keanggunan',a:'air',wa:6,b:'cahaya',wb:4,
-    pasif:EN?`+${fmt(d.air*1.1+d.cahaya*0.9)}% Recovery Chance, +${fmt(d.air*4.5)} Max HP, +${fmt(d.cahaya*1.0)} DEF`:`+${fmt(d.air*1.1+d.cahaya*0.9)}% Peluang Pulih, +${fmt(d.air*4.5)} Max HP, +${fmt(d.cahaya*1.0)} DEF`,
+    pasif:EN?`This score adds +${fmt(skorSifat.keanggunan*0.4)}% Recovery Chance. Water and Light each add +0.7% Recovery Chance per point before this trait and title bonus.`:`Nilai ini tambah +${fmt(skorSifat.keanggunan*0.4)}% Peluang Pulih. Air dan Cahaya masing-masing tambah +0.7% Peluang Pulih setiap mata sebelum sifat ini dan bonus gelaran.`,
     pencetus:EN?'Water perguruan: Pemulihan Air, HP +4%, energy +10. Light perguruan: Berkat Cahaya, HP +3%, energy +5.':'Perguruan Air: Pemulihan Air, HP pulih 4%, tenaga +10. Perguruan Cahaya: Berkat Cahaya, HP pulih 3%, tenaga +5.'},
    {nama:EN?'🔥 Courage':'🔥 Keberanian',a:'api',wa:6,b:'tanah',wb:4,
-    pasif:EN?`+${fmt(d.api*1)} ATK and +${fmt(d.api*0.5)}% Critical from Fire, +${fmt(d.tanah*1.1)} DEF and +${fmt(Math.min(35,d.tanah*1.2))}% Reflection from Earth`:`+${fmt(d.api*1)} ATK dan +${fmt(d.api*0.5)}% Kritikal dari Api, +${fmt(d.tanah*1.1)} DEF dan +${fmt(Math.min(35,d.tanah*1.2))}% Pantulan dari Tanah`,
+    pasif:EN?`This score adds +${Math.min(20,skorSifat.keberanian)}% damage while your HP is below half, capped at +20%.`:`Nilai ini tambah +${Math.min(20,skorSifat.keberanian)}% kerosakan semasa HP anda bawah separuh, dihadkan +20%.`,
     pencetus:EN?'Fire perguruan: Amarah Api +15% damage below half HP. Earth perguruan: Dinding Tanah, enemy attack −20%.':'Perguruan Api: Amarah Api +15% kerosakan bila HP bawah separuh. Perguruan Tanah: Dinding Tanah, serangan musuh −20%.'}];
   sifat.forEach(s=>s.skor=Math.round(((d[s.a]||0)*s.wa+(d[s.b]||0)*s.wb)/10));
   $('unsurbuilder').innerHTML+=`<button style="margin-top:12px;width:100%" onclick="document.getElementById('sifat-flex').classList.toggle('hidden')">✨ Sifat Terbitan Pendekar</button>
@@ -3877,7 +3893,7 @@ function renderUnsur(){
 #aksi-flex,#jurus-flex{background:#120c02!important;z-index:90!important}
 </style>
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">✨ Sifat Terbitan Pendekar</b><button class="alt" style="width:auto;padding:6px 14px" onclick="document.getElementById('sifat-flex').classList.add('hidden')">Tutup</button></div>
-   <div class="small" style="margin:4px 0">${EN?'The trait value is a readout of your build identity, not a separate bonus. Passive bonuses come from element points, fixed triggers belong to your perguruan and fire only on a jurus containing your perguruan element. Cards overlap, so do not add passives across cards. Maximum 30, sorted by highest value.':'Nilai sifat ialah bacaan identiti binaan, bukan bonus berasingan. Bonus pasif dikira dari mata elemen, pencetus tetap milik perguruan dan hanya tercetus pada jurus yang mengandungi elemen perguruan anda. Kad bertindih, jangan jumlahkan pasif antara kad. Nilai maksimum 30, disusun ikut nilai tertinggi.'}</div>`
+   <div class="small" style="margin:4px 0">${EN?'The trait value enters the battle formula directly. Cards overlap, so do not add passives across cards; the build preview above is the real total. Maximum 30, sorted by highest value.':'Nilai sifat masuk terus ke formula pertarungan. Kad bertindih, jangan jumlahkan pasif antara kad; pratonton binaan di atas ialah jumlah sebenar. Nilai maksimum 30, disusun ikut nilai tertinggi.'}</div>`
    +[...sifat].sort((x,y)=>y.skor-x.skor).map(s=>{
      const kurang=[s.a,s.b].filter(k=>(d[k]||0)<3).map(k=>`${namaEl[k]} ${d[k]||0}/3`).join(', ');
      return `<div style="border:1px solid rgba(245,158,11,${s.skor>0?'.55':'.22'});border-radius:10px;padding:9px;margin-top:8px;background:rgba(0,0,0,.35);opacity:${s.skor>0?'1':'.55'}">
