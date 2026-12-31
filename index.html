@@ -1125,7 +1125,8 @@ let MOD_RESET=/type=recovery/.test(location.hash+location.search);
 const $=id=>document.getElementById(id);
 function terjemahTeks(s){if(BAHASA!=='en'||!s)return s;if(TEKS_EN[s])return TEKS_EN[s];
  return s.replace(/syiling/g,'coins')
- .replace(/^Anda memberi (\d+) kerosakan kepada Boss Clan!$/,'You dealt $1 damage to the Clan Boss!')
+ .replace(/^Anda memberi (\d+) kerosakan kepada Boss Clan!( 💥 Kritikal!)?$/,'You dealt $1 damage to the Clan Boss!$2')
+ .replace(/Kritikal!/g,'Critical!')
  .replace(/^Anda menyertai clan /,'You joined clan ')
  .replace(/^Anda menyambut (.+) \(\+5 bakti\)$/,'You welcomed $1 (+5 bakti)')
  .replace(/^Terima kasih! (\d+) coins masuk tabung clan\.$/,'Thank you! $1 coins added to the clan treasury.')
@@ -2799,10 +2800,10 @@ en:[
 ['The Shadow League','Battle the shadows of other players without them needing to be online. Victory raises your standing in the weekly league.'],
 ['Weekly Rewards','League standing is reckoned each week. The higher your place at the week\u2019s end, the greater the reward you may claim.']]},
 bossclan:{id:[
-['Boss Clan','HP boss clan dikongsi seluruh clan. Setiap serangan memakan 15 tenaga dan perlu beristirahat 5 menit. Damage Anda dicatat untuk bakti dan jabatan Panglima.'],
+['Boss Clan','HP boss clan dikongsi seluruh clan. Setiap serangan memakan 15 tenaga dan perlu beristirahat 5 menit. ATK elemen dan kritikal binaan anda ikut dikira. Damage Anda dicatat untuk bakti dan jabatan Panglima.'],
 ['Bila Boss Tumbang','Semua yang menyumbang damage menerima koin mengikuti bahagian damage dan 1 token arena. Boss yang tidak tumbang kedaluwarsa sendiri selepas 48 jam.']],
 en:[
-['The Clan Boss','The clan boss\u2019s HP is shared by the whole clan. Each strike costs 15 energy and must rest 5 minutes. Your damage is recorded toward bakti and the office of Panglima.'],
+['The Clan Boss','The clan boss\u2019s HP is shared by the whole clan. Each strike costs 15 energy and must rest 5 minutes. Your elemental ATK and build Critical count. Your damage is recorded toward bakti and the office of Panglima.'],
 ['When the Boss Falls','All who dealt damage receive coins according to their share, and 1 arena token. A boss left standing expires on its own after 48 hours.']]},
 kedaiclan:{id:[
 ['Tabung Clan','Menyumbang koin ke tabung clan memberi bakti dan merebut jabatan Bendahara. Tabung hanya bisa dibelanjakan untuk buff clan.'],
@@ -2886,7 +2887,7 @@ const PANDUAN={
   {ikon:'🌑',tajuk:'Liga Bayangan',isi:'Lawan bayangan pemain lain tanpa mereka perlu online. Menang menaikkan kedudukan liga mingguan anda.'},
   {ikon:'🏆',tajuk:'Ganjaran Mingguan',isi:'Kedudukan liga dikira setiap minggu. Semakin tinggi kedudukan akhir minggu, semakin besar ganjaran yang boleh dituntut.'}]},
  bossclan:{warna:['#fda4af','#881337','rgba(240,90,120,.5)'],slides:[
-  {ikon:'🐲',tajuk:'Boss Clan',isi:'Boss clan HPnya dikongsi seluruh clan. Setiap serangan makan 15 tenaga dan perlu rehat 5 minit. Damage anda direkod untuk bakti dan jawatan Panglima.'},
+  {ikon:'🐲',tajuk:'Boss Clan',isi:'Boss clan HPnya dikongsi seluruh clan. Setiap serangan makan 15 tenaga dan perlu rehat 5 minit. ATK elemen dan kritikal binaan anda ikut dikira. Damage anda direkod untuk bakti dan jawatan Panglima.'},
   {ikon:'🏆',tajuk:'Bila Boss Tumbang',isi:'Semua yang menyumbang damage menerima syiling ikut bahagian damage dan 1 token arena. Boss yang tidak tumbang luput sendiri selepas 48 jam.'}]},
  kedaiclan:{warna:['#fde68a','#92400e','rgba(250,200,80,.5)'],slides:[
   {ikon:'🪙',tajuk:'Tabung Clan',isi:'Derma syiling ke tabung clan memberi bakti dan merebut jawatan Bendahara. Tabung hanya boleh dibelanjakan untuk buff clan.'},
@@ -3156,7 +3157,7 @@ async function attackClanBoss(){
    boss.classList.add('terundur');if(stage)stage.classList.add('gegar');},280);
   setTimeout(()=>{saya.classList.remove('meluru');boss.classList.remove('terundur');if(stage)stage.classList.remove('gegar');},850);
  }
- toast('Anda memberi '+data.damage+' kerosakan kepada Boss Clan!');
+ toast('Anda memberi '+data.damage+' kerosakan kepada Boss Clan!'+(data.crit?' 💥 Kritikal!':''));
  refreshDash();setTimeout(loadClanBoss,1000);
 }
 async function loadLeaderboard(){
@@ -3742,7 +3743,7 @@ function kiraGabungan(d){
  let pair=0,kunci=null;const bonus={atk:0,def:0,crit:0,dodge:0,heal:0,reflect:0,pierce:0},aktif=[];
  for(const [k,coef] of BONUS_GABUNGAN){
   const [a,b]=k.split('+'),va=d[a]||0,vb=d[b]||0,mentah=Math.min(va,vb);
-  const syarat=(b==='cahaya'||b==='kegelapan')&&a!=='cahaya'?va>=3:va>=3&&vb>=3;
+  const syarat=va>=3&&vb>=3;
   if(syarat&&mentah>pair){
    pair=Math.min(mentah,10);kunci=k;aktif.push({kunci:k,pair});
    for(const stat of Object.keys(coef))bonus[stat]+=pair*coef[stat];
