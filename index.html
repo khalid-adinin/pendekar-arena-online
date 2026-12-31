@@ -3659,13 +3659,15 @@ function bukaPentasPendekar(){
   menang:c.wins||0,
   syiling:w.coins||0,
   sprite:(typeof spritePerguruanSrc==='function'&&typeof ALIRAN_UNSUR!=='undefined')?spritePerguruanSrc(ALIRAN_UNSUR[c.aliran],c.gender):'',
+  spritePendekar:(typeof spritePerguruanSrc==='function'&&typeof ALIRAN_UNSUR!=='undefined')?spritePerguruanSrc(ALIRAN_UNSUR[c.aliran],'lelaki'):'',
+  spriteSrikandi:(typeof spritePerguruanSrc==='function'&&typeof ALIRAN_UNSUR!=='undefined')?spritePerguruanSrc(ALIRAN_UNSUR[c.aliran],'perempuan'):'',
   khadam:st.khadam?((st.khadam.icon||'🐾')+' '+st.khadam.name):''
  });
  if(st.dom&&auraMap[st.dom])q.set('aura',auraMap[st.dom]);
  if(st.dom&&temaMap[st.dom])q.set('tema',temaMap[st.dom]);
  try{localStorage.setItem('pa_last_tab','pendekar');}catch(e){}
  if(typeof getar==='function')getar([35,40,35]);
- location.href='pentas.html?'+q.toString();
+ location.href='pentas.html?v=4a2&'+q.toString();
 }
 function renderProfile(){
  if(!dash)return;

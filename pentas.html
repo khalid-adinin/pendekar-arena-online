@@ -187,7 +187,9 @@ const params=new URLSearchParams(location.search);
 const profileData={
   nama:params.get('nama')||'',gelaran:params.get('gelaran')||'',sub:params.get('sub')||'',
   level:params.get('level')||'7',elemen:params.get('elemen')||'',menang:params.get('menang')||'128',
-  khadam:params.get('khadam')||'',sprite:params.get('sprite')||''
+  khadam:params.get('khadam')||'',sprite:params.get('sprite')||'',
+  watakAsal:params.get('watak')||'',
+  spritePendekar:params.get('spritePendekar')||'',spriteSrikandi:params.get('spriteSrikandi')||''
 };
 const unlocked=new Set(['purnama','rimba','senja','emas','perak']);
 const characters=[
@@ -235,7 +237,7 @@ function renderOptions(){
   $('themeOptions').innerHTML=themes.map(t=>optionButton(t,state.theme===t.id,!unlocked.has(t.id))).join('');
   $('auraOptions').innerHTML=auras.map(a=>optionButton(a,state.aura===a.id,false)).join('');
   $('frameOptions').innerHTML=frames.map(f=>optionButton(f,state.frame===f.id,!unlocked.has(f.id))).join('');
-  bindOptions('characterOptions',id=>{state.character=id;const c=characters.find(x=>x.id===id);$('nameInput').value=c.name;});
+  bindOptions('characterOptions',id=>{state.character=id;const c=characters.find(x=>x.id===id);if(!profileData.nama)$('nameInput').value=c.name;});
   bindOptions('poseOptions',id=>state.pose=id);
   bindOptions('themeOptions',id=>tryUnlock(themes.find(x=>x.id===id),'theme'));
   bindOptions('auraOptions',id=>{state.aura=id;profileData.elemen='';});
@@ -252,14 +254,21 @@ function tryUnlock(item,key){
   coins-=item.price;unlocked.add(item.id);state[key]=item.id;
   toast(item.name+' dibuka dengan '+item.price+' syiling. Kosmetik sahaja, tiada stat.');
 }
+function spriteWatak(id){
+  const khas=id==='srikandi'?profileData.spriteSrikandi:profileData.spritePendekar;
+  if(khas)return khas;
+  if(profileData.sprite&&profileData.watakAsal===id)return profileData.sprite;
+  return SPRITES[id];
+}
 function renderStage(){
   const c=characters.find(x=>x.id===state.character);
   const aura=auras.find(x=>x.id===state.aura);
   const stage=$('stage');
   stage.className='stage theme-'+state.theme+' frame-'+state.frame+(stage.classList.contains('animated')?' animated':'');
   stage.style.setProperty('--aura',aura.color);
-  $('characterImg').onerror=()=>{if(profileData.sprite){profileData.sprite='';$('characterImg').src=SPRITES[c.id];}};
-  $('characterImg').src=profileData.sprite||SPRITES[c.id];
+  const spriteSemasa=spriteWatak(c.id);
+  $('characterImg').onerror=()=>{profileData[c.id==='srikandi'?'spriteSrikandi':'spritePendekar']='';if(profileData.watakAsal===c.id)profileData.sprite='';$('characterImg').src=SPRITES[c.id];};
+  $('characterImg').src=spriteSemasa;
   $('character').className='character pose-'+state.pose;
   $('khadamImg').src=SPRITES.khadam;
   $('displayName').textContent=$('nameInput').value.trim()||c.name;
@@ -268,8 +277,11 @@ function renderStage(){
   $('elementChip').textContent=profileData.elemen||aura.chip;
   $('levelChip').textContent='Level '+profileData.level;
   $('winChip').textContent='🏆 '+profileData.menang+' Menang';
-  $('khadamChip').textContent=profileData.khadam;
-  $('khadamChip').style.display=profileData.khadam?'':'none';
+  const khadamTeks=(profileData.khadam&&(!profileData.watakAsal||state.character===profileData.watakAsal))
+    ?profileData.khadam
+    :(c.khadam+' '+(state.character==='srikandi'?'Khadam Angsa':'Khadam Musang'));
+  $('khadamChip').textContent=khadamTeks;
+  $('khadamChip').style.display='';
   $('coins').textContent=coins;
   renderOptions();
 }
@@ -323,7 +335,7 @@ $('wallpaperBtn').onclick=async()=>{
   ctx.fillText('PENDEKAR ARENA',540,150);
   ctx.font='900 30px Arial';
   ctx.fillText('P E N T A S   P E N D E K A R',540,205);
-  let charImg;try{charImg=await loadSprite(profileData.sprite||SPRITES[c.id]);}catch(e){charImg=await loadSprite(SPRITES[c.id]);}
+  let charImg;try{charImg=await loadSprite(spriteWatak(c.id));}catch(e){charImg=await loadSprite(SPRITES[c.id]);}
   const charH=1020,charW=charH*charImg.naturalWidth/charImg.naturalHeight;
   ctx.drawImage(charImg,540-charW/2,255,charW,charH);
   const khadamImg=await loadSprite(SPRITES.khadam);
