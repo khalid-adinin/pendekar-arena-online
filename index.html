@@ -1004,7 +1004,9 @@ body.tema-cerah .baris-anda{background:#fde9c8!important;outline:2px solid #b453
    <button data-prof="koleksi" onclick="showProfTab('koleksi')">🎁 Koleksi</button>
    <button data-prof="bio" onclick="showProfTab('bio')">🪪 Biodata</button>
   </div>
-  <div id="prof-profil"><div class="card"><h2>🥋 Identiti Pendekar</h2><div id="profilecard">Memuatkan…</div></div>
+  <div id="prof-profil"><div class="card"><h2>🥋 Identiti Pendekar</h2><div id="profilecard">Memuatkan…</div>
+   <button id="btn-pentas-pendekar" onclick="bukaPentasPendekar()" style="width:100%;margin-top:12px;border:0;border-radius:17px;padding:16px 10px;background:linear-gradient(180deg,#ffe08a,#e9b84c);color:#231600;font-weight:1000;font-size:16px;box-shadow:0 12px 24px rgba(217,164,65,.35);cursor:pointer">🌕 Pentas Pendekar</button>
+   <div class="small" style="text-align:center;margin-top:7px">Pentas profil, latar, aura, bingkai dan wallpaper. Kosmetik sahaja, tiada stat.</div></div>
    <div class="card"><h2>🎒 Peti Pusaka & Kelengkapan <button class="alt butang-panduan" onclick="bukaPanduan('ketajaman')">❓ Panduan</button></h2>
     <div class="gp-pilihan" style="margin:6px 0">
      <button data-peti="jurus" class="active" onclick="pilihPeti('jurus')">Jurus</button>
@@ -3639,6 +3641,29 @@ function barisResonans(ikon,nama,aktif,detail){
  return `<div class="res-baris ${aktif?'res-aktif':'res-mati'}"><span style="font-size:20px">${ikon}</span>
   <div><b>${nama}</b><div class="small">${detail}</div></div>
   <span class="res-lencana" style="background:${aktif?'#14532d':'#3f3f46'};color:${aktif?'#86efac':'#a1a1aa'}">${aktif?'AKTIF':'TIDAK AKTIF'}</span></div>`;
+}
+
+function bukaPentasPendekar(){
+ if(!dash||!dash.character){toast('Data pendekar belum dimuatkan. Cuba sebentar lagi.');return;}
+ const c=dash.character,w=dash.wallet||{};
+ const st=(typeof statusResonans==='function')?statusResonans(c):{dom:null,domMata:0};
+ const auraMap={cahaya:'cahaya',air:'air',api:'api',kegelapan:'kegelapan'};
+ const temaMap={cahaya:'purnama',petir:'purnama',api:'senja',kegelapan:'gerhana',air:'rimba',tanah:'rimba',angin:'rimba'};
+ const q=new URLSearchParams({
+  watak:(c.gender==='perempuan')?'srikandi':'pendekar',
+  nama:c.nickname||'',
+  gelaran:c.title_name||c.gelaran||maqamTitle(c.level,c.gender),
+  sub:(c.aliran||'Pendekar Arena')+(c.clan_code?' • ['+c.clan_code+']':''),
+  level:c.level||1,
+  elemen:st.dom?(emojiUnsur(st.dom)+' +'+st.domMata):(emojiAliran(c.aliran)||''),
+  menang:c.wins||0,
+  syiling:w.coins||0
+ });
+ if(st.dom&&auraMap[st.dom])q.set('aura',auraMap[st.dom]);
+ if(st.dom&&temaMap[st.dom])q.set('tema',temaMap[st.dom]);
+ try{localStorage.setItem('pa_last_tab','pendekar');}catch(e){}
+ if(typeof getar==='function')getar([35,40,35]);
+ location.href='pentas.html?'+q.toString();
 }
 function renderProfile(){
  if(!dash)return;
