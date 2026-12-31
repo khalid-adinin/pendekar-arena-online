@@ -1567,7 +1567,7 @@ function jadualAuto(){clearTimeout(autoTimer);if(!autoLawanOn||!match||match.sta
 function langkauArena(){document.querySelectorAll('.arena25 .meluru,.arena25 .terundur,.arena25 .perisai25,.arena25 .melindung').forEach(e=>e.classList.remove('meluru','terundur','perisai25','melindung'));const fx=$('arena-fx');if(fx)fx.classList.remove('pop');}
 const SPRITE_SERANG={angin:'assets/img001.webp',api:'assets/img002.webp',air:'assets/img003.webp',tanah:'assets/img004.webp',petir:'assets/img005.webp',cahaya:'assets/img006.webp',kegelapan:'assets/img007.webp',admin_lelaki:'assets/img008.webp',admin_perempuan:'assets/img009.webp'};
 const AVATAR_ADMIN={lelaki:'assets/img010.webp',perempuan:'assets/img011.webp'};const SPRITE_PERGURUAN={api:'assets/img012.webp',air:'assets/img013.webp',tanah:'assets/img014.webp',angin:'assets/img015.webp',petir:'assets/img016.webp',kegelapan:'assets/img017.webp',cahaya:'assets/img018.webp'};
-const SPRITE_PERGURUAN_PEREMPUAN={api:'assets/img082.webp',air:'assets/img083.webp',tanah:'assets/img084.webp',angin:'assets/img085.webp',petir:'assets/img086.webp',kegelapan:'assets/img087.webp',cahaya:'assets/img088.webp'};
+const SPRITE_PERGURUAN_PEREMPUAN={api:'assets/pose/img082_idle.webp',air:'assets/pose/img083_idle.webp',tanah:'assets/pose/img084_idle.webp',angin:'assets/pose/img085_idle.webp',petir:'assets/pose/img086_idle.webp',kegelapan:'assets/pose/img087_idle.webp',cahaya:'assets/pose/img088_idle.webp'};
 /* Manifest pose Srikandi V4: 7 perguruan x 8 pose = 56 sprite dalam assets/pose/. Kunci ikut kunciPoseSaya(). */
 const MANIFEST_POSE_SRIKANDI={
 api_perempuan:{kod:'img082',idle:'assets/pose/img082_idle.webp',serang:'assets/pose/img082_serang.webp',jurus:'assets/pose/img082_jurus.webp',tangkis:'assets/pose/img082_tangkis.webp',terkena:'assets/pose/img082_terkena.webp',menang:'assets/pose/img082_menang.webp',kalah:'assets/pose/img082_kalah.webp',berundur:'assets/pose/img082_berundur.webp'},
@@ -3649,6 +3649,8 @@ function bukaPentasPendekar(){
  const st=(typeof statusResonans==='function')?statusResonans(c):{dom:null,domMata:0,domList:[],khadam:null};
  const auraMap={cahaya:'cahaya',air:'air',tanah:'tanah',angin:'angin',petir:'petir',api:'api',kegelapan:'kegelapan'};
  const temaMap={cahaya:'purnama',petir:'halilintar',api:'senja',kegelapan:'gerhana',air:'rimba',tanah:'rimba',angin:'rimba'};
+ const elemenKunci=(typeof ALIRAN_UNSUR!=='undefined'&&ALIRAN_UNSUR[c.aliran])||'angin';
+ const kodSrikandi={api:'img082',air:'img083',tanah:'img084',angin:'img085',petir:'img086',kegelapan:'img087',cahaya:'img088'}[elemenKunci]||'img085';
  const q=new URLSearchParams({
   watak:(c.gender==='perempuan')?'srikandi':'pendekar',
   nama:c.nickname||'',
@@ -3659,15 +3661,17 @@ function bukaPentasPendekar(){
   menang:c.wins||0,
   syiling:w.coins||0,
   sprite:(typeof spritePerguruanSrc==='function'&&typeof ALIRAN_UNSUR!=='undefined')?spritePerguruanSrc(ALIRAN_UNSUR[c.aliran],c.gender):'',
-  spritePendekar:(typeof spritePerguruanSrc==='function'&&typeof ALIRAN_UNSUR!=='undefined')?spritePerguruanSrc(ALIRAN_UNSUR[c.aliran],'lelaki'):'',
-  spriteSrikandi:(typeof spritePerguruanSrc==='function'&&typeof ALIRAN_UNSUR!=='undefined')?spritePerguruanSrc(ALIRAN_UNSUR[c.aliran],'perempuan'):'',
+  spritePendekar:(typeof spritePerguruanSrc==='function')?spritePerguruanSrc(elemenKunci,'lelaki'):'',
+  spriteSrikandi:'assets/pose/'+kodSrikandi+'_idle.webp',
+  posePendekarBase:'assets/pose/'+elemenKunci+'_',
+  poseSrikandiBase:'assets/pose/'+kodSrikandi+'_',
   khadam:st.khadam?((st.khadam.icon||'🐾')+' '+st.khadam.name):''
  });
  if(st.dom&&auraMap[st.dom])q.set('aura',auraMap[st.dom]);
  if(st.dom&&temaMap[st.dom])q.set('tema',temaMap[st.dom]);
  try{localStorage.setItem('pa_last_tab','pendekar');}catch(e){}
  if(typeof getar==='function')getar([35,40,35]);
- location.href='pentas.html?v=4a2&'+q.toString();
+ location.href='pentas.html?v=4a3&'+q.toString();
 }
 function renderProfile(){
  if(!dash)return;

@@ -39,9 +39,9 @@
   .character img{height:100%;width:auto;display:block;margin:0 auto}
   .stage.animated .character{animation:floaty 3.2s ease-in-out infinite}
   @keyframes floaty{50%{margin-top:-13px}}
-  .character.pose-serang{transform:translate(-38%,-50%) rotate(6deg) scale(1.03)}
-  .character.pose-jurus{transform:translate(-50%,-53%) scale(1.08);filter:drop-shadow(0 0 34px var(--aura)) drop-shadow(0 24px 24px rgba(0,0,0,.38))}
-  .character.pose-menang{transform:translate(-50%,-55%) scale(1.03)}
+  .character.pose-serang{transform:translate(-50%,-50%) scale(1.02)}
+  .character.pose-jurus{transform:translate(-50%,-52%) scale(1.05);filter:drop-shadow(0 0 34px var(--aura)) drop-shadow(0 24px 24px rgba(0,0,0,.38))}
+  .character.pose-menang{transform:translate(-50%,-53%) scale(1.02)}
   .khadam{position:absolute;left:24px;bottom:194px;width:98px;z-index:9;line-height:1;filter:drop-shadow(0 14px 16px rgba(0,0,0,.35))}
   .khadam img{width:100%;height:auto;display:block}
   .stage.animated .khadam{animation:bob 2.2s ease-in-out infinite}
@@ -51,14 +51,14 @@
   .stage.animated .particles span{animation:rise linear infinite}
   @keyframes rise{0%{transform:translateY(0);opacity:0}18%{opacity:.95}100%{transform:translateY(-560px) translateX(24px);opacity:0}}
   .stage-logo{position:absolute;top:24px;left:0;right:0;text-align:center;z-index:6;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.55)}
-  .stage-logo b{display:block;font-size:23px;letter-spacing:3px}
-  .stage-logo small{font-weight:900;letter-spacing:4px;font-size:10px}
+  .stage-logo b{display:block;font-size:21px;letter-spacing:2px}
+  .stage-logo small{font-weight:900;letter-spacing:3px;font-size:10px}
   .nameplate{position:absolute;left:18px;right:18px;bottom:18px;z-index:7;background:rgba(255,255,255,.58);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.65);border-radius:22px;padding:14px;text-align:center;box-shadow:0 18px 36px rgba(0,0,0,.28)}
   .nameplate h2{margin:0;font-size:27px;letter-spacing:.4px;text-shadow:0 1px 0 rgba(255,255,255,.65)}
   .nameplate .title{color:#8a5a12;font-weight:1000;margin-top:3px;text-shadow:0 1px 0 rgba(255,255,255,.65)}
   .nameplate .sub{color:var(--muted);font-weight:750;font-size:13px;margin-top:4px}
-  .chips{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:10px}
-  .chips span{background:#17233b;color:#fff;border-radius:999px;padding:5px 8px;font-size:11px;font-weight:900;white-space:nowrap}
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+  .chips span{background:#17233b;color:#fff;border-radius:999px;padding:5px 6px;font-size:11px;font-weight:900;white-space:nowrap;text-align:center;overflow:hidden;text-overflow:ellipsis}
   /* Kawalan */
   .card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 34px rgba(23,35,59,.1);padding:16px;margin:12px 0}
   .card h3{margin:0 0 11px;font-size:17px}
@@ -174,7 +174,7 @@
       <div class="rule"><span>🎬</span><span>Animasi pentas ialah asas untuk video watak pada fasa seterusnya.</span></div>
     </div>
   </section>
-  <p class="note">Prototaip pentas sahaja. Sprite sebenar, backend dan simpanan akaun belum disentuh.</p>
+  <p class="note">Pentas disambung dengan data akaun. Pilihan latar, aura dan bingkai ialah kosmetik dan belum disimpan ke akaun.</p>
 </main>
 <div id="toast"></div>
 
@@ -186,10 +186,11 @@ const state={character:'pendekar',pose:'idle',theme:'purnama',aura:'cahaya',fram
 const params=new URLSearchParams(location.search);
 const profileData={
   nama:params.get('nama')||'',gelaran:params.get('gelaran')||'',sub:params.get('sub')||'',
-  level:params.get('level')||'7',elemen:params.get('elemen')||'',menang:params.get('menang')||'128',
+  level:params.get('level')||'7',elemen:params.get('elemen')||'',elemenAsal:params.get('elemen')||'',auraAsal:params.get('aura')||'',menang:params.get('menang')||'128',
   khadam:params.get('khadam')||'',sprite:params.get('sprite')||'',
   watakAsal:params.get('watak')||'',
-  spritePendekar:params.get('spritePendekar')||'',spriteSrikandi:params.get('spriteSrikandi')||''
+  spritePendekar:params.get('spritePendekar')||'',spriteSrikandi:params.get('spriteSrikandi')||'',
+  posePendekarBase:params.get('posePendekarBase')||'',poseSrikandiBase:params.get('poseSrikandiBase')||''
 };
 const unlocked=new Set(['purnama','rimba','senja','emas','perak']);
 const characters=[
@@ -240,7 +241,7 @@ function renderOptions(){
   bindOptions('characterOptions',id=>{state.character=id;const c=characters.find(x=>x.id===id);if(!profileData.nama)$('nameInput').value=c.name;});
   bindOptions('poseOptions',id=>state.pose=id);
   bindOptions('themeOptions',id=>tryUnlock(themes.find(x=>x.id===id),'theme'));
-  bindOptions('auraOptions',id=>{state.aura=id;profileData.elemen='';});
+  bindOptions('auraOptions',id=>{state.aura=id;profileData.elemen=(id===profileData.auraAsal)?profileData.elemenAsal:'';});
   bindOptions('frameOptions',id=>tryUnlock(frames.find(x=>x.id===id),'frame'));
 }
 function bindOptions(containerId,handler){
@@ -254,11 +255,16 @@ function tryUnlock(item,key){
   coins-=item.price;unlocked.add(item.id);state[key]=item.id;
   toast(item.name+' dibuka dengan '+item.price+' syiling. Kosmetik sahaja, tiada stat.');
 }
-function spriteWatak(id){
+function spriteAsasWatak(id){
   const khas=id==='srikandi'?profileData.spriteSrikandi:profileData.spritePendekar;
   if(khas)return khas;
   if(profileData.sprite&&profileData.watakAsal===id)return profileData.sprite;
   return SPRITES[id];
+}
+function spriteWatak(id,pose){
+  const base=id==='srikandi'?profileData.poseSrikandiBase:profileData.posePendekarBase;
+  if(base&&pose)return base+pose+'.webp';
+  return spriteAsasWatak(id);
 }
 function renderStage(){
   const c=characters.find(x=>x.id===state.character);
@@ -266,8 +272,13 @@ function renderStage(){
   const stage=$('stage');
   stage.className='stage theme-'+state.theme+' frame-'+state.frame+(stage.classList.contains('animated')?' animated':'');
   stage.style.setProperty('--aura',aura.color);
-  const spriteSemasa=spriteWatak(c.id);
-  $('characterImg').onerror=()=>{profileData[c.id==='srikandi'?'spriteSrikandi':'spritePendekar']='';if(profileData.watakAsal===c.id)profileData.sprite='';$('characterImg').src=SPRITES[c.id];};
+  const spriteSemasa=spriteWatak(c.id,state.pose);
+  const spriteAsas=spriteAsasWatak(c.id);
+  $('characterImg').onerror=()=>{
+    const img=$('characterImg');
+    if(spriteAsas&&spriteAsas!==SPRITES[c.id]&&!img.src.endsWith(spriteAsas)){img.src=spriteAsas;return;}
+    if(!img.src.startsWith('data:'))img.src=SPRITES[c.id];
+  };
   $('characterImg').src=spriteSemasa;
   $('character').className='character pose-'+state.pose;
   $('khadamImg').src=SPRITES.khadam;
@@ -335,7 +346,7 @@ $('wallpaperBtn').onclick=async()=>{
   ctx.fillText('PENDEKAR ARENA',540,150);
   ctx.font='900 30px Arial';
   ctx.fillText('P E N T A S   P E N D E K A R',540,205);
-  let charImg;try{charImg=await loadSprite(spriteWatak(c.id));}catch(e){charImg=await loadSprite(SPRITES[c.id]);}
+  let charImg;try{charImg=await loadSprite(spriteWatak(c.id,state.pose));}catch(e){try{charImg=await loadSprite(spriteAsasWatak(c.id));}catch(e2){charImg=await loadSprite(SPRITES[c.id]);}}
   const charH=1020,charW=charH*charImg.naturalWidth/charImg.naturalHeight;
   ctx.drawImage(charImg,540-charW/2,255,charW,charH);
   const khadamImg=await loadSprite(SPRITES.khadam);
