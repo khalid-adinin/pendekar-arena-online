@@ -3665,13 +3665,16 @@ function bukaPentasPendekar(){
   spriteSrikandi:'assets/pose/'+kodSrikandi+'_idle.webp',
   posePendekarBase:'assets/pose/'+elemenKunci+'_',
   poseSrikandiBase:'assets/pose/'+kodSrikandi+'_',
-  khadam:st.khadam?((st.khadam.icon||'🐾')+' '+st.khadam.name):''
+  khadam:st.khadam?((st.khadam.icon||'🐾')+' '+st.khadam.name):'',
+  khadamKod:(st.khadam&&/^p_[a-z_]+$/.test(st.khadam.code||''))?st.khadam.code:'',
+  khadamSprite:(st.khadam&&/^p_[a-z_]+$/.test(st.khadam.code||''))?'assets/khadam/'+st.khadam.code+'_idle.webp':'',
+  khadamPoseBase:(st.khadam&&/^p_[a-z_]+$/.test(st.khadam.code||''))?'assets/khadam/'+st.khadam.code+'_':''
  });
  if(st.dom&&auraMap[st.dom])q.set('aura',auraMap[st.dom]);
  if(st.dom&&temaMap[st.dom])q.set('tema',temaMap[st.dom]);
  try{localStorage.setItem('pa_last_tab','pendekar');}catch(e){}
  if(typeof getar==='function')getar([35,40,35]);
- location.href='pentas.html?v=4a3&'+q.toString();
+ location.href='pentas.html?v=4a4&'+q.toString();
 }
 function renderProfile(){
  if(!dash)return;
