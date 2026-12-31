@@ -3732,45 +3732,63 @@ const GABUNGAN_UNSUR={
  'tanah+petir':['🌍⚡ Pendekar Pasak Halilintar Bumi','+DEF & Tembus DEF'],
  'angin+petir':['🌪️⚡ Pendekar Ribut Halilintar Kayangan','+Elak & Tembus DEF'],
  'cahaya+kegelapan':['🌅🌑 Pendekar Nurul Zulmat Gerhana Agung','+ATK, DEF, Kritikal, Elak & Peluang Pulih']};
-function gelaranGabungan(d){
- let best=null,bestPair=2;
- for(const kunci of Object.keys(GABUNGAN_UNSUR)){
-   const [a,b]=kunci.split('+');
-   const pair=Math.min(d[a]||0,d[b]||0);
-   if(pair>=3&&pair>bestPair){bestPair=pair;best=GABUNGAN_UNSUR[kunci];}
+const BONUS_GABUNGAN=[
+ ['api+air',{crit:.3,heal:.3}],['api+tanah',{atk:.3,def:.3}],['api+angin',{crit:.3,dodge:.3}],['api+petir',{crit:.4,pierce:.3}],
+ ['air+tanah',{heal:.4,def:.4}],['air+angin',{heal:.3,dodge:.4}],['air+petir',{heal:.3,pierce:.4}],['tanah+angin',{def:.4,dodge:.3}],
+ ['tanah+petir',{def:.4,pierce:.3}],['angin+petir',{dodge:.4,pierce:.3}],['cahaya+kegelapan',{atk:.2,def:.2,crit:.2,dodge:.2,heal:.2}],
+ ['api+cahaya',{crit:.3,heal:.3}],['air+cahaya',{heal:.6,def:.3}],['tanah+cahaya',{def:.5,reflect:.3}],['angin+cahaya',{dodge:.4,heal:.3}],['petir+cahaya',{pierce:.4,crit:.2}],
+ ['api+kegelapan',{crit:.4,atk:.3}],['air+kegelapan',{heal:.3,dodge:.3}],['tanah+kegelapan',{reflect:.4,def:.3}],['angin+kegelapan',{dodge:.5,crit:.2}],['petir+kegelapan',{pierce:.5,dodge:.3}]];
+function kiraGabungan(d){
+ let pair=0,kunci=null;const bonus={atk:0,def:0,crit:0,dodge:0,heal:0,reflect:0,pierce:0},aktif=[];
+ for(const [k,coef] of BONUS_GABUNGAN){
+  const [a,b]=k.split('+'),va=d[a]||0,vb=d[b]||0,mentah=Math.min(va,vb);
+  const syarat=(b==='cahaya'||b==='kegelapan')&&a!=='cahaya'?va>=3:va>=3&&vb>=3;
+  if(syarat&&mentah>pair){
+   pair=Math.min(mentah,10);kunci=k;aktif.push({kunci:k,pair});
+   for(const stat of Object.keys(coef))bonus[stat]+=pair*coef[stat];
   }
- return best;
+ }
+ return kunci?{kunci,pair,bonus,aktif,nama:GABUNGAN_UNSUR[kunci][0]}:null;
+}
+function teksBonusGabungan(b,EN){
+ const fmt=n=>+(n.toFixed(1)),rows=[];
+ if(b.atk)rows.push(`+${fmt(b.atk)} ATK`);if(b.def)rows.push(`+${fmt(b.def)} DEF`);
+ if(b.crit)rows.push(`+${fmt(b.crit)}% ${EN?'Critical':'Kritikal'}`);if(b.dodge)rows.push(`+${fmt(b.dodge)}% ${EN?'Evasion':'Elak'}`);
+ if(b.heal)rows.push(`+${fmt(b.heal)}% ${EN?'Recovery Chance':'Peluang Pulih'}`);if(b.reflect)rows.push(`+${fmt(b.reflect)}% ${EN?'Reflection':'Pantulan'}`);
+ if(b.pierce)rows.push(`+${fmt(b.pierce)}% ${EN?'DEF Pierce':'Tembus DEF'}`);
+ return rows.join(' • ');
+}
+function gelaranGabungan(d){
+ const g=kiraGabungan(d);
+ return g?[g.nama,teksBonusGabungan(g.bonus,false),g.kunci,g.pair,g.bonus,g.aktif]:null;
 }
 function kunciGelaranSaya(){
  const c=dash&&dash.character;if(!c)return null;
  const d={api:c.unsur_api||0,air:c.unsur_air||0,tanah:c.unsur_tanah||0,angin:c.unsur_angin||0,petir:c.unsur_petir||0,cahaya:c.unsur_cahaya||0,kegelapan:c.unsur_kegelapan||0};
- let best=null,bestPair=2;
- for(const kunci of Object.keys(GABUNGAN_UNSUR)){
-   const [a,b]=kunci.split('+');
-   const pair=Math.min(d[a]||0,d[b]||0);
-   if(pair>=3&&pair>bestPair){bestPair=pair;best=kunci;}
-  }
- return best;
+ const g=kiraGabungan(d);
+ return g&&g.pair>=3?g.kunci:null;
 }
 let unsurDraft=null;
 function pratontonUnsur(d){
  const EN=BAHASA==='en',fmt=n=>+(n.toFixed(1));
- const elakMentah=d.angin*0.8+d.kegelapan*0.4,pantulanMentah=d.tanah*1.2;
+ const gab=kiraGabungan(d),gb=gab?gab.bonus:{atk:0,def:0,crit:0,dodge:0,heal:0,reflect:0,pierce:0};
+ const elakMentah=d.angin*0.8+d.kegelapan*0.4+gb.dodge,pantulanMentah=d.tanah*1.2+gb.reflect,tembusMentah=d.petir*0.9+gb.pierce;
  const f=(n,u)=>n>0?`+${fmt(n)}${u}`:null;
  const rows=[
-  f(d.api*1+d.angin*0.5+d.petir*0.8+d.kegelapan*0.85,' ATK'),
-  f(d.tanah*1.1+d.cahaya*1.0,' DEF'),
+  f(d.api*1+d.angin*0.5+d.petir*0.8+d.kegelapan*0.85+gb.atk,' ATK'),
+  f(d.tanah*1.1+d.cahaya*1.0+gb.def,' DEF'),
   f(d.air*4.5,' Max HP'),
-  f(d.api*0.5,EN?'% Critical (Fire bonus)':'% Kritikal (tambahan Api)'),
+  f(d.api*0.5+gb.crit,EN?'% Critical (Fire + title bonus)':'% Kritikal (tambahan Api + gelaran)'),
   elakMentah>0?`+${fmt(Math.min(35,elakMentah))}% ${EN?'Evasion':'Elak'}${elakMentah>35?` (${EN?'raw':'mentah'} ${fmt(elakMentah)}%, ${EN?'cap':'had'} 35%)`:''}`:null,
-  f(d.air*1.1+d.cahaya*0.9,EN?'% Recovery Chance':'% Peluang Pulih'),
+  f(d.air*1.1+d.cahaya*0.9+gb.heal,EN?'% Recovery Chance':'% Peluang Pulih'),
   pantulanMentah>0?`+${fmt(Math.min(35,pantulanMentah))}% ${EN?'Reflection':'Pantulan'}${pantulanMentah>35?` (${EN?'raw':'mentah'} ${fmt(pantulanMentah)}%, ${EN?'cap':'had'} 35%)`:''}`:null,
-  f(d.petir*0.9,'% '+(EN?'DEF Pierce':'Tembus DEF'))].filter(Boolean);
- const g=gelaranGabungan(d);
+  tembusMentah>0?`+${fmt(Math.min(60,tembusMentah))}% ${EN?'DEF Pierce':'Tembus DEF'}${tembusMentah>60?` (${EN?'raw':'mentah'} ${fmt(tembusMentah)}%, ${EN?'cap':'had'} 60%)`:''}`:null].filter(Boolean);
+ const g=gab?[gab.nama]:null;
  return `<div class="item"><div class="info"><b>👁️ ${EN?'Preview This Build':'Pratonton Binaan Ini'}</b>
   <div class="small">${rows.length?rows.join(' • '):(EN?'No points allocated yet':'Belum ada mata diagihkan')}</div>
-  <div class="small">${EN?'Combined title':'Gelaran gabungan'}: <b>${g?g[0]:(EN?'not unlocked yet (needs 2 elements, min 3 points each)':'belum terbuka (perlu 2 unsur, min 3 mata setiap satu)')}</b></div>
-  <div class="small">${EN?'Element passive total before title bonus, gear and buffs. Total Critical including base, gear and Parry Combo is capped at 65%. Changes instantly as you tap + and −, before you lock.':'Jumlah pasif elemen sebelum bonus gelaran, gear dan buff. Kritikal keseluruhan termasuk asas, gear dan Kombo Tangkis dihadkan 65%. Berubah serta-merta semasa anda tekan + dan −, sebelum anda kunci.'}</div></div></div>`;
+  <div class="small">${EN?'Combined title':'Gelaran gabungan'}: <b>${g?g[0]:(EN?'not unlocked yet (needs 2 elements, min 3 points each)':'belum terbuka (perlu 2 unsur, min 3 mata setiap satu)')}</b>${gab?` (${EN?'pair':'pasangan'} ${gab.pair} ${EN?'points':'mata'})`:''}</div>
+  ${gab?`<div class="small">${EN?'Title bonus included above':'Bonus gelaran sudah masuk jumlah di atas'}: <b>${teksBonusGabungan(gb,EN)}</b>${gab.aktif.length>1?` • ${EN?'includes stacked replaced pair':'termasuk tindanan pasangan yang diganti'}: ${gab.aktif.map(x=>GABUNGAN_UNSUR[x.kunci][0].replace(/^\S+\s+/,'')+' ('+x.pair+')').join(' + ')}`:''}</div>`:''}
+  <div class="small">${EN?'Element and title passive total before gear and buffs. Total Critical including base, gear and Parry Combo is capped at 65%. Changes instantly as you tap + and −, before you lock.':'Jumlah pasif elemen dan gelaran sebelum gear dan buff. Kritikal keseluruhan termasuk asas, gear dan Kombo Tangkis dihadkan 65%. Berubah serta-merta semasa anda tekan + dan −, sebelum anda kunci.'}</div></div></div>`;
 }
 function renderUnsur(){
  if(!dash)return;const c=dash.character;
@@ -3788,7 +3806,7 @@ function renderUnsur(){
    Elemen aktif: <b>${aktif}/4</b> • Maks 30 setiap elemen<br>
    Kitaran penaklukan: unggul +20% DMG, lemah -12% DMG<br>
    Gabungan mana-mana 2 elemen (min 3 mata setiap satu) memberi gelaran dan kesan khas serentak.<br>🔒 Unsur perguruan anda wajib sekurang-kurangnya +1 dan tidak boleh dibuang. Jurus perguruan lain tidak terbuka walaupun anda memilih unsurnya; yang terbuka hanya jurus gabungan 2 unsur. Gabungan 3 atau 4 unsur ialah misteri Season 3.</div>`
-  +(gelaranGabungan(unsurDraft)?`<div class="item"><div class="info"><b>✨ ${gelaranGabungan(unsurDraft)[0]}</b><div class="small">Kesan khas gabungan: ${gelaranGabungan(unsurDraft)[1]}, naik ikut mata pasangan terendah, maks 10 mata</div></div></div>`:'')
+  +(()=>{const gab=kiraGabungan(unsurDraft);return gab?`<div class="item"><div class="info"><b>✨ ${gab.nama}</b><div class="small">${BAHASA==='en'?'Combined special effect':'Kesan khas gabungan'}: <b>${teksBonusGabungan(gab.bonus,BAHASA==='en')}</b> (${BAHASA==='en'?'pair':'pasangan'} ${gab.pair} ${BAHASA==='en'?'points, max 10':'mata, maks 10'})${gab.aktif.length>1?` • ${BAHASA==='en'?'stacked with replaced pair':'bertindan dengan pasangan yang diganti'}: ${gab.aktif.map(x=>GABUNGAN_UNSUR[x.kunci][0].replace(/^\S+\s+/,'')+' ('+x.pair+')').join(' + ')}`:''}</div></div></div>`:'';})()
   +pratontonUnsur(unsurDraft)
   +UNSUR.map(u=>`<div class="item"><div class="unsur-ikon">${u.ikon}</div><div class="info">
     <b>${u.nama}</b>${ALIRAN_UNSUR[c.aliran]===u.k?' <span class="small">🔒 elemen perguruan (wajib)</span>':''}
