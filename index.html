@@ -3646,18 +3646,20 @@ function barisResonans(ikon,nama,aktif,detail){
 function bukaPentasPendekar(){
  if(!dash||!dash.character){toast('Data pendekar belum dimuatkan. Cuba sebentar lagi.');return;}
  const c=dash.character,w=dash.wallet||{};
- const st=(typeof statusResonans==='function')?statusResonans(c):{dom:null,domMata:0};
- const auraMap={cahaya:'cahaya',air:'air',api:'api',kegelapan:'kegelapan'};
- const temaMap={cahaya:'purnama',petir:'purnama',api:'senja',kegelapan:'gerhana',air:'rimba',tanah:'rimba',angin:'rimba'};
+ const st=(typeof statusResonans==='function')?statusResonans(c):{dom:null,domMata:0,domList:[],khadam:null};
+ const auraMap={cahaya:'cahaya',air:'air',tanah:'tanah',angin:'angin',petir:'petir',api:'api',kegelapan:'kegelapan'};
+ const temaMap={cahaya:'purnama',petir:'halilintar',api:'senja',kegelapan:'gerhana',air:'rimba',tanah:'rimba',angin:'rimba'};
  const q=new URLSearchParams({
   watak:(c.gender==='perempuan')?'srikandi':'pendekar',
   nama:c.nickname||'',
   gelaran:c.title_name||c.gelaran||maqamTitle(c.level,c.gender),
   sub:(c.aliran||'Pendekar Arena')+(c.clan_code?' • ['+c.clan_code+']':''),
   level:c.level||1,
-  elemen:st.dom?(emojiUnsur(st.dom)+' +'+st.domMata):(emojiAliran(c.aliran)||''),
+  elemen:st.dom?((st.domList&&st.domList.length>1?st.domList.map(emojiUnsur).join(' + '):emojiUnsur(st.dom))+' +'+st.domMata):(emojiAliran(c.aliran)||''),
   menang:c.wins||0,
-  syiling:w.coins||0
+  syiling:w.coins||0,
+  sprite:(typeof spritePerguruanSrc==='function'&&typeof ALIRAN_UNSUR!=='undefined')?spritePerguruanSrc(ALIRAN_UNSUR[c.aliran],c.gender):'',
+  khadam:st.khadam?((st.khadam.icon||'🐾')+' '+st.khadam.name):''
  });
  if(st.dom&&auraMap[st.dom])q.set('aura',auraMap[st.dom]);
  if(st.dom&&temaMap[st.dom])q.set('tema',temaMap[st.dom]);

@@ -17,13 +17,14 @@
   .logo h1{margin:0;font-size:26px;letter-spacing:2.4px}
   .logo p{margin:4px 0 0;color:var(--muted);font-size:11px;font-weight:900;letter-spacing:3px}
   .wallet{display:flex;justify-content:center;gap:8px;margin:4px 0 12px}
-  .wallet span{background:#fff4d6;border:1px solid #f0d48a;border-radius:999px;padding:7px 11px;font-weight:900;font-size:13px}
+  .wallet span{background:#fff4d6;border:1px solid #f0d48a;border-radius:999px;padding:7px 9px;font-weight:900;font-size:12px;white-space:nowrap}
   /* Pentas */
   .stage{position:relative;height:580px;border-radius:30px;overflow:hidden;box-shadow:0 26px 54px rgba(23,35,59,.32);isolation:isolate}
   .stage.theme-purnama{background:linear-gradient(180deg,#1e2a5a 0%,#35508f 42%,#d9b96a 78%,#8a5a12 100%)}
   .stage.theme-rimba{background:linear-gradient(180deg,#bfe8ff 0%,#dff6e3 42%,#5da96f 76%,#245c36 100%)}
   .stage.theme-senja{background:linear-gradient(180deg,#3b1d5e 0%,#b83a5e 45%,#f59e4c 76%,#7c2d12 100%)}
   .stage.theme-gerhana{background:linear-gradient(180deg,#05070f 0%,#17122b 48%,#3b1454 78%,#090511 100%)}
+.stage.theme-halilintar{background:linear-gradient(180deg,#0b1026 0%,#1d2a5e 40%,#6d5a12 76%,#2a1d05 100%)}
   .stage.frame-emas{border:6px solid #e9b84c;outline:2px solid rgba(255,240,190,.9);outline-offset:-13px}
   .stage.frame-perak{border:6px solid #cbd5e1;outline:2px solid rgba(255,255,255,.95);outline-offset:-13px}
   .stage.frame-bayang{border:6px solid #2b123f;outline:2px solid rgba(192,132,252,.9);outline-offset:-13px}
@@ -57,7 +58,7 @@
   .nameplate .title{color:#8a5a12;font-weight:1000;margin-top:3px;text-shadow:0 1px 0 rgba(255,255,255,.65)}
   .nameplate .sub{color:var(--muted);font-weight:750;font-size:13px;margin-top:4px}
   .chips{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:10px}
-  .chips span{background:#17233b;color:#fff;border-radius:999px;padding:6px 9px;font-size:12px;font-weight:900}
+  .chips span{background:#17233b;color:#fff;border-radius:999px;padding:5px 8px;font-size:11px;font-weight:900;white-space:nowrap}
   /* Kawalan */
   .card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 34px rgba(23,35,59,.1);padding:16px;margin:12px 0}
   .card h3{margin:0 0 11px;font-size:17px}
@@ -94,7 +95,7 @@
   </section>
   <div class="wallet">
     <span>🪙 <b id="coins">1250</b> syiling</span>
-    <span>🎨 Kosmetik sahaja • Tiada stat</span>
+    <span>🎨 Kosmetik • Tiada stat</span>
   </div>
 
   <section class="stage theme-purnama frame-emas animated" id="stage">
@@ -114,6 +115,7 @@
         <span id="levelChip">Level 7</span>
         <span id="elementChip">✨ Cahaya +7</span>
         <span id="winChip">🏆 128 Menang</span>
+        <span id="khadamChip" style="display:none"></span>
       </div>
     </div>
   </section>
@@ -184,7 +186,8 @@ const state={character:'pendekar',pose:'idle',theme:'purnama',aura:'cahaya',fram
 const params=new URLSearchParams(location.search);
 const profileData={
   nama:params.get('nama')||'',gelaran:params.get('gelaran')||'',sub:params.get('sub')||'',
-  level:params.get('level')||'7',elemen:params.get('elemen')||'',menang:params.get('menang')||'128'
+  level:params.get('level')||'7',elemen:params.get('elemen')||'',menang:params.get('menang')||'128',
+  khadam:params.get('khadam')||'',sprite:params.get('sprite')||''
 };
 const unlocked=new Set(['purnama','rimba','senja','emas','perak']);
 const characters=[
@@ -201,12 +204,16 @@ const themes=[
   {id:'purnama',icon:'🌕',name:'Purnama',price:0,colors:['#1e2a5a','#35508f','#d9b96a','#8a5a12']},
   {id:'rimba',icon:'🌿',name:'Rimba',price:0,colors:['#bfe8ff','#dff6e3','#5da96f','#245c36']},
   {id:'senja',icon:'🌇',name:'Senja',price:0,colors:['#3b1d5e','#b83a5e','#f59e4c','#7c2d12']},
-  {id:'gerhana',icon:'🌑',name:'Gerhana',price:800,colors:['#05070f','#17122b','#3b1454','#090511']}
+  {id:'gerhana',icon:'🌑',name:'Gerhana',price:800,colors:['#05070f','#17122b','#3b1454','#090511']},
+  {id:'halilintar',icon:'⚡',name:'Halilintar',price:0,colors:['#0b1026','#1d2a5e','#6d5a12','#2a1d05']}
 ];
 const auras=[
   {id:'cahaya',icon:'✨',name:'Cahaya',color:'#f4c95d',chip:'✨ Cahaya +7'},
   {id:'air',icon:'💧',name:'Air',color:'#38bdf8',chip:'💧 Air +7'},
   {id:'api',icon:'🔥',name:'Api',color:'#fb7185',chip:'🔥 Api +7'},
+  {id:'tanah',icon:'🌍',name:'Tanah',color:'#d29a55',chip:'🌍 Tanah +7'},
+  {id:'angin',icon:'🌪️',name:'Angin',color:'#4ade80',chip:'🌪️ Angin +7'},
+  {id:'petir',icon:'⚡',name:'Petir',color:'#facc15',chip:'⚡ Petir +7'},
   {id:'kegelapan',icon:'🌑',name:'Gelap',color:'#c084fc',chip:'🌑 Kegelapan +7'}
 ];
 const frames=[
@@ -251,7 +258,8 @@ function renderStage(){
   const stage=$('stage');
   stage.className='stage theme-'+state.theme+' frame-'+state.frame+(stage.classList.contains('animated')?' animated':'');
   stage.style.setProperty('--aura',aura.color);
-  $('characterImg').src=SPRITES[c.id];
+  $('characterImg').onerror=()=>{if(profileData.sprite){profileData.sprite='';$('characterImg').src=SPRITES[c.id];}};
+  $('characterImg').src=profileData.sprite||SPRITES[c.id];
   $('character').className='character pose-'+state.pose;
   $('khadamImg').src=SPRITES.khadam;
   $('displayName').textContent=$('nameInput').value.trim()||c.name;
@@ -260,6 +268,8 @@ function renderStage(){
   $('elementChip').textContent=profileData.elemen||aura.chip;
   $('levelChip').textContent='Level '+profileData.level;
   $('winChip').textContent='🏆 '+profileData.menang+' Menang';
+  $('khadamChip').textContent=profileData.khadam;
+  $('khadamChip').style.display=profileData.khadam?'':'none';
   $('coins').textContent=coins;
   renderOptions();
 }
@@ -313,7 +323,7 @@ $('wallpaperBtn').onclick=async()=>{
   ctx.fillText('PENDEKAR ARENA',540,150);
   ctx.font='900 30px Arial';
   ctx.fillText('P E N T A S   P E N D E K A R',540,205);
-  const charImg=await loadSprite(SPRITES[c.id]);
+  let charImg;try{charImg=await loadSprite(profileData.sprite||SPRITES[c.id]);}catch(e){charImg=await loadSprite(SPRITES[c.id]);}
   const charH=1020,charW=charH*charImg.naturalWidth/charImg.naturalHeight;
   ctx.drawImage(charImg,540-charW/2,255,charW,charH);
   const khadamImg=await loadSprite(SPRITES.khadam);
