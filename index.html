@@ -1087,16 +1087,16 @@ body.tema-cerah .baris-anda{background:#fde9c8!important;outline:2px solid #b453
  </div>
 
  <div id="tab-pendekar" class="hidden">
-  <div class="gp-pilihan" style="margin:9px">
+  <div class="gp-pilihan pilihan-pendekar" style="margin:9px">
    <button data-prof="profil" class="active" onclick="showProfTab('profil')">🛡️ Profil</button>
    <button data-prof="unsur" onclick="showProfTab('unsur')">☯️ Elemen</button>
    <button data-prof="koleksi" onclick="showProfTab('koleksi')">🎁 Koleksi</button>
    <button data-prof="bio" onclick="showProfTab('bio')">🪪 Biodata</button>
   </div>
-  <div id="prof-profil"><div class="card"><h2>🥋 Identiti Pendekar</h2><div id="profilecard">Memuatkan…</div>
+  <div id="prof-profil"><div class="card kad-identiti"><h2>🥋 Identiti Pendekar</h2><div id="profilecard">Memuatkan…</div>
    <button id="btn-pentas-pendekar" onclick="bukaPentasPendekar()" style="width:100%;margin-top:12px;border:0;border-radius:17px;padding:16px 10px;background:linear-gradient(180deg,#ffe08a,#e9b84c);color:#231600;font-weight:1000;font-size:16px;box-shadow:0 12px 24px rgba(217,164,65,.35);cursor:pointer">🌕 Pentas Pendekar</button>
    <div class="small" style="text-align:center;margin-top:7px">Pentas profil, latar, aura, bingkai dan wallpaper. Kosmetik sahaja, tiada stat.</div></div>
-   <div class="card"><h2>🎒 Peti Pusaka & Kelengkapan <button class="alt butang-panduan" onclick="bukaPanduan('ketajaman')">❓ Panduan</button></h2>
+   <div class="card kad-peti-pusaka"><h2>🎒 Peti Pusaka & Kelengkapan <button class="alt butang-panduan" onclick="bukaPanduan('ketajaman')">❓ Panduan</button></h2>
     <div class="gp-pilihan" style="margin:6px 0">
      <button data-peti="jurus" class="active" onclick="pilihPeti('jurus')">Jurus</button>
      <button data-peti="senjata" onclick="pilihPeti('senjata')">Senjata</button>
@@ -1104,13 +1104,13 @@ body.tema-cerah .baris-anda{background:#fde9c8!important;outline:2px solid #b453
      <button data-peti="haiwan" onclick="pilihPeti('haiwan')">Khadam</button>
     </div>
     <div id="peti-unsur"></div><div id="peti">Memuatkan…</div></div>
-   <div class="card"><h2>📜 Catatan Gelanggang</h2><div id="catatan">Memuatkan…</div></div></div>
-  <div id="prof-unsur" class="hidden"><div class="card"><h2>☯️ Sistem Elemen <button class="alt butang-panduan" onclick="bukaPanduan('unsur')">❓ Panduan</button></h2><div id="unsurbuilder">Memuatkan…</div></div></div>
+   <div class="card kad-catatan"><h2>📜 Catatan Gelanggang</h2><div id="catatan">Memuatkan…</div></div></div>
+  <div id="prof-unsur" class="hidden"><div class="card kad-elemen"><h2>☯️ Sistem Elemen <button class="alt butang-panduan" onclick="bukaPanduan('unsur')">❓ Panduan</button></h2><div id="unsurbuilder">Memuatkan…</div></div></div>
   <div id="prof-koleksi" class="hidden">
-   <div class="card"><h2>🎖️ Pencapaian & Gelaran</h2><div id="achievements">Memuatkan…</div></div>
+   <div class="card kad-koleksi"><h2>🎖️ Pencapaian & Gelaran</h2><div id="achievements">Memuatkan…</div></div>
   </div>
   <div id="prof-bio" class="hidden">
-   <div class="card"><h2>🪪 Biodata Pendekar</h2>
+   <div class="card kad-bio-sendiri"><h2>🪪 Biodata Pendekar</h2>
     <input id="bio-fullname" maxlength="60" placeholder="Nama penuh / nama sebenar">
     <input id="bio-age" type="number" min="5" max="150" placeholder="Umur">
     <input id="bio-location" maxlength="50" placeholder="Asal / daerah (cth: Sandakan, Sabah)">
@@ -1119,7 +1119,7 @@ body.tema-cerah .baris-anda{background:#fde9c8!important;outline:2px solid #b453
      style="width:100%;padding:12px;margin:5px 0;font-size:16px;border-radius:10px;border:1px solid var(--border);background:var(--input);color:var(--txt)"></textarea>
     <button class="green" onclick="saveBiodata()">Simpan Biodata</button>
    </div>
-   <div class="card"><h2>👥 Biodata Pendekar Lain</h2>
+   <div class="card kad-bio-lain"><h2>👥 Biodata Pendekar Lain</h2>
     <button class="alt" onclick="loadBiodataList()">Segar</button>
     <div id="peer-biodata">Memuatkan…</div></div>
   </div>
@@ -4916,6 +4916,91 @@ document.addEventListener('keydown',function(e){
  #missions>.bm-misi{flex-wrap:nowrap;align-items:center}
  #missions .bm-misi>button{flex:none;min-width:118px;max-width:132px}
  .bilik-misi-card .bm-peti-grid{gap:14px!important}
+}
+</style>
+
+<style id="pa-desktop-pendekar-v7">
+/* V7: halaman Pendekar desktop. Telefon dan skrin sentuh kekal asal. */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+ #tab-pendekar>.pilihan-pendekar{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 16px!important}
+ #tab-pendekar>.pilihan-pendekar button{min-height:50px;font-size:15px!important;font-weight:900}
+ .kad-identiti,.kad-peti-pusaka,.kad-catatan,.kad-elemen,.kad-koleksi,.kad-bio-sendiri,.kad-bio-lain{margin:0;padding:18px}
+ #prof-profil{gap:16px}
+ .kad-identiti .id-kad{padding:22px!important;border-radius:19px}
+ .kad-identiti .id-ava{width:128px;height:128px;border-radius:19px}
+ .kad-identiti .id-nama{font-size:24px!important;line-height:1.2}
+ .kad-identiti .profil-jantina-baris{max-width:520px}
+ .kad-identiti .prof-stat{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+ .kad-identiti .prof-stat span{padding:7px 10px;border:1px solid var(--border);border-radius:999px;background:rgba(0,0,0,.1);font-weight:850}
+ .kad-identiti .id-slot-grid{gap:12px}
+ .kad-identiti .id-slot{min-height:82px;padding:13px;border-radius:15px}
+ .kad-identiti .id-slot b{display:block;font-size:15px;line-height:1.35;margin:3px 0}
+ .kad-identiti .res-baris{padding:12px 14px;border-radius:14px;margin-top:10px}
+ #btn-pentas-pendekar{min-height:58px;font-size:17px!important}
+ .kad-peti-pusaka .gp-pilihan{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 10px!important}
+ .kad-peti-pusaka .chip-unsur{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #peti{gap:12px}
+ #peti>.small,#peti>button{grid-column:1/-1}
+ #peti>.item{min-height:118px;padding:15px;border-radius:15px;align-items:stretch}
+ #peti .info{display:flex;flex-direction:column;min-width:0}
+ #peti .info>b{font-size:15.5px;line-height:1.35}
+ #peti .info .small{line-height:1.5;margin-top:4px}
+ #peti .item-aksi{min-width:150px;gap:7px;justify-content:center}
+ #peti .item-aksi button{min-height:38px;white-space:normal;line-height:1.25}
+ #peti .badge-milik{text-align:center}
+ #catatan{gap:12px}
+ #catatan .stat{padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:rgba(0,0,0,.08)}
+ #unsurbuilder{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ #unsurbuilder>.item{margin:0;padding:15px;border:1px solid var(--border);border-radius:15px;background:rgba(0,0,0,.08);align-items:center}
+ #unsurbuilder .unsur-ikon{width:54px;height:54px;font-size:27px}
+ #unsurbuilder .info{min-width:0}
+ #unsurbuilder .info>b{font-size:15.5px}
+ #unsurbuilder .info .small{line-height:1.5;margin-top:3px}
+ #unsurbuilder .item>div:last-child{gap:8px!important}
+ #unsurbuilder .item>div:last-child button{width:46px;height:46px;margin:0;padding:0;font-size:20px}
+ #unsurbuilder .item>div:last-child b{min-width:38px!important;font-size:18px}
+ #unsurbuilder>button{min-height:50px;margin:0;font-weight:900}
+ #achievements{gap:12px}
+ #achievements>.small,#achievements>button{grid-column:1/-1}
+ #achievements>.item{min-height:104px;padding:15px;border-radius:15px;align-items:center}
+ #achievements .info{min-width:0}
+ #achievements .info>b{font-size:15.5px;line-height:1.35}
+ #achievements .info .small{line-height:1.5;margin-top:4px}
+ #achievements .item>div:last-child{min-width:104px;font-weight:900}
+ #achievements .item button{min-height:38px;white-space:normal}
+ .kad-elemen>button.alt,.kad-koleksi>button.alt,.kad-bio-lain>button.alt,#achievements .item button.alt{background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.52);color:var(--txt)}
+ #prof-bio{gap:16px}
+ .kad-bio-sendiri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+ .kad-bio-sendiri h2,.kad-bio-sendiri textarea,.kad-bio-sendiri>button{grid-column:1/-1}
+ .kad-bio-sendiri h2{margin:0}
+ .kad-bio-sendiri input,.kad-bio-sendiri textarea{margin:0;min-height:50px;border-radius:13px}
+ .kad-bio-sendiri textarea{min-height:96px}
+ .kad-bio-sendiri>button{min-height:52px;margin:0;font-weight:900}
+ .kad-bio-lain>button.alt{display:block;width:120px;margin:0 0 12px auto;min-height:42px}
+ #peer-biodata{gap:12px}
+ #peer-biodata>.item{min-height:104px;padding:14px;border-radius:15px;align-items:center}
+ #peer-biodata .ava-kecil{width:64px;height:64px;border-radius:15px}
+ #peer-biodata .info{min-width:0}
+ #peer-biodata .info .small{line-height:1.5;margin-top:3px}
+}
+@media (min-width:1200px) and (hover:hover) and (pointer:fine){
+ #prof-profil{grid-template-columns:repeat(12,minmax(0,1fr));align-items:start}
+ .kad-identiti{grid-column:1/9;grid-row:1}
+ .kad-catatan{grid-column:9/13;grid-row:1}
+ .kad-peti-pusaka{grid-column:1/-1;grid-row:2}
+ #catatan{grid-template-columns:minmax(0,1fr)}
+ #peer-biodata{grid-template-columns:minmax(0,1fr)}
+ #prof-bio{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+}
+@media (min-width:1500px) and (hover:hover) and (pointer:fine){
+ .kad-identiti{grid-column:1/8}
+ .kad-catatan{grid-column:8/13}
+ #catatan{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kad-identiti .id-slot-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .kad-peti-pusaka .chip-unsur{grid-template-columns:repeat(8,minmax(0,1fr))!important}
+ #unsurbuilder{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #unsurbuilder>.small,#unsurbuilder>.item:not(:has(.unsur-ikon)),#unsurbuilder>button:last-of-type{grid-column:1/-1}
+ #peer-biodata{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </body>
