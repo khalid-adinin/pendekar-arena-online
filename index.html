@@ -812,6 +812,22 @@ body.kurang-animasi #tab-fight>.card,body.kurang-animasi .jf-icon,body.kurang-an
 #aksi-flex #pakai-pilih button .kecil{font-size:11px;font-weight:700;opacity:.95}
 #aksi-flex #pakai-pilih button.herba-off{opacity:.55;filter:grayscale(.35)}
 </style>
+
+<style id="pa-fasa5a-langkah-style">
+.langkah-card{position:relative;overflow:hidden;border:1.5px solid rgba(212,160,23,.75);background:linear-gradient(135deg,rgba(212,160,23,.18),rgba(15,118,110,.14) 55%,rgba(0,0,0,.08));box-shadow:0 10px 26px rgba(0,0,0,.18)}
+.langkah-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#f5c542,#14b8a6,#f5c542)}
+.langkah-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.langkah-label{font-size:12px;font-weight:1000;letter-spacing:.12em;color:#b45309}
+.langkah-badge{font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:rgba(212,160,23,.2);border:1px solid rgba(212,160,23,.55);white-space:nowrap}
+.langkah-title{font-size:19px;line-height:1.2;font-weight:1000;margin:2px 0 4px}
+.langkah-desc{font-size:13.5px;line-height:1.45;opacity:.88}
+.langkah-chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.langkah-chip{font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:999px;background:rgba(0,0,0,.14);border:1px solid rgba(212,160,23,.35)}
+.langkah-chip.ok{border-color:rgba(34,197,94,.55)}
+.langkah-chip.warn{border-color:rgba(239,68,68,.6)}
+.langkah-cta{width:100%;padding:13px 10px!important;font-size:15px!important;border-radius:13px!important;background:linear-gradient(180deg,#ffe08a,#e9b84c)!important;color:#231600!important;box-shadow:0 8px 20px rgba(217,164,65,.32)}
+.langkah-cta:active{transform:scale(.985)}
+</style>
 </head><body class="tema-zamrud">
 <div id="toast"></div><div id="notif"></div>
 <div id="panel-setting" class="hidden"><h2 style="margin:2px 0 8px">⚙️ Setting Paparan</h2>
@@ -948,6 +964,7 @@ body.tema-cerah .baris-anda{background:#fde9c8!important;outline:2px solid #b453
  <div class="card" id="dash"></div>
 
  <div id="tab-arena">
+  <div id="langkah-seterusnya"></div>
   <div class="card gelanggang-panel"><div id="enemies">Memuatkan…</div></div>
 
   <div class="card"><h2>🌑 Acara Mingguan</h2><div id="eventboss">Memuatkan…</div></div>
@@ -1239,7 +1256,7 @@ async function enter(){
  dash=data;
  $('scr-login').classList.add('hidden');$('scr-game').classList.remove('hidden');
  $('tabs').classList.remove('hidden');$('btn-logout-top').classList.remove('hidden');
- renderDash();renderProfile();loadClanBoss();loadClanDaily();loadClanShop();loadClanChat();loadEvent();loadDaily();subscribeClanChat();showTutorial();loadLeaderboard();loadLeague();loadReferral();loadAdmin();loadAchievements();loadBossCollection();loadEnemies();loadSejarahLog();loadShadow();loadTraining();loadMissions();loadBag();loadMarket();loadShop();loadClan();
+ renderDash();renderProfile();renderLangkahSeterusnya();loadClanBoss();loadClanDaily();loadClanShop();loadClanChat();loadEvent();loadDaily();subscribeClanChat();showTutorial();loadLeaderboard();loadLeague();loadReferral();loadAdmin();loadAchievements();loadBossCollection();loadEnemies();loadSejarahLog();loadShadow();loadTraining();loadMissions();loadBag();loadMarket();loadShop();loadClan();
  sb.rpc('refresh_my_shadow');
  sambungPertarungan();
  try{const lt=localStorage.getItem('pa_last_tab');
@@ -1248,7 +1265,7 @@ async function enter(){
   const lc=localStorage.getItem('pa_last_clan'); if(lc)showClanTab(lc);}catch(e){}
 }
 async function refreshDash(){
- const{data}=await sb.rpc('get_my_dashboard'); if(data){dash=data;renderDash();renderPanduan();semakNotifikasiAdmin();}
+ const{data}=await sb.rpc('get_my_dashboard'); if(data){dash=data;renderDash();renderPanduan();renderLangkahSeterusnya();semakNotifikasiAdmin();}
  const inv=await sb.rpc('get_my_inventory');
  if(inv.data){window.pakaiDimiliki=inv.data.filter(i=>i.jenis==='pakai');
   window.gearAtk=inv.data.filter(i=>i.equipped).reduce((a,i)=>a+(i.atk||0),0);
@@ -2364,6 +2381,7 @@ let trainCat='semua',trainData=[];
 async function loadMissions(){
  const{data,error}=await sb.rpc('get_my_missions');
  if(error)return;
+ window.paMisiData=data||[];renderLangkahSeterusnya();
  lencanaTab('train','misi',data.some(m=>m.claimable));
  $('missions').innerHTML=data.map(m=>`<div class="item" ${m.claimable?'style="outline:2px solid #d4a017;border-radius:10px"':''}><div class="info">
   <b>${esc(m.title)}</b> <span class="small">${m.progress}/${m.target}</span>
@@ -3315,6 +3333,7 @@ function lencanaTab(tab,kunci,on){window.lencana[tab]=window.lencana[tab]||{};wi
 async function loadDaily(){
  const{data:s,error}=await sb.rpc('get_daily_status');
  if(error)return;
+ window.paDailyData=s;renderLangkahSeterusnya();
  const nextDay=s.claimed_today?((s.streak-1)%7)+1:(s.streak%7)+1;
  lencanaTab('arena','peti',!s.claimed_today);
  $('dailychest').innerHTML=`<div class="small">Streak semasa: 🔥 ${s.streak} hari. Log masuk berturut-turut untuk ganjaran lebih besar, kitaran 7 hari.</div>
@@ -3334,7 +3353,8 @@ async function claimDaily(){
 }
 async function loadEvent(){
  const{data:s,error}=await sb.rpc('get_event_status');
- if(error||!s||!s.enemy){$('eventboss').innerHTML='<div class="small">🌑 Acara mingguan tidak dapat dimuatkan. Tarik untuk segar semula, atau cuba lagi sebentar.</div>';return;}
+ if(error||!s||!s.enemy){window.paEventData=null;renderLangkahSeterusnya();$('eventboss').innerHTML='<div class="small">🌑 Acara mingguan tidak dapat dimuatkan. Tarik untuk segar semula, atau cuba lagi sebentar.</div>';return;}
+ window.paEventData=s;renderLangkahSeterusnya();
  lencanaTab('arena','acara',!!s.active);
  const e=s.enemy,lv=dash?dash.character.level:1,locked=e.level>lv+2;
  const eff=Math.max(e.level,lv+2),dl=eff-e.level;
@@ -3355,6 +3375,82 @@ function subscribeClanChat(){
    ()=>{clearTimeout(chatTimer);chatTimer=setTimeout(loadClanChat,300);})
   .subscribe();
 }
+
+/* Fasa 5A: Langkah Seterusnya Pintar.
+   Satu tindakan paling berbaloi berdasarkan data sebenar pemain.
+   Tiada SQL baharu dan tiada ganjaran baharu: kad ini hanya mengarah
+   kepada fungsi sedia ada (misi, peti harian, pemulihan, acara, Pentas). */
+function pergiLangkah(id){
+ showTab('arena');
+ setTimeout(()=>{const el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},80);
+}
+function renderLangkahSeterusnya(){
+ const box=$('langkah-seterusnya');if(!box)return;
+ if(!dash||!dash.character){box.innerHTML='';return;}
+ const c=dash.character;
+ /* Semasa Tour Guru / Panduan Pendekar belum selesai, jangan tindih arahan. */
+ try{
+  const tourBelum=(c.level||1)<=3&&localStorage.getItem('tour_guru_'+c.id)!=='1';
+  const panduanBelum=typeof langkahPanduan==='function'&&langkahPanduan(c).some(l=>!l.done);
+  if(tourBelum||panduanBelum){box.innerHTML='';return;}
+ }catch(e){}
+ const en=typeof BAHASA!=='undefined'&&BAHASA==='en';
+ const misi=Array.isArray(window.paMisiData)?window.paMisiData:[];
+ const daily=window.paDailyData||null;
+ const acara=window.paEventData||null;
+ const bolehTuntut=misi.find(m=>m.claimable&&!m.claimed);
+ const misiSiap=misi.filter(m=>m.claimed).length;
+ const misiHampir=misi.filter(m=>!m.claimed&&!m.claimable)
+  .sort((a,b)=>((b.progress||0)/Math.max(1,b.target||1))-((a.progress||0)/Math.max(1,a.target||1)))[0];
+ const hpPct=c.max_hp?Math.round((c.hp||0)*100/c.max_hp):100;
+ let tajuk='',desc='',butang='',aksi='',lencana=en?'SMART':'PINTAR';
+ if(bolehTuntut){
+  const kod=String(bolehTuntut.code||'').replace(/[^a-zA-Z0-9_-]/g,'');
+  tajuk=en?'Claim your mission reward':'Tuntut ganjaran misi anda';
+  desc=(en?'Ready now: ':'Sudah siap: ')+esc(bolehTuntut.title||'')+' • +'+(bolehTuntut.reward_coins||0)+(en?' coins, +':' syiling, +')+(bolehTuntut.reward_xp||0)+' XP';
+  butang=en?'🎁 Claim Now':'🎁 Tuntut Sekarang';aksi="claimMission('"+kod+"')";lencana=en?'REWARD READY':'GANJARAN SIAP';
+ }else if(daily&&!daily.claimed_today){
+  tajuk=en?'Open today\'s treasure chest':'Buka Peti Harta hari ini';
+  desc=en?'Keep your login streak alive and take today\'s reward before it resets.':'Kekalkan streak log masuk dan ambil ganjaran hari ini sebelum reset.';
+  butang=en?'🎁 Claim Daily Chest':'🎁 Tuntut Peti Harian';aksi='claimDaily()';lencana=en?'DAILY':'HARIAN';
+ }else if(hpPct<=30){
+  tajuk=en?'Restore HP before fighting':'Pulihkan HP sebelum berlawan';
+  desc=(en?'Your HP is at ':'HP anda tinggal ')+hpPct+(en?'%. Recover first so the next battle is not wasted.':'%. Pulih dahulu supaya perlawanan seterusnya tidak sia-sia.');
+  butang=en?'🌿 Go to Recovery':'🌿 Pergi Pemulihan';aksi="showTab('train');showPilihan('tapa','pulih')";lencana='HP '+hpPct+'%';
+ }else if((c.energy||0)<10){
+  tajuk=en?'Energy is too low to battle':'Tenaga terlalu rendah untuk berlawan';
+  desc=(en?'You have ':'Tenaga anda ')+(c.energy||0)+(en?'. An NPC battle needs 10 energy. Rest or refill first.':'. Lawan NPC perlukan 10 tenaga. Rehat atau isi dahulu.');
+  butang=en?'⚡ Restore Energy':'⚡ Pulihkan Tenaga';aksi="showTab('train');showPilihan('tapa','pulih')";lencana='⚡ '+(c.energy||0);
+ }else if(acara&&acara.active&&acara.enemy&&acara.enemy.level<=(c.level||1)+2&&(c.energy||0)>=20){
+  tajuk=en?'Challenge the Event Boss':'Cabar Boss Acara';
+  desc=esc(acara.enemy.name||'')+' • '+(en?'limited drop ':'drop terhad ')+esc(acara.drop_name||'')+' ('+(acara.drop_chance||0)+'%)';
+  butang=en?'👑 View Event Boss':'👑 Lihat Boss Acara';aksi="pergiLangkah('eventboss')";lencana=en?'WEEKEND':'HUJUNG MINGGU';
+ }else if(misiHampir){
+  tajuk=en?'Finish the closest mission':'Siapkan misi paling hampir siap';
+  desc=esc(misiHampir.title||'')+' • '+(misiHampir.progress||0)+'/'+(misiHampir.target||0)+' • +'+(misiHampir.reward_coins||0)+(en?' coins, +':' syiling, +')+(misiHampir.reward_xp||0)+' XP';
+  butang=en?'📜 Go to Missions':'📜 Pergi Misi Harian';aksi="showTab('train');showPilihan('tapa','misi')";lencana=(misiHampir.progress||0)+'/'+(misiHampir.target||0);
+ }else if(!c.clan_code){
+  tajuk=en?'Join or found a clan':'Sertai atau tubuh clan';
+  desc=en?'Unlock Clan Boss, clan shop and fellow warriors.':'Buka Boss Clan, kedai clan dan rakan seperjuangan.';
+  butang=en?'🏯 View Clans':'🏯 Lihat Senarai Clan';aksi="showTab('komuniti');showKomunitiTab('clan')";
+ }else{
+  tajuk=en?'Today\'s core loop is complete':'Rutin utama hari ini selesai';
+  desc=en?'Showcase your warrior on the Stage, or keep climbing in the Arena.':'Pamerkan pendekar anda di Pentas, atau terus naik di Gelanggang.';
+  butang=en?'🌕 Open Warrior Stage':'🌕 Buka Pentas Pendekar';aksi='bukaPentasPendekar()';lencana=en?'COMPLETE':'SELESAI';
+ }
+ const chipMisi=misi.length?('📜 '+(en?'Missions ':'Misi ')+misiSiap+'/'+misi.length):'📜 '+(en?'Missions loading':'Misi dimuatkan');
+ const chipPeti=daily?(daily.claimed_today?'🎁 '+(en?'Chest claimed':'Peti dituntut'):'🎁 '+(en?'Chest ready':'Peti sedia')):'🎁 '+(en?'Chest loading':'Peti dimuatkan');
+ box.innerHTML='<div class="card langkah-card">'
+  +'<div class="langkah-head"><span class="langkah-label">🧭 '+(en?'NEXT STEP':'LANGKAH SETERUSNYA')+'</span><span class="langkah-badge">'+esc(lencana)+'</span></div>'
+  +'<div class="langkah-title">'+tajuk+'</div>'
+  +'<div class="langkah-desc">'+desc+'</div>'
+  +'<div class="langkah-chips"><span class="langkah-chip '+(daily&&daily.claimed_today?'ok':'')+'">'+chipPeti+'</span>'
+  +'<span class="langkah-chip '+(misi.length&&misiSiap===misi.length?'ok':'')+'">'+chipMisi+'</span>'
+  +'<span class="langkah-chip '+(hpPct<=30?'warn':'')+'">❤️ HP '+hpPct+'%</span>'
+  +'<span class="langkah-chip '+((c.energy||0)<10?'warn':'')+'">⚡ '+(en?'Energy ':'Tenaga ')+(c.energy||0)+'</span></div>'
+  +'<button class="langkah-cta" onclick="'+aksi+'">'+butang+'</button></div>';
+}
+
 function langkahPanduan(c){return [
  {done:!!c.unsur_locked,tajuk:'Kunci binaan elemen anda',desc:'Ketuk 🧭 Binaan Cadangan, lihat pratonton, kemudian kunci. Reset pertama percuma jika tersilap.',butang:'Pergi ke Elemen',pergi:"showTab('pendekar');showProfTab('unsur')"},
  {done:(c.wins||0)>=1,tajuk:'Menang pertarungan pertama',desc:'Lawan NPC paling lemah di Gelanggang. Serang untuk kumpul tenaga, kemudian lepaskan jurus.',butang:'Pergi ke Gelanggang',pergi:"showTab('arena')"},
