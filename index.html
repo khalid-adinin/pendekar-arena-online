@@ -5142,5 +5142,36 @@ document.addEventListener('keydown',function(e){
  #adminpanel>.card{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+
+<style id="pa-desktop-audit-akhir-v10">
+/* V10: kemasan akhir desktop hasil audit semua halaman. Telefon dan skrin sentuh kekal asal. */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+ .item>button{flex:none;width:auto;min-width:104px;align-self:center}
+ #enemies .gp-lawan{flex:none;width:auto;min-width:96px;align-self:center}
+ #enemies .gp-info .small{white-space:normal;overflow:visible;text-overflow:clip}
+ .butang-panduan{min-height:34px;padding:6px 12px!important}
+ #scr-login .card h2{font-size:22px}
+ #scr-login input{min-height:48px;font-size:15px}
+ #scr-login .card>button{min-height:48px;font-size:15px;font-weight:900}
+ #daftar-flex>div,#create-card>div{width:min(520px,100%)!important}
+ #daftar-flex input,#create-card input,#create-card select{min-height:48px}
+ #panel-setting label.small{display:flex;align-items:center;gap:8px;line-height:1.45}
+ #panel-setting input[type=checkbox]{width:18px;height:18px;flex:none;margin:0;accent-color:#f59e0b}
+ #panel-setting input[type=range]{height:28px;accent-color:#f59e0b}
+ #panel-setting .gp-pilihan button{min-height:44px}
+ #panel-setting .row button.alt,#panel-setting .bunyi-uji button.alt{background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.52);color:var(--txt)}
+ #panel-setting .row button{min-height:44px}
+ #panel-setting .bunyi-uji{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ #panel-setting .bunyi-uji button{min-height:42px;margin:0}
+ #panel-setting .butang-profil-penuh,#panel-setting .butang-rainbow{min-height:48px}
+ *{scrollbar-width:thin;scrollbar-color:rgba(245,158,11,.55) rgba(0,0,0,.18)}
+}
+@media (min-width:900px) and (max-width:1499px) and (hover:hover) and (pointer:fine){
+ #tab-fight>.card{--arena-h:min(50dvh,540px);height:calc(100dvh - 28px);grid-template-rows:auto minmax(0,1fr) auto auto auto auto auto auto}
+ #log{height:100%;min-height:0}
+ #tab-fight .row-serang>button{height:62px;min-height:62px}
+ #tab-fight .row-bertahan>button{height:50px;min-height:50px}
+}
+</style>
 </body>
 </html>
