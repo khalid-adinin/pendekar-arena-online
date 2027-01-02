@@ -502,9 +502,9 @@ function roundRect(ctx,x,y,w,h,r){
 (function applyProfileParams(){
   const watak=params.get('watak');
   if(watak==='pendekar'||watak==='srikandi')state.character=watak;
-  const tema=params.get('tema');if(['purnama','rimba','senja'].includes(tema))state.theme=tema;
-  const auraParam=params.get('aura');if(auraParam)state.aura=auraParam;
-  const bingkai=params.get('bingkai');if(['emas','perak'].includes(bingkai))state.frame=bingkai;
+  const tema=params.get('tema');if(['purnama','rimba','senja','gerhana','halilintar'].includes(tema))state.theme=tema;
+  const auraParam=params.get('aura');if(['cahaya','air','tanah','angin','petir','api','kegelapan'].includes(auraParam))state.aura=auraParam;
+  const bingkai=params.get('bingkai');if(['emas','perak','bayang'].includes(bingkai))state.frame=bingkai;
   if(profileData.nama)$('nameInput').value=profileData.nama;
   if(profileData.gelaran){
     const sel=$('titleSelect');

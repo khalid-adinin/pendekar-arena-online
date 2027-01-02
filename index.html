@@ -886,26 +886,6 @@ body.kurang-animasi #tab-fight>.card,body.kurang-animasi .jf-icon,body.kurang-an
 .bm-loading,.bm-ralat{padding:10px;border-radius:12px;background:rgba(0,0,0,.12);font-size:13px;font-weight:800}
 @media(max-width:430px){.bm-mata{font-size:27px}.bm-peti{padding:9px 4px}.bm-peti-ikon{font-size:27px}.bm-peti-nama{font-size:11.5px}.bm-misi{padding:9px 7px;gap:7px}.bm-gred{width:34px;height:41px}.bm-misi>button{max-width:96px;padding-left:7px!important;padding-right:7px!important}}
 </style>
-<style id="pa-fasa7f-css">
-.kesan-jurus{display:block;margin-top:3px;font-weight:800;line-height:1.35}
-.kesan-atk{color:#fca5a5}.kesan-def{color:#93c5fd}.kesan-dot{color:#fdba74}.kesan-skip{color:#fde68a}.kesan-tiada{opacity:.75}
-.item .kesan-atk{color:#b91c1c}.item .kesan-def{color:#1d4ed8}.item .kesan-dot{color:#c2410c}.item .kesan-skip{color:#a16207}
-.peluang-jurus{display:block;margin-top:2px;font-size:11.5px;line-height:1.35;opacity:.95}
-.jf-note{font-size:12px;line-height:1.4;margin:-2px 0 9px;opacity:.94;color:#fff}
-.status-strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.status-box{border:1px solid var(--border);border-radius:12px;padding:8px;background:rgba(0,0,0,.14);min-width:0}
-.status-box .tajuk-status{display:block;font-size:12px;margin-bottom:5px}
-.chip-status{display:inline-block;margin:0 4px 4px 0;padding:3px 7px;border-radius:99px;border:1px solid rgba(245,158,11,.55);background:rgba(245,158,11,.14);font-size:11.5px;font-weight:800;line-height:1.3}
-.chip-status.bahaya{border-color:rgba(248,113,113,.7);background:rgba(248,113,113,.16)}
-.chip-status.baik{border-color:rgba(74,222,128,.65);background:rgba(74,222,128,.14)}
-@media(max-width:520px){.status-strip{gap:6px}.chip-status{font-size:11px;padding:3px 6px}.status-box{padding:7px}}
-</style>
-<style id="pa-fasa7g-css">
-/* Fasa 7G: overlay pilihan kekal di tengah panel gelanggang */
-#tab-fight>.card{position:relative}
-#jurus-flex,#aksi-flex{position:fixed!important;left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(calc(100vw - 36px),520px)!important;max-height:min(82dvh,calc(100dvh - 36px))!important;margin:0!important;overflow-y:auto!important;overscroll-behavior:contain;z-index:300!important;animation:none!important;opacity:1!important}
-@media(min-width:900px){#jurus-flex,#aksi-flex{width:min(calc(100vw - 36px),780px)!important;max-height:min(86dvh,calc(100dvh - 36px))!important}}
-</style>
 </head><body class="tema-zamrud">
 <div id="toast"></div><div id="notif"></div>
 <div id="panel-setting" class="hidden"><h2 style="margin:2px 0 8px">⚙️ Setting Paparan</h2>
@@ -1067,7 +1047,7 @@ body.tema-cerah .baris-anda{background:#fde9c8!important;outline:2px solid #b453
   <div class="card"><h2><span id="fight-title">⚔️ GELANGGANG</span> <button class="alt butang-panduan" onclick="bukaPanduan('gelanggang')">❓ Panduan</button></h2>
    <div class="vs" id="vs">Tiada pertarungan aktif. Pilih lawan di tab Gelanggang.</div>
    <div id="kawal-luar"></div><div id="log" class="hidden"></div><div id="fight-ralat" class="hidden" style="background:#7f1d1d;border:1px solid #ef4444;border-radius:10px;padding:9px;margin:6px 0;font-weight:700"></div>
-   <div id="jurus-flex" class="hidden"><div class="jf-head"><b id="jf-title">⚡ Pilih Jurus</b><button class="alt" onclick="tutupJurusFlex()">✖ Tutup</button></div><div id="jf-note" class="jf-note"></div><div id="jurus-pilih" class="jf-grid"></div></div>
+   <div id="jurus-flex" class="hidden"><div class="jf-head"><b id="jf-title">⚡ Pilih Jurus</b><button class="alt" onclick="tutupJurusFlex()">✖ Tutup</button></div><div id="jurus-pilih" class="jf-grid"></div></div>
    <div id="aksi-flex" class="hidden"><div class="jf-head"><b id="aksi-title">Pilih</b><button class="alt" onclick="tutupAksiFlex()">✖ Tutup</button></div><div id="aksi-pilih" class="aksi-grid"></div></div>
    <div class="row row-serang">
     <button class="red" id="btn-attack" onclick="bukaAksiFlex('serang')">👊 Serang</button>
@@ -2369,6 +2349,7 @@ function renderMatch(){setTimeout(()=>{try{jadualAuto()}catch(e){}},50);
  $('fight-title').textContent='⚔️ GELANGGANG • PUSINGAN '+match.turn;
  const enP=Math.min(100,Math.round(dash.character.energy/Math.max(1,dash.character.max_energy)*100));
  const enF=typeof bmEn==='function'&&bmEn();
+ const sepFokus=(match.fokus_pertapaan>0)?'<div style="background:rgba(20,184,166,.16);border:1px solid rgba(20,184,166,.55);border-radius:10px;padding:7px 9px;margin-top:6px;font-weight:800;font-size:12.5px;line-height:1.45;text-align:center">🧘 '+(enF?'Meditation Focus ':'Fokus Pertapaan ')+match.fokus_pertapaan+'/4 '+(enF?'active':'aktif')+' • ATK '+match.fokus_atk_asal+' → '+(match.fokus_atk_asal+match.fokus_atk_bonus)+' (+'+match.fokus_atk_bonus+') • DEF '+match.fokus_def_asal+' → '+(match.fokus_def_asal+match.fokus_def_bonus)+' (+'+match.fokus_def_bonus+') • +'+match.fokus_pct+'%</div>':'';
  $('vs').innerHTML=(arena25On?arena25HTML():
   `<div class="kad-vs">
    <div class="kad-mini" id="pane-player"><div class="nama">${esc(dash.character.nickname)}</div>
@@ -2381,8 +2362,8 @@ function renderMatch(){setTimeout(()=>{try{jadualAuto()}catch(e){}},50);
     <div class="bar"><div class="ehp" style="width:${ep}%"></div></div>
     <div class="angka">HP <b>${match.enemy_hp}</b>/${match.enemy_max_hp}</div>
     <div class="angka">${match.status==='active'?'Sedang bertarung':match.status==='won'?'🏆 Menang':'Tamat'}</div></div>
-  </div>`)+paStatusPertarungan7f();
- $('log').innerHTML=(match.log||[]).filter(l=>!/^🧘 Fokus Pertapaan/.test(l)).slice(-10).map(l=>`<div class="${logClass(l)}">${esc(enF?l.replace(/^🧘 Fokus Pertapaan (\d)\/4 aktif: ATK (\d+) → (\d+) \(\+(\d+)\), DEF (\d+) → (\d+) \(\+(\d+)\)\. Bonus Fokus \+(\d+)% sebelum pembundaran\.$/,'🧘 Meditation Focus $1/4 active: ATK $2 → $3 (+$4), DEF $5 → $6 (+$7). Focus bonus +$8% before rounding.'):l)}</div>`).join('');
+  </div>`)+sepFokus;
+ $('log').innerHTML=(match.log||[]).slice(-10).map(l=>`<div class="${logClass(l)}">${esc(enF?l.replace(/^🧘 Fokus Pertapaan (\d)\/4 aktif: ATK (\d+) → (\d+) \(\+(\d+)\), DEF (\d+) → (\d+) \(\+(\d+)\)\. Bonus Fokus \+(\d+)% sebelum pembundaran\.$/,'🧘 Meditation Focus $1/4 active: ATK $2 → $3 (+$4), DEF $5 → $6 (+$7). Focus bonus +$8% before rounding.'):l)}</div>`).join('');
  $('log').scrollTop=$('log').scrollHeight;
  const kl=$('kawal-luar');if(kl)kl.innerHTML=`<button class="alt ${autoLawanOn?'auto-hidup':''}" onclick="toggleAutoLawan()">🤖 Auto ${autoLawanOn?'HIDUP':'MATI'}</button><button class="alt" onclick="toggleBunyi()">🔊 Bunyi ${bunyiOn?'HIDUP':'MATI'}</button><button class="alt" onclick="toggleArena25()">${arena25On?'Mod Klasik':'🎬 Mod 2.5D'}</button>`;
  $('btn-attack').disabled=match.status!=='active';
@@ -2414,39 +2395,7 @@ async function loadJurusPilih(){
  renderJurusPilih();praMuatGabungan();
 }
 let jurusFlexGabungan=false;
-
-/* Fasa 7G: kunci overlay pilihan di tengah kotak panel gelanggang.
-   Kedudukan dikira daripada rect panel, bukan sekadar tengah skrin,
-   jadi overlay tidak keluar dari panel walaupun saiz skrin berubah. */
-function paTengahPanelPilihan(panel){
- try{
-  if(!panel||panel.classList.contains('hidden'))return;
-  const kad=document.querySelector('#tab-fight>.card');
-  if(!kad)return;
-  const r=kad.getBoundingClientRect();
-  const margin=8;
-  const hadLebar=window.innerWidth>=900?780:520;
-  const lebar=Math.max(260,Math.min(r.width-margin*2,hadLebar));
-  const tinggiMax=Math.max(180,Math.min(r.height-margin*2,window.innerHeight-36));
-  panel.style.setProperty('position','fixed','important');
-  panel.style.setProperty('left',(r.left+r.width/2)+'px','important');
-  panel.style.setProperty('top',(r.top+r.height/2)+'px','important');
-  panel.style.setProperty('right','auto','important');
-  panel.style.setProperty('bottom','auto','important');
-  panel.style.setProperty('width',lebar+'px','important');
-  panel.style.setProperty('max-height',tinggiMax+'px','important');
-  panel.style.setProperty('margin','0','important');
-  panel.style.setProperty('transform','translate(-50%,-50%)','important');
- }catch(e){}
-}
-function paTengahSemuaPanelPilihan(){
- paTengahPanelPilihan($('aksi-flex'));
- paTengahPanelPilihan($('jurus-flex'));
-}
-window.addEventListener('resize',paTengahSemuaPanelPilihan);
-window.addEventListener('orientationchange',function(){setTimeout(paTengahSemuaPanelPilihan,60);});
-if(window.visualViewport)window.visualViewport.addEventListener('resize',paTengahSemuaPanelPilihan);
-function bukaJurusFlex(gab){jurusFlexGabungan=gab;tutupAksiFlex();const panel=$('jurus-flex');panel.classList.remove('hidden');renderJurusPilih();paTengahPanelPilihan(panel);requestAnimationFrame(function(){paTengahPanelPilihan(panel);});}
+function bukaJurusFlex(gab){jurusFlexGabungan=gab;$('jurus-flex').classList.remove('hidden');renderJurusPilih();}
 function tutupJurusFlex(){$('jurus-flex').classList.add('hidden');}
 function tutupAksiFlex(){$('aksi-flex').classList.add('hidden');}
 function pilihAksi(action){tutupAksiFlex();act(action);}
@@ -2482,8 +2431,6 @@ function bukaAksiFlex(jenis){
   toast('Panel aksi gagal dibuka: '+((e&&e.message)||e),false);
  }
  try{if(typeof terjemahUI==='function')terjemahUI();}catch(e){}
- paTengahPanelPilihan(panel);
- requestAnimationFrame(function(){paTengahPanelPilihan(panel);});
 }
 async function muatHerbaSegar(){
  if(window.__muatHerba)return;
@@ -2500,138 +2447,6 @@ async function muatHerbaSegar(){
   }
  }finally{window.__muatHerba=false;}
 }
-
-/* Fasa 7F: paparan kesan jurus dan status aktif.
-   Formula peluang ikut act_in_match:
-   asas + Khadam sepadan 20 + Naluri min(20, naluri*0.8)
-   + kawasan 15, kemudian pertahanan musuh:
-   tangkis x0.5, elak x0. */
-function paEn7f(){return (typeof bmEn==='function'&&bmEn())||(typeof BAHASA!=='undefined'&&BAHASA==='en');}
-function paNum7f(n){const x=Number(n)||0;return Number.isInteger(x)?String(x):String(+x.toFixed(1));}
-function paBonusNaluri7f(){
- const c=(dash&&dash.character)||{};
- const naluri=Math.round(((c.unsur_kegelapan||0)+(c.unsur_air||0))/2);
- return Math.min(20,naluri*0.8);
-}
-function paKhadamUnsur7f(){
- return (window.khadamEquipped&&window.khadamEquipped.unsur)||(match&&match.pet_unsur)||null;
-}
-function paPeluangKesan7f(j){
- const asas=Number(j&&j.effect_chance)||0;
- const ku=paKhadamUnsur7f();
- const khadam=(ku&&(ku===j.unsur||ku===j.unsur2))?20:0;
- const naluri=paBonusNaluri7f();
- const kawasan=(j&&j.serangan==='kawasan')?15:0;
- return {asas,khadam,naluri,kawasan,jumlah:Math.min(100,asas+khadam+naluri+kawasan)};
-}
-function paLabelSerangan7f(j){
- const EN=paEn7f();
- if(j&&j.serangan==='kawasan')return EN?'🌐 Area':'🌐 Kawasan';
- if(j&&j.serangan==='jarak')return EN?'🏹 Ranged':'🏹 Jarak';
- return EN?'👊 Physical':'👊 Fizikal';
-}
-function paTeksKesanJurus7f(j){
- if(!j||j.jenis!=='jurus')return '';
- const EN=paEn7f();
- const kuasa=j.skill_mult?` • ${EN?'Power':'Kuasa'} ×${paNum7f(j.skill_mult)}`:'';
- const barisSerangan=`<span class="small">${paLabelSerangan7f(j)}${kuasa}</span>`;
- if(!j.effect_type){
-  return barisSerangan+`<span class="kesan-jurus kesan-tiada">${EN?'No extra effect':'Tiada kesan tambahan'}</span>`;
- }
- const turns=Number(j.effect_turns)||1;
- const value=Number(j.effect_value)||0;
- const giliran=EN?(turns===1?'1 turn':turns+' turns'):(turns+' giliran');
- let teks='',kelas='kesan-skip';
- if(j.effect_type==='burn'){
-  kelas='kesan-dot';
-  teks=EN?`🔥 Burn ${value} damage/turn • ${giliran}`:`🔥 Terbakar ${value} kerosakan/giliran • ${giliran}`;
- }else if(j.effect_type==='poison'){
-  kelas='kesan-dot';
-  teks=EN?`☠️ Poison/Bleed ${value} damage/turn • ${giliran}`:`☠️ Racun/Berdarah ${value} kerosakan/giliran • ${giliran}`;
- }else if(j.effect_type==='paralyzed'){
-  teks=EN?`⚡ Paralyse/Freeze/Bind • enemy loses ${giliran}`:`⚡ Lumpuh/Beku/Pasung • musuh hilang ${giliran}`;
- }else if(j.effect_type==='sleep'){
-  teks=EN?`💤 Sleep • enemy loses ${giliran}`:`💤 Tidur • musuh hilang ${giliran}`;
- }else if(j.effect_type==='stun'){
-  teks=EN?`🤐 Silence • enemy loses ${giliran}`:`🤐 Bisu • musuh hilang ${giliran}`;
- }else if(j.effect_type==='weaken_atk'){
-  kelas='kesan-atk';
-  teks=EN?`📉 Enemy ATK -${value}% • ${giliran}`:`📉 ATK musuh -${value}% • ${giliran}`;
- }else if(j.effect_type==='weaken_def'){
-  kelas='kesan-def';
-  teks=EN?`🛡️ Enemy DEF -${value}% • ${giliran}`:`🛡️ DEF musuh -${value}% • ${giliran}`;
- }else{
-  teks=esc(String(j.effect_type))+' • '+giliran;
- }
- const p=paPeluangKesan7f(j);
- const bahagian=[(EN?'base ':'asas ')+paNum7f(p.asas)+'%'];
- if(p.khadam)bahagian.push('Khadam +20%');
- if(p.naluri)bahagian.push((EN?'Instinct +':'Naluri +')+paNum7f(p.naluri)+'%');
- if(p.kawasan)bahagian.push((EN?'Area +15%':'Kawasan +15%'));
- const peluang=EN
-  ?`🎯 Effect chance ${paNum7f(p.jumlah)}% (${bahagian.join(' + ')})`
-  :`🎯 Peluang kesan ${paNum7f(p.jumlah)}% (${bahagian.join(' + ')})`;
- return barisSerangan+`<span class="kesan-jurus ${kelas}">${teks}</span><span class="peluang-jurus">${peluang}</span>`;
-}
-function paChip7f(teks,kelas){
- return `<span class="chip-status ${kelas||''}">${teks}</span>`;
-}
-function paStatusPertarungan7f(){
- if(!match||match.status!=='active')return '';
- const EN=paEn7f(),m=match,anda=[],musuh=[];
- const baki=EN?'left':'baki';
- const pct=mult=>Math.round(((Number(mult)||1)-1)*100);
- if((m.fokus_pertapaan||0)>0){
-  anda.push(paChip7f((EN?'🧘 Meditation Focus ':'🧘 Fokus ')+m.fokus_pertapaan+'/4'+(m.fokus_pct?' • +'+m.fokus_pct+'%':''),'baik'));
- }
- if(m.player_atk_mult&&Number(m.player_atk_mult)!==1&&(m.player_atk_mult_turns||0)>0){
-  const p=pct(m.player_atk_mult);
-  anda.push(paChip7f(`⚔️ ATK ${p>0?'+':''}${p}% • ${baki} ${m.player_atk_mult_turns}`,p>0?'baik':'bahaya'));
- }
- if(m.player_def_mult&&Number(m.player_def_mult)!==1&&(m.player_def_mult_turns||0)>0){
-  const p=pct(m.player_def_mult);
-  anda.push(paChip7f(`🛡️ DEF ${p>0?'+':''}${p}% • ${baki} ${m.player_def_mult_turns}`,p>0?'baik':'bahaya'));
- }
- if((m.player_dot||0)>0&&(m.player_dot_turns||0)>0){
-  const label=m.player_dot_label?esc(String(m.player_dot_label)):(EN?'💥 Damage over time':'💥 Kerosakan berterusan');
-  anda.push(paChip7f(`${label} ${m.player_dot}/${EN?'turn':'giliran'} • ${baki} ${m.player_dot_turns}`,'bahaya'));
- }
- if(m.tangkis_combo){
-  anda.push(paChip7f(EN?'🛡️ Parry Combo ready':'🛡️ Kombo Tangkis sedia','baik'));
- }
- if((m.enemy_skip_turns||0)>0){
-  musuh.push(paChip7f(EN?`⛔ Loses ${m.enemy_skip_turns} turn(s)`:`⛔ Hilang ${m.enemy_skip_turns} giliran`,'baik'));
- }
- if(m.enemy_atk_mult&&Number(m.enemy_atk_mult)!==1&&(m.enemy_atk_mult_turns||0)>0){
-  const p=pct(m.enemy_atk_mult);
-  musuh.push(paChip7f(`📉 ATK ${p}% • ${baki} ${m.enemy_atk_mult_turns}`,'baik'));
- }
- if(m.enemy_def_mult&&Number(m.enemy_def_mult)!==1&&(m.enemy_def_mult_turns||0)>0){
-  const p=pct(m.enemy_def_mult);
-  const bakiDef=Math.max(1,(Number(m.enemy_def_mult_turns)||1)-1);
-  musuh.push(paChip7f(`🛡️ DEF ${p}% • ${baki} ${bakiDef}`,'baik'));
- }
- if((m.enemy_dot||0)>0&&(m.enemy_dot_turns||0)>0){
-  musuh.push(paChip7f(EN
-   ?`💥 Damage over time ${m.enemy_dot}/turn • ${baki} ${m.enemy_dot_turns}`
-   :`💥 Kerosakan berterusan ${m.enemy_dot}/giliran • ${baki} ${m.enemy_dot_turns}`,'baik'));
- }
- if((m.enemy_waspada_turns||0)>0){
-  musuh.push(paChip7f(EN?`👀 On guard • ${baki} ${m.enemy_waspada_turns}`:`👀 Waspada • ${baki} ${m.enemy_waspada_turns}`,'bahaya'));
- }
- const tg=m.enemy_jurus_telegraph;
- if(tg&&tg!==false&&tg!=='false'&&tg!==0){
-  musuh.push(paChip7f(EN?'⚠️ Enemy jurus incoming':'⚠️ Jurus musuh akan dilepaskan','bahaya'));
- }
- if((m.enemy_phase||1)>1){
-  musuh.push(paChip7f((EN?'🔥 Phase ':'🔥 Fasa ')+m.enemy_phase,'bahaya'));
- }
- if((m.enemy_jurus_cd||0)>0){
-  musuh.push(paChip7f(EN?`⏳ Enemy jurus resting ${m.enemy_jurus_cd}`:`⏳ Jurus musuh berehat ${m.enemy_jurus_cd}`,'baik'));
- }
- if(!anda.length&&!musuh.length)return '';
- return `<div class="status-strip"><div class="status-box"><b class="tajuk-status">${EN?'🧍 You':'🧍 Anda'}</b>${anda.join('')||'<span class="small">—</span>'}</div><div class="status-box"><b class="tajuk-status">${EN?'👹 Enemy':'👹 Musuh'}</b>${musuh.join('')||'<span class="small">—</span>'}</div></div>`;
-}
 function renderJurusPilih(){
  const cds=(match&&match.jurus_cds)||{};
  const biasa=jurusDimiliki.filter(j=>!j.unsur2), gab=jurusDimiliki.filter(j=>j.unsur2);
@@ -2639,11 +2454,10 @@ function renderJurusPilih(){
  const bg=$('btn-gabungan'); if(bg){bg.textContent='🌊 Jurus Gabungan ×'+gab.length;bg.disabled=!match||match.status!=='active'||!gab.length;}
  const list=jurusFlexGabungan?gab:biasa;
  $('jf-title').textContent=jurusFlexGabungan?'🌊 Pilih Jurus Gabungan':'⚡ Pilih Jurus';
- const nota7f=$('jf-note');if(nota7f)nota7f.textContent=paEn7f()?'Effect chance is shown before enemy defence: if the enemy parries, chance is halved; if the enemy evades, the effect fails.':'Peluang kesan dipapar sebelum pertahanan musuh: jika musuh tangkis, peluang jadi separuh; jika musuh elak, kesan gagal.';
  $('jurus-pilih').innerHTML=list.length?list.map(j=>{
    const cd=Math.max(0,(cds[j.code]||0)-1);
    const cukup=!dash||dash.character.energy>=(j.energy_cost||30);
-   return `<button class="jf-card" ${cd>0||!cukup?'disabled':''} onclick="lepasJurus('${j.code}')"><span class="jf-icon">${j.icon}</span><b>${esc(j.name)}</b><span class="small">${j.unsur?emojiUnsur(j.unsur):''}${j.unsur2?' + '+emojiUnsur(j.unsur2):''}</span><span class="small">⚡${j.energy_cost||30} tenaga • ${cd>0?'berehat '+cd+' giliran':'rehat '+(j.cooldown||2)+' giliran'}${!cukup?' • tenaga tak cukup':''}</span>${paTeksKesanJurus7f(j)}</button>`;
+   return `<button class="jf-card" ${cd>0||!cukup?'disabled':''} onclick="lepasJurus('${j.code}')"><span class="jf-icon">${j.icon}</span><b>${esc(j.name)}</b><span class="small">${j.unsur?emojiUnsur(j.unsur):''}${j.unsur2?' + '+emojiUnsur(j.unsur2):''}</span><span class="small">⚡${j.energy_cost||30} tenaga • ${cd>0?'berehat '+cd+' giliran':'rehat '+(j.cooldown||2)+' giliran'}${!cukup?' • tenaga tak cukup':''}</span></button>`;
   }).join(''):'<span class="small">Tiada jurus dalam kategori ini.</span>';
 }
 function lepasJurus(code){jurusDipilih=code;tutupJurusFlex();act('skill');}
@@ -2918,28 +2732,29 @@ function renderShop(){
   return !i.unsur||dipilih.includes(i.unsur);});
  $('shop').innerHTML=list.length?list.map(i=>`<div class="item"><div class="info">
   <b>${i.icon} ${esc(i.name)}</b> <span class="small">${i.unsur?emojiUnsur(i.unsur):''}${i.unsur2?' + '+emojiUnsur(i.unsur2):''}${i.aliran?' • '+(ALIRAN_UNSUR[i.aliran]===i.unsur?esc(i.aliran):emojiAliran(i.aliran)):''} • Min tahap ${i.min_level}</span>
-  <div class="small">${i.jenis==='jurus'?((i.energy_cost||30)+' tenaga • rehat '+(i.cooldown||2)+' giliran'):('ATK +'+i.atk+' • DEF +'+i.defense+' • HP +'+i.hp)}</div>${paTeksKesanJurus7f(i)}</div>
+  <div class="small">${i.jenis==='jurus'?((i.energy_cost||30)+' tenaga • rehat '+(i.cooldown||2)+' giliran'):('ATK +'+i.atk+' • DEF +'+i.defense+' • HP +'+i.hp)}</div></div>
   ${milik.has(i.code)?'<span class="badge-milik">MILIK</span>':`<button onclick="buy('${i.code}')">🪙 ${i.price}</button>`}</div>`).join('')
   :'<div class="small">Tiada barang kategori ini untuk elemen dipilih.</div>';
 }
 function renderPeti(){  if(!$('peti'))return;  const c=dash?dash.character:{};const dp=unsurDipilih();
-  $('peti-unsur').innerHTML='<div class="chip-unsur">'+UNSUR_LIST.map(u=>`<button class="${petiUnsur===u[0]?'active':''}" onclick="pilihPetiUnsur('${u[0]}')">${u[1]}</button>`).join('')+'</div>'
-   +'<div class="small" style="margin:4px 0">Elemen anda: '+(dp.length?dp.map(u=>emojiUnsur(u)).join(' '):'belum dipilih')+' • Semua simpanan dipaparkan. Kelengkapan elemen lain ditanda 🔒 dan tidak boleh dipasang dengan binaan semasa.</div>';
+  if(petiUnsur!=='semua'&&!dp.includes(petiUnsur))petiUnsur='semua';
+  $('peti-unsur').innerHTML=chipUnsur(petiUnsur,'pilihPetiUnsur')
+   +'<div class="small" style="margin:4px 0">Elemen anda: '+(dp.length?dp.map(u=>emojiUnsur(u)).join(' '):'belum dipilih')+' • Hanya kelengkapan yang boleh digunakan dipaparkan.</div>';
   const boleh=i=>{if(i.aliran)return i.aliran===c.aliran;if(i.unsur2)return dp.includes(i.unsur)&&dp.includes(i.unsur2);return !i.unsur||dp.includes(i.unsur);};
   const semua=bagData.filter(i=>i.jenis===petiKat);
   const tersembunyi=semua.filter(i=>!boleh(i)).length;
-  const list=semua.filter(i=>petiUnsur==='semua'||i.unsur===petiUnsur||i.unsur2===petiUnsur||(i.aliran&&ALIRAN_UNSUR[i.aliran]===petiUnsur));
+  const list=semua.filter(boleh).filter(i=>petiUnsur==='semua'||i.unsur===petiUnsur||i.unsur2===petiUnsur||(i.aliran&&ALIRAN_UNSUR[i.aliran]===petiUnsur));
   $('peti').innerHTML=(list.length?list.map(i=>`<div class="item"><div class="info">
    <b class="${i.ketajaman!=null&&i.ketajaman<90?(i.ketajaman<50?'nama-tumpul nama-tumpul-kritikal':'nama-tumpul'):''}">${i.icon} ${esc(i.name)}${i.upgrade_level?' +'+i.upgrade_level:''}</b>
-   <div class="small">${i.aliran?'🥋 Jurus Perguruan'+(i.unsur?' • sifat '+emojiUnsur(i.unsur):''):i.unsur2?'🌊 Jurus Gabungan '+emojiUnsur(i.unsur)+' + '+emojiUnsur(i.unsur2):i.unsur?'Elemen '+emojiUnsur(i.unsur):''} • ${i.jenis==='jurus'?((i.energy_cost||30)+' tenaga • rehat '+(i.cooldown||2)+' giliran'):('ATK +'+i.atk+' • DEF +'+i.defense+' • HP +'+i.hp)}</div>${paTeksKesanJurus7f(i)}${i.ketajaman!=null&&i.ketajaman<100?barKetajaman(i.ketajaman):''}</div>
-   <div class="item-aksi">${i.jenis==='jurus'?(boleh(i)?'<span class="badge-milik">⚔️ SEDIA</span>':'<span class="badge-milik">🔒 Elemen lain</span>'):i.equipped?'<span class="badge-milik">DIPAKAI</span>':boleh(i)?`<button onclick="equip('${i.code}')">Pasang</button>`:'<span class="badge-milik">🔒 Elemen lain</span>'}
-   ${!boleh(i)?'':i.next_cost?`<button class="alt" onclick="if(confirm('Naik taraf ${esc(i.name)} ke +${i.upgrade_level+1}? Kos 🎟️${i.next_cost.tokens} token dan 🪙${i.next_cost.coins} syiling.'))upgradeItem('${i.code}')">⬆️ Naik Taraf +${i.upgrade_level+1} (🎟️${i.next_cost.tokens} 🪙${i.next_cost.coins})</button>`:'<span class="badge-milik">MAX +5</span>'}
-   ${boleh(i)&&i.asah_cost?`<button class="alt" onclick="asahItem('${i.code}')">🪨 Asah (🎟️${i.asah_cost.tokens} 🪙${i.asah_cost.coins})</button>`:''}
+   <div class="small">${i.aliran?'🥋 Jurus Perguruan'+(i.unsur?' • sifat '+emojiUnsur(i.unsur):''):i.unsur2?'🌊 Jurus Gabungan '+emojiUnsur(i.unsur)+' + '+emojiUnsur(i.unsur2):i.unsur?'Elemen '+emojiUnsur(i.unsur):''} • ${i.jenis==='jurus'?((i.energy_cost||30)+' tenaga • rehat '+(i.cooldown||2)+' giliran'):('ATK +'+i.atk+' • DEF +'+i.defense+' • HP +'+i.hp)}</div>${i.ketajaman!=null&&i.ketajaman<100?barKetajaman(i.ketajaman):''}</div>
+   <div class="item-aksi">${i.jenis==='jurus'?'<span class="badge-milik">⚔️ SEDIA</span>':i.equipped?'<span class="badge-milik">DIPAKAI</span>':`<button onclick="equip('${i.code}')">Pasang</button>`}
+   ${i.next_cost?`<button class="alt" onclick="if(confirm('Naik taraf ${esc(i.name)} ke +${i.upgrade_level+1}? Kos 🎟️${i.next_cost.tokens} token dan 🪙${i.next_cost.coins} syiling.'))upgradeItem('${i.code}')">⬆️ Naik Taraf +${i.upgrade_level+1} (🎟️${i.next_cost.tokens} 🪙${i.next_cost.coins})</button>`:'<span class="badge-milik">MAX +5</span>'}
+   ${i.asah_cost?`<button class="alt" onclick="asahItem('${i.code}')">🪨 Asah (🎟️${i.asah_cost.tokens} 🪙${i.asah_cost.coins})</button>`:''}
    ${i.equipped||i.jenis==='jurus'?'':`<button class="alt" onclick="if(confirm('Jual ${esc(i.name)}?'))sellItem('${i.code}')">🏪 Jual</button>`}</div></div>`).join('')
-   :'<div class="small">Tiada kelengkapan kategori ini. Drop boss dan simpanan elemen lain akan muncul di sini.</div>')
+   :'<div class="small">Tiada kelengkapan kategori ini untuk elemen dipilih. Beli di menu Kedai.</div>')
    +(petiKat==='jurus'?'<div class="small" style="margin-top:6px">Jurus tidak perlu dipasang. Semua jurus SEDIA boleh dipilih terus dalam panel Gelanggang semasa bertarung.</div>':'')
    +'<div class="small" style="margin-top:6px">✨ Gema Elemen: senjata + khadam elemen sama = ATK gear +8% (hingga +16%). 🛡️ Aura Perisai: perisai + haiwan elemen sama = DEF gear +8%.</div>'+(bagData.some(i=>i.code==='w_rotan')&&bagData.some(i=>i.code==='a_pelikat')?'':'<button class="alt" style="margin-top:6px" onclick="rpcDo(\'claim_starter_gear\',\'Gear permulaan dituntut\')">🎁 Tuntut Gear Permulaan</button>')
-   +(tersembunyi?'<div class="small" style="margin-top:6px;opacity:.75">🔒 '+tersembunyi+' simpanan elemen/perguruan lain dipapar sebagai terkunci kerana tidak boleh digunakan dengan binaan semasa. Kelengkapan tersebut masih boleh dijual.</div>':''); }
+   +(tersembunyi?'<div class="small" style="margin-top:6px;opacity:.75">🔒 '+tersembunyi+' simpanan lama elemen/perguruan lain disembunyikan kerana tidak boleh digunakan dengan binaan semasa.</div>':''); }
  async function loadShop(){
  renderTukarAliran();
  const{data,error}=await sb.from('item_definitions').select('*')
@@ -4254,7 +4069,7 @@ function bukaPentasPendekar(){
  if(st.dom&&temaMap[st.dom])q.set('tema',temaMap[st.dom]);
  try{localStorage.setItem('pa_last_tab','pendekar');}catch(e){}
  if(typeof getar==='function')getar([35,40,35]);
- location.href='pentas.html?v=5a1&'+q.toString();
+ location.href='pentas.html?v=5a2&'+q.toString();
 }
 function renderProfile(){
  if(!dash)return;
@@ -4492,7 +4307,7 @@ function renderUnsur(){
    <style>@keyframes sifatNaik{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 /* Baiki punca sebenar: peraturan lama dalam blok style kemudian menindih tampalan awal */
 .arena25 .nama25{display:block!important;height:auto!important}
-#aksi-flex,#jurus-flex{animation:none!important;opacity:1!important;transform:translate(-50%,-50%)!important}
+#aksi-flex,#jurus-flex{animation:none!important;opacity:1!important;transform:none!important}
 .sepanduk-kepala.kritikal{font-size:12.5px!important;padding:2px 8px!important}
 
 /* Saiz sprite kekal: ketinggian dikunci, lebar ikut pose, tiada skala pose */
@@ -4507,7 +4322,7 @@ function renderUnsur(){
 .arena25 .token.jurus-pose .sprite-img{transform:scale(.68)!important}
 .arena25 .token.terundur .sprite-img{transform:scale(.8)!important}
 .arena25 .nama25{position:absolute!important;left:50%;bottom:-20px;transform:translateX(-50%);display:block!important;white-space:nowrap!important;color:#fff!important;z-index:9}
-#aksi-flex,#jurus-flex{background:#120c02!important;z-index:300!important}
+#aksi-flex,#jurus-flex{background:#120c02!important;z-index:90!important}
 </style>
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">✨ Sifat Terbitan Pendekar</b><button class="alt" style="width:auto;padding:6px 14px" onclick="document.getElementById('sifat-flex').classList.add('hidden')">Tutup</button></div>
    <div class="small" style="margin:4px 0">${EN?'The trait value enters the battle formula directly. Cards overlap, so do not add passives across cards; the build preview above is the real total. Maximum 30, sorted by highest value.':'Nilai sifat masuk terus ke formula pertarungan. Kad bertindih, jangan jumlahkan pasif antara kad; pratonton binaan di atas ialah jumlah sebenar. Nilai maksimum 30, disusun ikut nilai tertinggi.'}</div>`
