@@ -3875,11 +3875,70 @@ async function shareGame(){
  if(kod){const k=kod.trim().toUpperCase();localStorage.setItem('pendekar_kod_rujukan',k);
   const isi=()=>{const a=document.getElementById('reg-ref');if(a)a.value=k;const b=document.getElementById('create-ref');if(b)b.value=k;};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',isi);else isi();}})();
+let balanceScoringItems=[];
+function balancePersen(n){return (n>0?'+':'')+n.toFixed(1)+'%';}
+function renderBalanceScoring(items){
+ balanceScoringItems=Array.isArray(items)?items:[];
+ const box=$('balance-scoring');if(!box)return;
+ if(!balanceScoringItems.length){box.innerHTML='<div class="small">⚠️ Data scoring tidak diterima.</div>';return;}
+ const kumpulan=['NPC','Boss','Bayangan Admin'];
+ box.innerHTML=`<div class="scoring-kepala"><h3>⚖️ Panel Scoring Imbangan</h3><button class="alt" onclick="resetBalanceScoring()">↺ Reset Asas</button></div>
+ <div class="small">Gerakkan slider kemudian tekan Simpan. Setiap +1.0 daripada asas memberi HP, ATK dan DEF +12%, jurus +5%. Acara Mingguan tidak berubah.</div>`
+ +kumpulan.map(g=>`<div class="scoring-kumpulan"><h3>${g==='NPC'?'👹 NPC':g==='Boss'?'👑 Boss':'🖤💛 Bayangan Admin'}</h3>`
+  +balanceScoringItems.filter(x=>x.group_name===g).map(x=>{
+   const score=Number(x.scoring),base=Number(x.baseline_scoring),d=score-base;
+   return `<div class="scoring-baris">
+    <div class="scoring-atas"><div><b>${esc(x.label)}</b><div class="small">Asas ${base.toFixed(1)}${x.updated_by_name?' • Akhir oleh '+esc(x.updated_by_name):''}</div></div><div class="scoring-nilai" id="scoring-nilai-${x.key}">${score.toFixed(1)}</div></div>
+    <div class="scoring-kawal"><button class="alt" aria-label="Kurangkan scoring ${esc(x.label)}" onclick="stepBalanceScoring('${x.key}',-0.1)">−</button><input id="scoring-slider-${x.key}" type="range" min="7" max="10" step="0.1" value="${score.toFixed(1)}" oninput="draftBalanceScoring('${x.key}',this.value)"><button class="alt" aria-label="Tambah scoring ${esc(x.label)}" onclick="stepBalanceScoring('${x.key}',0.1)">+</button></div>
+    <div class="scoring-bawah"><span class="small" id="scoring-kesan-${x.key}">HP/ATK/DEF ${balancePersen(d*12)} • Jurus ${balancePersen(d*5)}</span><button id="scoring-simpan-${x.key}" disabled onclick="saveBalanceScoring('${x.key}')">Simpan</button></div>
+   </div>`;
+  }).join('')+'</div>').join('');
+}
+function draftBalanceScoring(key,value){
+ const item=balanceScoringItems.find(x=>x.key===key);if(!item)return;
+ const score=Math.min(10,Math.max(7,Math.round(Number(value)*10)/10));
+ const d=score-Number(item.baseline_scoring);
+ const slider=$('scoring-slider-'+key);if(slider&&Number(slider.value)!==score)slider.value=score.toFixed(1);
+ const nilai=$('scoring-nilai-'+key);if(nilai)nilai.textContent=score.toFixed(1);
+ const kesan=$('scoring-kesan-'+key);if(kesan)kesan.textContent='HP/ATK/DEF '+balancePersen(d*12)+' • Jurus '+balancePersen(d*5);
+ const btn=$('scoring-simpan-'+key);
+ if(btn){btn.disabled=Math.abs(score-Number(item.scoring))<0.001;btn.textContent=btn.disabled?'Simpan':'Simpan '+score.toFixed(1);}
+}
+function stepBalanceScoring(key,delta){
+ const slider=$('scoring-slider-'+key);if(!slider)return;
+ draftBalanceScoring(key,Number(slider.value)+delta);
+}
+async function saveBalanceScoring(key){
+ const item=balanceScoringItems.find(x=>x.key===key);
+ const slider=$('scoring-slider-'+key);
+ const btn=$('scoring-simpan-'+key);
+ if(!item||!slider)return;
+ const score=Math.round(Number(slider.value)*10)/10;
+ if(btn){btn.disabled=true;btn.textContent='Menyimpan…';}
+ const{data,error}=await sb.rpc('admin_set_balance_scoring',{p_key:key,p_scoring:score});
+ if(error){if(btn){btn.disabled=false;btn.textContent='Simpan '+score.toFixed(1);}return fail(error);}
+ renderBalanceScoring(data&&data.items);
+ toast('⚖️ '+item.label+' disimpan pada scoring '+score.toFixed(1)+'.');
+}
+async function resetBalanceScoring(){
+ if(!confirm('Reset semua scoring NPC, Boss dan Bayangan Admin kepada nilai asas?'))return;
+ const{data,error}=await sb.rpc('admin_reset_balance_scoring');
+ if(error)return fail(error);
+ renderBalanceScoring(data&&data.items);
+ toast('⚖️ Semua scoring telah direset kepada asas.');
+}
 async function loadAdmin(){
- const{data,error}=await sb.rpc('admin_list_players');
+ const hasil=await Promise.all([
+  sb.rpc('admin_list_players'),
+  sb.rpc('admin_get_balance_scoring')
+ ]);
+ const data=hasil[0].data,error=hasil[0].error;
+ const scoringData=hasil[1].data,scoringError=hasil[1].error;
  if(error||!data){$('adminpanel').innerHTML='';return;}
  $('adminpanel').innerHTML=`<div class="card"><h2>🛡️ Panel Admin</h2>
-  <div class="small" style="margin-bottom:8px">${data.length} pemain berdaftar. Panel ini hanya nampak pada akaun admin.</div>`
+  <div class="small" style="margin-bottom:8px">${data.length} pemain berdaftar. Panel ini hanya nampak pada akaun admin.</div>
+  <div id="balance-scoring" class="scoring-panel"><div class="small">Memuatkan panel scoring…</div></div>
+  <h3 class="admin-pemain-tajuk">👥 Pemain Berdaftar</h3>`
   +data.map(p=>`<div class="item"><div class="info">
     <b>${esc(p.nickname)}${p.clan_code?' ['+esc(p.clan_code)+']':''}${p.is_admin?' 👑 ADMIN':''}${p.is_banned?' 🚫 DISEKAT':''}</b>
     <div class="small">Tahap ${p.level} • ${p.wins} menang • ${p.losses} kalah • 🪙 ${p.coins} • 🎟️ ${p.arena_tokens}</div></div>
@@ -3887,6 +3946,12 @@ async function loadAdmin(){
      <button class="alt" onclick="adminCoins('${esc(p.nickname)}')">🪙 Laras</button>
      <button class="alt" onclick="adminBan('${esc(p.nickname)}',${p.is_banned?'false':'true'})">${p.is_banned?'Buka Sekatan':'Sekat'}</button>
     </div></div>`).join('')+'</div>';
+ if(scoringError){
+  const box=$('balance-scoring');
+  if(box)box.innerHTML='<div class="small">⚠️ Panel scoring gagal dimuatkan: '+esc(scoringError.message||scoringError)+'</div>';
+ }else{
+  renderBalanceScoring(scoringData&&scoringData.items);
+ }
 }
 
 let notifSemakTerakhir=0;async function semakNotifikasiAdmin(){if(Date.now()-notifSemakTerakhir<20000)return;notifSemakTerakhir=Date.now();try{const{data,error}=await sb.rpc('list_my_notifications');if(error||!data||!data.length)return;const n=data[0];const lama=$('notif-admin');if(lama)lama.remove();const d=document.createElement('div');d.id='notif-admin';d.innerHTML='<div class="kotak"><div style="font-size:40px">👑🪙</div><h3 style="margin:6px 0">Hadiah daripada Admin</h3><p style="margin:6px 0;font-size:15px">'+esc(n.message)+'</p><p class="small">Terima kasih kerana terus bermain Pendekar Arena. Kami menghargai kesabaran anda setiap kali permainan dikemas kini.</p><button onclick="tutupNotifikasiAdmin(\''+n.id+'\')" style="width:100%;margin-top:10px">Terima Kasih 🙏</button></div>';document.body.appendChild(d);bunyi('menang');getar([80,50,120]);}catch(e){}}
@@ -5174,6 +5239,35 @@ document.addEventListener('keydown',function(e){
  #log{height:100%;min-height:0}
  #tab-fight .row-serang>button{height:62px;min-height:62px}
  #tab-fight .row-bertahan>button{height:50px;min-height:50px}
+}
+</style>
+
+<style id="pa-fasa7e3-panel-scoring">
+/* Fasa 7E.3: Panel Scoring Admin. Hanya muncul selepas RPC admin berjaya. */
+.scoring-panel{border:1.5px solid rgba(245,158,11,.55);background:rgba(245,158,11,.08);padding:12px;border-radius:14px}
+.scoring-kepala{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.scoring-kepala h3{margin:0;font-size:17px}
+.scoring-kepala button{width:auto;min-height:42px;margin:0;padding:8px 12px;flex:none}
+.scoring-panel>.small{line-height:1.5;margin-top:6px}
+.scoring-kumpulan{margin-top:13px}
+.scoring-kumpulan>h3{margin:0 0 8px;font-size:14px}
+.scoring-baris{padding:11px;border:1px solid var(--border);border-radius:12px;background:var(--card);margin:8px 0}
+.scoring-atas,.scoring-bawah{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.scoring-nilai{font-size:24px;font-weight:900;color:var(--gold2);min-width:54px;text-align:right;line-height:1}
+.scoring-kawal{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin:8px 0}
+.scoring-kawal button{min-height:44px;margin:0;padding:0;font-size:21px;line-height:1}
+.scoring-kawal input[type=range]{width:100%;height:38px;margin:0;padding:0;accent-color:#f59e0b}
+.scoring-bawah button{width:auto;min-width:104px;min-height:42px;margin:0;flex:none}
+.scoring-bawah button:disabled{opacity:.45;cursor:not-allowed}
+.admin-pemain-tajuk{margin:8px 0 0;font-size:16px}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+ .scoring-panel,.admin-pemain-tajuk{grid-column:1/-1}
+}
+@media (min-width:1200px) and (hover:hover) and (pointer:fine){
+ .scoring-kumpulan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .scoring-kumpulan>h3{grid-column:1/-1;margin-bottom:0}
+ .scoring-baris{margin:0}
+ .scoring-kumpulan:last-child .scoring-baris{grid-column:1/-1}
 }
 </style>
 </body>
