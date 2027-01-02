@@ -2360,7 +2360,9 @@ function renderMatch(){setTimeout(()=>{try{jadualAuto()}catch(e){}},50);
     <div class="angka">HP <b>${match.enemy_hp}</b>/${match.enemy_max_hp}</div>
     <div class="angka">${match.status==='active'?'Sedang bertarung':match.status==='won'?'🏆 Menang':'Tamat'}</div></div>
   </div>`;
- $('log').innerHTML=(match.log||[]).slice(-10).map(l=>`<div class="${logClass(l)}">${esc(l)}</div>`).join('');
+ const enF=typeof bmEn==='function'&&bmEn();
+ const sepFokus=(match.fokus_pertapaan>0)?'<div style="background:rgba(20,184,166,.16);border:1px solid rgba(20,184,166,.55);border-radius:10px;padding:7px 9px;margin-bottom:6px;font-weight:800">🧘 '+(enF?'Meditation Focus ':'Fokus Pertapaan ')+match.fokus_pertapaan+'/4 '+(enF?'active':'aktif')+' • ATK '+match.fokus_atk_asal+' → '+(match.fokus_atk_asal+match.fokus_atk_bonus)+' (+'+match.fokus_atk_bonus+') • DEF '+match.fokus_def_asal+' → '+(match.fokus_def_asal+match.fokus_def_bonus)+' (+'+match.fokus_def_bonus+') • +'+match.fokus_pct+'%</div>':'';
+ $('log').innerHTML=sepFokus+(match.log||[]).slice(-10).map(l=>`<div class="${logClass(l)}">${esc(enF?l.replace(/^🧘 Fokus Pertapaan (\d)\/4 aktif: ATK (\d+) → (\d+) \(\+(\d+)\), DEF (\d+) → (\d+) \(\+(\d+)\)\. Bonus Fokus \+(\d+)% sebelum pembundaran\.$/,'🧘 Meditation Focus $1/4 active: ATK $2 → $3 (+$4), DEF $5 → $6 (+$7). Focus bonus +$8% before rounding.'):l)}</div>`).join('');
  $('log').scrollTop=$('log').scrollHeight;
  const kl=$('kawal-luar');if(kl)kl.innerHTML=`<button class="alt ${autoLawanOn?'auto-hidup':''}" onclick="toggleAutoLawan()">🤖 Auto ${autoLawanOn?'HIDUP':'MATI'}</button><button class="alt" onclick="toggleBunyi()">🔊 Bunyi ${bunyiOn?'HIDUP':'MATI'}</button><button class="alt" onclick="toggleArena25()">${arena25On?'Mod Klasik':'🎬 Mod 2.5D'}</button>`;
  $('btn-attack').disabled=match.status!=='active';
@@ -3016,12 +3018,12 @@ en:[
 misi:{id:[
 ['Bilik Misi Perguruan','Selesaikan misi bergred D, C dan A. Setiap tuntutan memberi syiling, XP dan mata aktiviti sehingga jumlah 120 mata sehari.'],
 ['Peti Aktiviti','Peti Gangsa terbuka pada 40 mata, Peti Perak pada 80 mata dan Peti Emas pada 120 mata. Peti semalam yang belum dituntut masih boleh diambil hari ini.'],
-['Fokus Pertapaan','Tiga sesi Pertapaan pertama setiap hari memberi Fokus +2, +1 dan +1 sehingga maksimum 4. Fokus direkod dahulu; kesan tempurnya akan dihidupkan selepas audit supaya tidak dikira dua kali.'],
+['Fokus Pertapaan','Tiga sesi Pertapaan pertama setiap hari memberi Fokus +2, +1 dan +1 sehingga maksimum 4. Setiap 1 Fokus memberi +2% ATK dan +2% DEF dalam pertarungan, maksimum +8% pada Fokus 4/4. Bonus dikira sekali semasa pertarungan bermula, dan turut aktif pada serangan Boss Clan pada ATK sahaja kerana Boss Clan tidak membalas.'],
 ['Peti Harta Harian','Peti streak log masuk berasingan daripada Peti Aktiviti. Buka setiap hari berturut-turut untuk ganjaran yang semakin besar.']],
 en:[
 ['Perguruan Mission Hall','Complete grade D, C and A missions. Each claim grants coins, XP and activity points, up to 120 points a day.'],
 ['Activity Chests','The Bronze Chest opens at 40 points, the Silver Chest at 80 and the Gold Chest at 120. An unclaimed chest from yesterday can still be taken today.'],
-['Meditation Focus','The first three Meditation sessions each day grant +2, +1 and +1 Focus, up to 4. Focus is recorded first; its battle effect will be enabled after audit so it is never counted twice.'],
+['Meditation Focus','The first three Meditation sessions each day grant +2, +1 and +1 Focus, up to 4. Each 1 Focus grants +2% ATK and +2% DEF in battle, up to +8% at Focus 4/4. The bonus is counted once when the battle begins, and also applies to Clan Boss attacks on ATK only, since the Clan Boss does not strike back.'],
 ['The Daily Treasure Chest','The login streak chest is separate from Activity Chests. Open it on consecutive days for growing rewards.']]},
 pasar:{id:[
 ['Pasar Pemain','Jual perlengkapan yang tidak dipakai kepada pemain lain, atau beli yang lebih murah dari toko. Barang yang didaftarkan kedaluwarsa sendiri selepas 7 hari.'],
@@ -3116,7 +3118,7 @@ const PANDUAN={
  misi:{warna:['#fcd34d','#92400e','rgba(250,190,60,.5)'],slides:[
   {ikon:'📜',tajuk:'Bilik Misi Perguruan',isi:'Siapkan misi bergred D, C dan A. Setiap tuntutan memberi syiling, XP dan mata aktiviti sehingga jumlah 120 mata sehari.'},
   {ikon:'🧰',tajuk:'Peti Aktiviti',isi:'Peti Gangsa terbuka pada 40 mata, Peti Perak pada 80 mata dan Peti Emas pada 120 mata. Peti semalam yang belum dituntut masih boleh diambil hari ini.'},
-  {ikon:'🧘',tajuk:'Fokus Pertapaan',isi:'Tiga sesi Pertapaan pertama setiap hari memberi Fokus +2, +1 dan +1 sehingga maksimum 4. Fokus direkod dahulu; kesan tempurnya akan dihidupkan selepas audit supaya tidak dikira dua kali.'},
+  {ikon:'🧘',tajuk:'Fokus Pertapaan',isi:'Tiga sesi Pertapaan pertama setiap hari memberi Fokus +2, +1 dan +1 sehingga maksimum 4. Setiap 1 Fokus memberi +2% ATK dan +2% DEF dalam pertarungan, maksimum +8% pada Fokus 4/4. Bonus dikira sekali semasa pertarungan bermula, dan turut aktif pada serangan Boss Clan pada ATK sahaja kerana Boss Clan tidak membalas.'},
   {ikon:'🎁',tajuk:'Peti Harta Harian',isi:'Peti streak log masuk berasingan daripada Peti Aktiviti. Buka setiap hari berturut-turut untuk ganjaran yang semakin besar.'}]},
  pasar:{warna:['#6ee7b7','#065f46','rgba(60,200,150,.45)'],slides:[
   {ikon:'🏪',tajuk:'Pasar Pemain',isi:'Jual kelengkapan yang tidak dipakai kepada pemain lain, atau beli yang lebih murah dari kedai. Barang yang disenaraikan luput sendiri selepas 7 hari.'},
@@ -3397,7 +3399,7 @@ async function attackClanBoss(){
    boss.classList.add('terundur');if(stage)stage.classList.add('gegar');},280);
   setTimeout(()=>{saya.classList.remove('meluru');boss.classList.remove('terundur');if(stage)stage.classList.remove('gegar');},850);
  }
- toast('Anda memberi '+data.damage+' kerosakan kepada Boss Clan!'+(data.crit?' 💥 Kritikal!':''));
+ toast('Anda memberi '+data.damage+' kerosakan kepada Boss Clan!'+(data.crit?' 💥 Kritikal!':'')+(data.fokus>0?' 🧘 Fokus '+data.fokus+'/4 (+'+data.fokus_pct+'% ATK: '+data.atk_asal+' → '+data.atk_fokus+')':''));
  refreshDash();setTimeout(loadClanBoss,1000);
 }
 async function loadLeaderboard(){
@@ -4488,7 +4490,7 @@ function renderBilikMisi(){
   +'<b>'+(en?'Meditation Focus':'Fokus Pertapaan')+' '+fokus+'/'+fokusMaks+'</b>'
   +'<div class="bm-dots">'+dots+'</div>'
   +'<div class="small">'+(en?'Sessions today ':'Sesi hari ini ')+sesi+'/'+sesiMaks+' • '
-  +(en?'First 3 sessions grant +2, +1, +1 Focus.':'3 sesi pertama memberi Fokus +2, +1, +1.')+'</div>'
+  +(en?'First 3 sessions grant +2, +1, +1 Focus. Each Focus: +2% ATK & DEF (max +8%).':'3 sesi pertama memberi Fokus +2, +1, +1. Setiap Fokus: +2% ATK & DEF (maks +8%).')+'</div>'
   +'</div></div>';
  bmKemasLencana();
 }
