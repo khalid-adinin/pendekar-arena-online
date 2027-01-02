@@ -1540,13 +1540,14 @@ async function loadShadow(){
     window.__adminShadowAutoClaim=true;
     for(const r of ['lost','won']){
      const cl=await sb.rpc('claim_admin_shadow_xp',{p_result:r});
-     if(!cl.error&&cl.data&&cl.data.claimed){toast('👑 Bayangan Admin: +5,000 XP mingguan dituntut!',true);const st2=await sb.rpc('get_admin_shadow_status');if(!st2.error&&st2.data)st.data=st2.data;refreshDash();break;}
+     if(cl.error)toast('Tuntutan Bayangan Admin gagal: '+cl.error.message,false);
+     else if(cl.data&&cl.data.claimed){toast('👑 Bayangan Admin: +5,000 XP mingguan dituntut!',true);const st2=await sb.rpc('get_admin_shadow_status');if(!st2.error&&st2.data)st.data=st2.data;refreshDash();break;}
     }
    }
   if(!st.error&&st.data){
    window.adminShadowStatus=st.data;
    adminHtml='<div class="card" style="border:2px solid #d4a017;background:linear-gradient(135deg,#090909,#241a02);color:#fde68a;margin-bottom:10px">'
-   +'<b>👑 BAYANGAN ADMIN</b><div class="small">Menang atau kalah: <b>+5,000 XP</b> sekali seminggu. '
+   +'<b>👑 BAYANGAN ADMIN</b> <span style="font-size:10px;opacity:.65">vBA2</span><div class="small">Menang atau kalah: <b>+5,000 XP</b> sekali seminggu. '
    +(st.data.claimed_this_week?'✅ Ganjaran minggu ini sudah dituntut.':'⭐ Ganjaran minggu ini belum dituntut.')+'</div>'
    +(st.data.admins||[]).map(a=>{
       const o=data.find(x=>x.name===a.nickname);
