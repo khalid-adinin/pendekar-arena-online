@@ -900,6 +900,12 @@ body.kurang-animasi #tab-fight>.card,body.kurang-animasi .jf-icon,body.kurang-an
 .chip-status.baik{border-color:rgba(74,222,128,.65);background:rgba(74,222,128,.14)}
 @media(max-width:520px){.status-strip{gap:6px}.chip-status{font-size:11px;padding:3px 6px}.status-box{padding:7px}}
 </style>
+<style id="pa-fasa7g-css">
+/* Fasa 7G: overlay pilihan kekal di tengah panel gelanggang */
+#tab-fight>.card{position:relative}
+#jurus-flex,#aksi-flex{position:fixed!important;left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(calc(100vw - 36px),520px)!important;max-height:min(82dvh,calc(100dvh - 36px))!important;margin:0!important;overflow-y:auto!important;overscroll-behavior:contain;z-index:300!important;animation:none!important;opacity:1!important}
+@media(min-width:900px){#jurus-flex,#aksi-flex{width:min(calc(100vw - 36px),780px)!important;max-height:min(86dvh,calc(100dvh - 36px))!important}}
+</style>
 </head><body class="tema-zamrud">
 <div id="toast"></div><div id="notif"></div>
 <div id="panel-setting" class="hidden"><h2 style="margin:2px 0 8px">⚙️ Setting Paparan</h2>
@@ -2363,7 +2369,6 @@ function renderMatch(){setTimeout(()=>{try{jadualAuto()}catch(e){}},50);
  $('fight-title').textContent='⚔️ GELANGGANG • PUSINGAN '+match.turn;
  const enP=Math.min(100,Math.round(dash.character.energy/Math.max(1,dash.character.max_energy)*100));
  const enF=typeof bmEn==='function'&&bmEn();
- const sepFokus=(match.fokus_pertapaan>0)?'<div style="background:rgba(20,184,166,.16);border:1px solid rgba(20,184,166,.55);border-radius:10px;padding:7px 9px;margin-top:6px;font-weight:800;font-size:12.5px;line-height:1.45;text-align:center">🧘 '+(enF?'Meditation Focus ':'Fokus Pertapaan ')+match.fokus_pertapaan+'/4 '+(enF?'active':'aktif')+' • ATK '+match.fokus_atk_asal+' → '+(match.fokus_atk_asal+match.fokus_atk_bonus)+' (+'+match.fokus_atk_bonus+') • DEF '+match.fokus_def_asal+' → '+(match.fokus_def_asal+match.fokus_def_bonus)+' (+'+match.fokus_def_bonus+') • +'+match.fokus_pct+'%</div>':'';
  $('vs').innerHTML=(arena25On?arena25HTML():
   `<div class="kad-vs">
    <div class="kad-mini" id="pane-player"><div class="nama">${esc(dash.character.nickname)}</div>
@@ -2376,8 +2381,8 @@ function renderMatch(){setTimeout(()=>{try{jadualAuto()}catch(e){}},50);
     <div class="bar"><div class="ehp" style="width:${ep}%"></div></div>
     <div class="angka">HP <b>${match.enemy_hp}</b>/${match.enemy_max_hp}</div>
     <div class="angka">${match.status==='active'?'Sedang bertarung':match.status==='won'?'🏆 Menang':'Tamat'}</div></div>
-  </div>`)+sepFokus+paStatusPertarungan7f();
- $('log').innerHTML=(match.log||[]).slice(-10).map(l=>`<div class="${logClass(l)}">${esc(enF?l.replace(/^🧘 Fokus Pertapaan (\d)\/4 aktif: ATK (\d+) → (\d+) \(\+(\d+)\), DEF (\d+) → (\d+) \(\+(\d+)\)\. Bonus Fokus \+(\d+)% sebelum pembundaran\.$/,'🧘 Meditation Focus $1/4 active: ATK $2 → $3 (+$4), DEF $5 → $6 (+$7). Focus bonus +$8% before rounding.'):l)}</div>`).join('');
+  </div>`)+paStatusPertarungan7f();
+ $('log').innerHTML=(match.log||[]).filter(l=>!/^🧘 Fokus Pertapaan/.test(l)).slice(-10).map(l=>`<div class="${logClass(l)}">${esc(enF?l.replace(/^🧘 Fokus Pertapaan (\d)\/4 aktif: ATK (\d+) → (\d+) \(\+(\d+)\), DEF (\d+) → (\d+) \(\+(\d+)\)\. Bonus Fokus \+(\d+)% sebelum pembundaran\.$/,'🧘 Meditation Focus $1/4 active: ATK $2 → $3 (+$4), DEF $5 → $6 (+$7). Focus bonus +$8% before rounding.'):l)}</div>`).join('');
  $('log').scrollTop=$('log').scrollHeight;
  const kl=$('kawal-luar');if(kl)kl.innerHTML=`<button class="alt ${autoLawanOn?'auto-hidup':''}" onclick="toggleAutoLawan()">🤖 Auto ${autoLawanOn?'HIDUP':'MATI'}</button><button class="alt" onclick="toggleBunyi()">🔊 Bunyi ${bunyiOn?'HIDUP':'MATI'}</button><button class="alt" onclick="toggleArena25()">${arena25On?'Mod Klasik':'🎬 Mod 2.5D'}</button>`;
  $('btn-attack').disabled=match.status!=='active';
@@ -2400,7 +2405,6 @@ async function loadJurusPilih(){
   return dipilih.includes(i.unsur);});
  window.pakaiDimiliki=(data||[]).filter(i=>i.jenis==='pakai');
  window.khadamEquipped=(data||[]).find(i=>i.jenis==='haiwan'&&i.equipped)||null;
- try{renderShop();renderPeti();}catch(e){}
  window.senjataEquipped=(data||[]).find(i=>i.jenis==='senjata'&&i.equipped)||null;
  if(match)renderMatch();
  if(!jurusDipilih||!jurusDimiliki.some(j=>j.code===jurusDipilih)){
@@ -2410,7 +2414,39 @@ async function loadJurusPilih(){
  renderJurusPilih();praMuatGabungan();
 }
 let jurusFlexGabungan=false;
-function bukaJurusFlex(gab){jurusFlexGabungan=gab;$('jurus-flex').classList.remove('hidden');renderJurusPilih();}
+
+/* Fasa 7G: kunci overlay pilihan di tengah kotak panel gelanggang.
+   Kedudukan dikira daripada rect panel, bukan sekadar tengah skrin,
+   jadi overlay tidak keluar dari panel walaupun saiz skrin berubah. */
+function paTengahPanelPilihan(panel){
+ try{
+  if(!panel||panel.classList.contains('hidden'))return;
+  const kad=document.querySelector('#tab-fight>.card');
+  if(!kad)return;
+  const r=kad.getBoundingClientRect();
+  const margin=8;
+  const hadLebar=window.innerWidth>=900?780:520;
+  const lebar=Math.max(260,Math.min(r.width-margin*2,hadLebar));
+  const tinggiMax=Math.max(180,Math.min(r.height-margin*2,window.innerHeight-36));
+  panel.style.setProperty('position','fixed','important');
+  panel.style.setProperty('left',(r.left+r.width/2)+'px','important');
+  panel.style.setProperty('top',(r.top+r.height/2)+'px','important');
+  panel.style.setProperty('right','auto','important');
+  panel.style.setProperty('bottom','auto','important');
+  panel.style.setProperty('width',lebar+'px','important');
+  panel.style.setProperty('max-height',tinggiMax+'px','important');
+  panel.style.setProperty('margin','0','important');
+  panel.style.setProperty('transform','translate(-50%,-50%)','important');
+ }catch(e){}
+}
+function paTengahSemuaPanelPilihan(){
+ paTengahPanelPilihan($('aksi-flex'));
+ paTengahPanelPilihan($('jurus-flex'));
+}
+window.addEventListener('resize',paTengahSemuaPanelPilihan);
+window.addEventListener('orientationchange',function(){setTimeout(paTengahSemuaPanelPilihan,60);});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',paTengahSemuaPanelPilihan);
+function bukaJurusFlex(gab){jurusFlexGabungan=gab;tutupAksiFlex();const panel=$('jurus-flex');panel.classList.remove('hidden');renderJurusPilih();paTengahPanelPilihan(panel);requestAnimationFrame(function(){paTengahPanelPilihan(panel);});}
 function tutupJurusFlex(){$('jurus-flex').classList.add('hidden');}
 function tutupAksiFlex(){$('aksi-flex').classList.add('hidden');}
 function pilihAksi(action){tutupAksiFlex();act(action);}
@@ -2446,6 +2482,8 @@ function bukaAksiFlex(jenis){
   toast('Panel aksi gagal dibuka: '+((e&&e.message)||e),false);
  }
  try{if(typeof terjemahUI==='function')terjemahUI();}catch(e){}
+ paTengahPanelPilihan(panel);
+ requestAnimationFrame(function(){paTengahPanelPilihan(panel);});
 }
 async function muatHerbaSegar(){
  if(window.__muatHerba)return;
@@ -2469,7 +2507,7 @@ async function muatHerbaSegar(){
    + kawasan 15, kemudian pertahanan musuh:
    tangkis x0.5, elak x0. */
 function paEn7f(){return (typeof bmEn==='function'&&bmEn())||(typeof BAHASA!=='undefined'&&BAHASA==='en');}
-function paNum7f(n){const x=Number(n)||0;return Number.isInteger(x)?String(x):String(+x.toFixed(2));}
+function paNum7f(n){const x=Number(n)||0;return Number.isInteger(x)?String(x):String(+x.toFixed(1));}
 function paBonusNaluri7f(){
  const c=(dash&&dash.character)||{};
  const naluri=Math.round(((c.unsur_kegelapan||0)+(c.unsur_air||0))/2);
@@ -2527,9 +2565,9 @@ function paTeksKesanJurus7f(j){
  }
  const p=paPeluangKesan7f(j);
  const bahagian=[(EN?'base ':'asas ')+paNum7f(p.asas)+'%'];
- if(p.khadam)bahagian.push('Khadam 20%');
- if(p.naluri)bahagian.push((EN?'Instinct ':'Naluri ')+paNum7f(p.naluri)+'%');
- if(p.kawasan)bahagian.push((EN?'Area 15%':'Kawasan 15%'));
+ if(p.khadam)bahagian.push('Khadam +20%');
+ if(p.naluri)bahagian.push((EN?'Instinct +':'Naluri +')+paNum7f(p.naluri)+'%');
+ if(p.kawasan)bahagian.push((EN?'Area +15%':'Kawasan +15%'));
  const peluang=EN
   ?`🎯 Effect chance ${paNum7f(p.jumlah)}% (${bahagian.join(' + ')})`
   :`🎯 Peluang kesan ${paNum7f(p.jumlah)}% (${bahagian.join(' + ')})`;
@@ -2543,6 +2581,9 @@ function paStatusPertarungan7f(){
  const EN=paEn7f(),m=match,anda=[],musuh=[];
  const baki=EN?'left':'baki';
  const pct=mult=>Math.round(((Number(mult)||1)-1)*100);
+ if((m.fokus_pertapaan||0)>0){
+  anda.push(paChip7f((EN?'🧘 Meditation Focus ':'🧘 Fokus ')+m.fokus_pertapaan+'/4'+(m.fokus_pct?' • +'+m.fokus_pct+'%':''),'baik'));
+ }
  if(m.player_atk_mult&&Number(m.player_atk_mult)!==1&&(m.player_atk_mult_turns||0)>0){
   const p=pct(m.player_atk_mult);
   anda.push(paChip7f(`⚔️ ATK ${p>0?'+':''}${p}% • ${baki} ${m.player_atk_mult_turns}`,p>0?'baik':'bahaya'));
@@ -4452,7 +4493,7 @@ function renderUnsur(){
    <style>@keyframes sifatNaik{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 /* Baiki punca sebenar: peraturan lama dalam blok style kemudian menindih tampalan awal */
 .arena25 .nama25{display:block!important;height:auto!important}
-#aksi-flex,#jurus-flex{animation:none!important;opacity:1!important;transform:none!important}
+#aksi-flex,#jurus-flex{animation:none!important;opacity:1!important;transform:translate(-50%,-50%)!important}
 .sepanduk-kepala.kritikal{font-size:12.5px!important;padding:2px 8px!important}
 
 /* Saiz sprite kekal: ketinggian dikunci, lebar ikut pose, tiada skala pose */
@@ -4467,7 +4508,7 @@ function renderUnsur(){
 .arena25 .token.jurus-pose .sprite-img{transform:scale(.68)!important}
 .arena25 .token.terundur .sprite-img{transform:scale(.8)!important}
 .arena25 .nama25{position:absolute!important;left:50%;bottom:-20px;transform:translateX(-50%);display:block!important;white-space:nowrap!important;color:#fff!important;z-index:9}
-#aksi-flex,#jurus-flex{background:#120c02!important;z-index:90!important}
+#aksi-flex,#jurus-flex{background:#120c02!important;z-index:300!important}
 </style>
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">✨ Sifat Terbitan Pendekar</b><button class="alt" style="width:auto;padding:6px 14px" onclick="document.getElementById('sifat-flex').classList.add('hidden')">Tutup</button></div>
    <div class="small" style="margin:4px 0">${EN?'The trait value enters the battle formula directly. Cards overlap, so do not add passives across cards; the build preview above is the real total. Maximum 30, sorted by highest value.':'Nilai sifat masuk terus ke formula pertarungan. Kad bertindih, jangan jumlahkan pasif antara kad; pratonton binaan di atas ialah jumlah sebenar. Nilai maksimum 30, disusun ikut nilai tertinggi.'}</div>`
