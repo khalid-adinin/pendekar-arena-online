@@ -1536,6 +1536,13 @@ async function loadShadow(){
  let adminHtml='';
  try{
   const st=await sb.rpc('get_admin_shadow_status');
+   if(!st.error&&st.data&&!st.data.claimed_this_week&&!window.__adminShadowAutoClaim){
+    window.__adminShadowAutoClaim=true;
+    for(const r of ['lost','won']){
+     const cl=await sb.rpc('claim_admin_shadow_xp',{p_result:r});
+     if(!cl.error&&cl.data&&cl.data.claimed){toast('👑 Bayangan Admin: +5,000 XP mingguan dituntut!',true);const st2=await sb.rpc('get_admin_shadow_status');if(!st2.error&&st2.data)st.data=st2.data;refreshDash();break;}
+    }
+   }
   if(!st.error&&st.data){
    window.adminShadowStatus=st.data;
    adminHtml='<div class="card" style="border:2px solid #d4a017;background:linear-gradient(135deg,#090909,#241a02);color:#fde68a;margin-bottom:10px">'
@@ -2564,7 +2571,7 @@ async function act(action){
  else if(paneSaya&&match.player_hp<hpSayaLama)paneSaya.classList.add('anim-hit');
  if(match.status!=='active'){
   setTimeout(()=>{if(match&&match.status!=='active')showTab('arena');},4200);
-  if(['Founder (KA)','Co Founder (SSS)'].includes(match.opponent_name)&&(match.status==='won'||match.status==='lost')){const cl=await sb.rpc('claim_admin_shadow_xp',{p_result:match.status});if(cl.error)toast('Tuntutan Bayangan Admin gagal: '+cl.error.message,false);else if(cl.data&&cl.data.claimed)toast('👑 Bayangan Admin: +5,000 XP mingguan dituntut!',true);} toast(match.status==='won'?`Menang! +${match.reward_coins} syiling, +${match.reward_xp} XP`:'Pertarungan tamat: '+match.status,
+  if(duelBayanganAktif()&&(match.status==='won'||match.status==='lost')){const cl=await sb.rpc('claim_admin_shadow_xp',{p_result:match.status});if(cl.error)toast('Tuntutan Bayangan Admin gagal: '+cl.error.message,false);else if(cl.data&&cl.data.claimed)toast('👑 Bayangan Admin: +5,000 XP mingguan dituntut!',true);else if(cl.data&&cl.data.message)toast('Bayangan Admin: '+cl.data.message,false);} toast(match.status==='won'?`Menang! +${match.reward_coins} syiling, +${match.reward_xp} XP`:'Pertarungan tamat: '+match.status,
    match.status==='won');
   sb.rpc('refresh_my_shadow');loadSejarahLog();loadShadow();loadClanDaily();loadClanShop();loadClanChat();loadLeaderboard();loadEnemies();
  }
@@ -4069,7 +4076,7 @@ function bukaPentasPendekar(){
  if(st.dom&&temaMap[st.dom])q.set('tema',temaMap[st.dom]);
  try{localStorage.setItem('pa_last_tab','pendekar');}catch(e){}
  if(typeof getar==='function')getar([35,40,35]);
- location.href='pentas.html?v=5a2&'+q.toString();
+ location.href='pentas.html?v=5a3&'+q.toString();
 }
 function renderProfile(){
  if(!dash)return;
