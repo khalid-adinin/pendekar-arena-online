@@ -1126,7 +1126,7 @@ body.tema-cerah .baris-anda{background:#fde9c8!important;outline:2px solid #b453
  </div>
 
  <div id="tab-bag" class="hidden">
-  <div class="gp-pilihan" style="margin:9px">
+  <div class="gp-pilihan pilihan-kedai" style="margin:9px">
    <button data-kedai="jurus" class="active" onclick="pilihKedai('jurus')">⚡ Jurus</button>
    <button data-kedai="senjata" onclick="pilihKedai('senjata')">⚔️ Senjata</button>
    <button data-kedai="perisai" onclick="pilihKedai('perisai')">🧥 Busana</button>
@@ -1137,31 +1137,31 @@ body.tema-cerah .baris-anda{background:#fde9c8!important;outline:2px solid #b453
    <button data-kedai="exchange" onclick="pilihKedai('exchange')">🔄 Tukar Token</button>
   </div>
   <div id="kedai-katalog">
-   <div class="card"><h2>🏪 Kedai Kelengkapan Persilatan</h2>
+   <div class="card kad-katalog"><h2>🏪 Kedai Kelengkapan Persilatan</h2>
     <div id="shop-unsur"></div><div id="shop">Memuatkan…</div></div>
   </div>
-  <div id="kedai-aliran" class="hidden"><div class="card"><h2>🏛️ Aliran Persilatan</h2><div id="tukaraliran">Memuatkan…</div></div></div>
-  <div id="kedai-pasar" class="hidden"><div class="card"><h2>🏪 Pasar Pemain <button class="alt butang-panduan" onclick="bukaPanduan('pasar')">❓ Panduan</button></h2><div id="market">Memuatkan…</div></div></div>
-  <div id="kedai-exchange" class="hidden"><div class="card"><h2>🔄 Tukar Token Token Arena <button class="alt butang-panduan" onclick="bukaPanduan('pasar')">❓ Panduan</button></h2>
+  <div id="kedai-aliran" class="hidden"><div class="card kad-aliran"><h2>🏛️ Aliran Persilatan</h2><div id="tukaraliran">Memuatkan…</div></div></div>
+  <div id="kedai-pasar" class="hidden"><div class="card kad-pasar"><h2>🏪 Pasar Pemain <button class="alt butang-panduan" onclick="bukaPanduan('pasar')">❓ Panduan</button></h2><div id="market">Memuatkan…</div></div></div>
+  <div id="kedai-exchange" class="hidden"><div class="card kad-tukar-token"><h2>🔄 Tukar Token Token Arena <button class="alt butang-panduan" onclick="bukaPanduan('pasar')">❓ Panduan</button></h2>
    <div class="small">Token tidak akan jadi wang mati. Tukar kepada syiling, herba atau Sukma, atau simpan untuk asah dan naik taraf kelengkapan yang tumpul akibat pertarungan.</div>
    <div class="item"><div class="info"><b>🪙 Pundi Syiling</b><div class="small">🎟️1 token → 120 syiling</div></div><button onclick="exchangeToken('syiling')">Tukar</button></div>
    <div class="item"><div class="info"><b>🌿 Pakej Herba Tabib Istana</b><div class="small">🎟️2 token → 3 Ubat HP + 2 Ubat Tenaga</div></div><button onclick="exchangeToken('herba')">Tukar</button></div>
    <div class="item"><div class="info"><b>💰 Pundi Syiling Diraja</b><div class="small">🎟️5 token → 700 syiling</div></div><button onclick="exchangeToken('syiling_besar')">Tukar</button></div>
    <div class="item"><div class="info"><b>🌟 Sukma</b><div class="small">🎟️5 token → 1 Sukma (bangkit semula bila HP jatuh ke 0)</div></div><button onclick="exchangeToken('sukma')">Tukar</button></div>
   </div></div>
-  <div id="kedai-beg" class="hidden"><div class="card"><h2>🧪 Bekalan Perjalanan</h2>
+  <div id="kedai-beg" class="hidden"><div class="card kad-bekalan"><h2>🧪 Bekalan Perjalanan</h2>
    <div class="small">Barang pakai habis sahaja di sini. Ia digunakan dalam panel Gelanggang semasa bertarung, had 2 kali setiap perlawanan. Kelengkapan, jurus dan khadam berada di menu Pendekar, Peti Pusaka.</div>
    <div id="inventory">Memuatkan…</div></div></div>
  </div>
 
  <div id="tab-komuniti" class="hidden">
-  <div class="gp-pilihan" style="margin:9px">
+  <div class="gp-pilihan pilihan-komuniti" style="margin:9px">
    <button data-kom="clan" class="active" onclick="showKomunitiTab('clan')">🏯 Clan</button>
    <button data-kom="jaguh" onclick="showKomunitiTab('jaguh')">🏆 Papan Jaguh</button>
    <button data-kom="akaun" onclick="showKomunitiTab('akaun')">👤 Akaun</button>
   </div>
   <div id="kom-clan">
-  <div class="card"><h2>🏯 Clan</h2>
+  <div class="card kad-klan"><h2>🏯 Clan</h2>
    <div class="subtabs">
     <button data-clan="ahli" class="active" onclick="showClanTab('ahli')">👥 Ahli</button>
     <button data-clan="boss" onclick="showClanTab('boss')">🐲 Boss</button>
@@ -1182,14 +1182,14 @@ body.tema-cerah .baris-anda{background:#fde9c8!important;outline:2px solid #b453
    <div id="clan-sembang" class="hidden"><div id="clanchat"></div></div></div>
   </div>
   <div id="kom-jaguh" class="hidden">
-  <div class="card"><h2>🏆 Papan Pendahulu</h2><div id="leaderboard">Memuatkan…</div></div>
-  <div class="card"><h2>🌑 Liga Bayangan <button class="alt butang-panduan" onclick="bukaPanduan('liga')">❓ Panduan</button></h2><div id="shadowleague">Memuatkan…</div></div>
+  <div class="card kad-jaguh"><h2>🏆 Papan Pendahulu</h2><div id="leaderboard">Memuatkan…</div></div>
+  <div class="card kad-liga"><h2>🌑 Liga Bayangan <button class="alt butang-panduan" onclick="bukaPanduan('liga')">❓ Panduan</button></h2><div id="shadowleague">Memuatkan…</div></div>
   </div>
   <div id="kom-akaun" class="hidden">
-   <div class="card"><h2>👤 Profil Akaun</h2><div id="akauninfo">Memuatkan…</div></div>
-  <div class="card"><h2>🤝 Jemput Kawan</h2><div id="referral">Memuatkan…</div></div>
+   <div class="card kad-akaun"><h2>👤 Profil Akaun</h2><div id="akauninfo">Memuatkan…</div></div>
+  <div class="card kad-jemput"><h2>🤝 Jemput Kawan</h2><div id="referral">Memuatkan…</div></div>
    <div id="adminpanel"></div>
-   <div class="card"><h2>📣 Promosi & Bantuan</h2>
+   <div class="card kad-promosi"><h2>📣 Promosi & Bantuan</h2>
     <div class="row"><button class="alt" onclick="showRules()">📜 Peraturan</button>
     <button class="alt" onclick="shareGame()">📣 Kongsi Game</button></div>
     <button class="alt" onclick="ulangTour()">🧙 Ulang Tour Guru</button>
@@ -5001,6 +5001,145 @@ document.addEventListener('keydown',function(e){
  #unsurbuilder{grid-template-columns:repeat(2,minmax(0,1fr))}
  #unsurbuilder>.small,#unsurbuilder>.item:not(:has(.unsur-ikon)),#unsurbuilder>button:last-of-type{grid-column:1/-1}
  #peer-biodata{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+
+<style id="pa-desktop-kedai-v8">
+/* V8: halaman Kedai desktop. Telefon dan skrin sentuh kekal asal. */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+ #tab-bag>.pilihan-kedai{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;margin:0 0 16px!important}
+ #tab-bag>.pilihan-kedai button{min-height:50px;font-size:14.5px!important;font-weight:900}
+ .kad-katalog,.kad-aliran,.kad-pasar,.kad-tukar-token,.kad-bekalan{margin:0;padding:18px}
+ .kad-pasar .butang-panduan,.kad-tukar-token .butang-panduan{background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.52);color:var(--txt)}
+ .kad-katalog .chip-unsur{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;margin-bottom:12px}
+ .kad-katalog .chip-unsur button{min-height:44px;font-weight:850}
+ #shop,#market,#inventory{gap:12px}
+ #shop>.small,#market>.small,#inventory>.small{grid-column:1/-1;line-height:1.55}
+ #shop>.item,#market>.item{min-height:112px;padding:15px;border-radius:15px;align-items:stretch}
+ #inventory>.item{min-height:96px;padding:15px;border-radius:15px;align-items:center}
+ #shop .info,#market .info,#inventory .info{display:flex;flex-direction:column;justify-content:center;min-width:0}
+ #shop .info>b,#market .info>b,#inventory .info>b{font-size:15.5px;line-height:1.35}
+ #shop .info .small,#market .info .small,#inventory .info .small{line-height:1.5;margin-top:4px}
+ #shop>.item>button,#market>.item>button{min-width:104px;min-height:46px;align-self:center;font-size:15px;font-weight:900}
+ #market>.item>button.alt{background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.52);color:var(--txt)}
+ #shop .badge-milik{align-self:center;min-width:88px;text-align:center}
+ #inventory .badge-milik{min-width:72px;text-align:center;font-size:14px}
+ #tukaraliran{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+ #tukaraliran>.small{margin:0!important;padding:15px;border:1px solid var(--border);border-radius:15px;background:rgba(0,0,0,.08);line-height:1.6}
+ #tukaraliran>button{min-height:52px;margin:0;font-weight:900}
+ #tukaraliran>.item{min-height:132px;margin:0;padding:15px;border:1px solid var(--border);border-radius:15px;background:rgba(0,0,0,.08);align-items:center}
+ #tukaraliran .info{min-width:0}
+ #tukaraliran .info>b{font-size:16px;line-height:1.35}
+ #tukaraliran .info .small{line-height:1.55;margin-top:3px}
+ #tukaraliran>.item>button{min-width:112px;min-height:48px;font-size:15px;font-weight:900}
+ .kad-tukar-token{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+ .kad-tukar-token h2,.kad-tukar-token>.small{grid-column:1/-1}
+ .kad-tukar-token h2{margin:0}
+ .kad-tukar-token>.small{line-height:1.6}
+ .kad-tukar-token>.item{min-height:104px;margin:0;padding:15px;border:1px solid var(--border);border-radius:15px;background:rgba(0,0,0,.08);align-items:center}
+ .kad-tukar-token .info{min-width:0}
+ .kad-tukar-token .info>b{font-size:15.5px;line-height:1.35}
+ .kad-tukar-token .info .small{line-height:1.5;margin-top:4px}
+ .kad-tukar-token>.item>button{min-width:96px;min-height:46px;font-weight:900}
+ .kad-bekalan>.small{line-height:1.6;margin-bottom:12px}
+}
+@media (min-width:1500px) and (hover:hover) and (pointer:fine){
+ #tab-bag>.pilihan-kedai{grid-template-columns:repeat(8,minmax(0,1fr))}
+ #tukaraliran{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tukaraliran>.small,#tukaraliran>button{grid-column:1/-1}
+}
+</style>
+
+<style id="pa-desktop-komuniti-v9">
+/* V9: halaman Komuniti desktop. Telefon dan skrin sentuh kekal asal. */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+ #tab-komuniti>.pilihan-komuniti{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;margin:0 0 16px!important}
+ #tab-komuniti>.pilihan-komuniti button{min-height:52px;font-size:15px!important;font-weight:900}
+ .kad-klan,.kad-jaguh,.kad-liga,.kad-akaun,.kad-jemput,.kad-promosi{margin:0;padding:18px}
+ .kad-klan .butang-panduan,.kad-liga .butang-panduan{background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.52);color:var(--txt)}
+ .kad-klan .subtabs{grid-auto-flow:row;margin:10px 0 12px}
+ .kad-klan .subtabs button{min-height:48px;font-size:14px;font-weight:900}
+ .kad-klan>.row button{min-height:44px}
+ #myclan>.small{line-height:1.6;margin-top:4px}
+ #myclan>.row button{min-height:48px;font-weight:900}
+ #myclan>.item{min-height:76px;margin:0 0 10px;padding:14px;border:1px solid var(--border);border-radius:14px;background:rgba(0,0,0,.08);align-items:center}
+ #myclan .info{min-width:0}
+ #myclan .info>b{font-size:15.5px;line-height:1.35}
+ #myclan .info .small{line-height:1.5;margin-top:3px}
+ #myclan>.item>button.alt{min-width:96px;min-height:44px;background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.52);color:var(--txt)}
+ #myclan>button.alt{min-height:48px;margin-top:4px;background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.52);color:var(--txt)}
+ #clan-create:not(.hidden){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+ #clan-create input{min-height:50px;margin:0;font-size:15px}
+ #clan-create button{grid-column:1/-1;min-height:50px;margin:0;font-weight:900}
+ #clans{display:block}
+ #senarai-clan-isi{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
+ #senarai-clan-isi>.item{min-height:112px;margin:0;padding:15px;border:1px solid var(--border);border-radius:15px;background:rgba(0,0,0,.08);align-items:center}
+ #senarai-clan-isi .info{min-width:0}
+ #senarai-clan-isi .info>b{font-size:15.5px;line-height:1.4}
+ #senarai-clan-isi .info .small{line-height:1.55;margin-top:3px}
+ #senarai-clan-isi details summary{min-height:32px;padding-top:6px}
+ #senarai-clan-isi>.item>button{min-width:96px;min-height:46px;font-weight:900}
+ #clan-boss>.clan-elegan{grid-template-columns:minmax(0,1fr);align-items:start}
+ #clanboss,#clandaily{padding:16px;border:1px solid var(--border);border-radius:16px;background:rgba(0,0,0,.08)}
+ #clanboss h2,#clandaily h2{margin:0 0 10px!important}
+ #clanboss .arena25{margin-bottom:10px}
+ #clanboss .small{line-height:1.55}
+ #clanboss>.item{min-height:64px;margin:0 0 8px;padding:12px 14px;border:1px solid var(--border);border-radius:13px;background:rgba(0,0,0,.08);align-items:center}
+ #clanboss>button{min-height:54px;margin-top:6px;font-size:15px;font-weight:900}
+ #clandaily .small{line-height:1.6}
+ #clandaily .bar{margin:10px 0}
+ #clandaily button{min-height:50px;margin-top:10px;font-weight:900}
+ #clanshop.clan-elegan{display:block!important;padding:16px;border:1px solid var(--border);border-radius:16px;background:rgba(0,0,0,.08)}
+ #clanshop h2{margin:0 0 8px!important}
+ #clanshop .small{line-height:1.6}
+ #clanshop>.row{margin:12px 0}
+ #clanshop>.row button{min-height:48px;background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.52);color:var(--txt)}
+ #clanshop .clan-buff-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+ #clanshop .clan-buff-grid button{min-height:64px;margin:0;padding:12px;font-size:13.5px;line-height:1.4;font-weight:850;white-space:normal}
+ #clanchat{padding:16px;border:1px solid var(--border);border-radius:16px;background:rgba(0,0,0,.08)}
+ #clanchat h2{margin:0 0 10px!important}
+ #chatlog{max-height:52vh!important;padding:16px!important;font-size:14.5px}
+ #chatlog>div>span:last-child{display:inline-block;max-width:76%;text-align:left;line-height:1.5;padding:9px 13px!important;border-radius:14px!important}
+ #clanchat input{min-height:52px;margin:12px 0 10px;font-size:15px}
+ #clanchat .row button{min-height:50px;font-weight:900}
+ #kom-jaguh{grid-template-columns:minmax(0,1fr)}
+ #leaderboard,#shadowleague{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ #leaderboard>.item,#shadowleague>.item{min-height:92px;margin:0;padding:14px;border:1px solid var(--border);border-radius:15px;background:rgba(0,0,0,.08);align-items:center}
+ #shadowleague>.item{min-height:76px}
+ #leaderboard .ava-kecil{width:56px;height:56px}
+ #leaderboard .info,#shadowleague .info{min-width:0}
+ #leaderboard .info>b,#shadowleague .info>b{font-size:15.5px;line-height:1.35}
+ #leaderboard .info .small,#shadowleague .info .small{line-height:1.5;margin-top:3px}
+ #leaderboard>.item button.alt{min-width:96px;min-height:42px;background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.52);color:var(--txt)}
+ #shadowleague>.small{line-height:1.6}
+ #shadowleague>button{min-height:50px;background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.52);color:var(--txt)}
+ #kom-akaun{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #adminpanel,.kad-promosi{grid-column:1/-1}
+ #akauninfo{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ #akauninfo .stat{gap:12px;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:rgba(0,0,0,.08);font-size:14.5px;line-height:1.4}
+ #akauninfo .stat b{text-align:right}
+ #referral .small{line-height:1.6}
+ #referral input{min-height:50px;margin:10px 0;font-size:15px}
+ #referral button{min-height:50px;font-weight:900}
+ #adminpanel>.card{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0;padding:18px}
+ #adminpanel>.card>h2,#adminpanel>.card>.small{grid-column:1/-1}
+ #adminpanel .item{min-height:84px;margin:0;padding:14px;border:1px solid var(--border);border-radius:14px;background:rgba(0,0,0,.08);align-items:center}
+ #adminpanel .info{min-width:0}
+ #adminpanel .info>b{font-size:15.5px;line-height:1.35}
+ #adminpanel .info .small{line-height:1.5;margin-top:3px}
+ #adminpanel .item button.alt{min-width:92px;min-height:42px;margin:0 0 6px 6px;background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.52);color:var(--txt)}
+ .kad-promosi .row button{min-height:50px;background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.52);color:var(--txt)}
+ .kad-promosi>button{min-height:50px;margin-top:10px;font-weight:900}
+}
+@media (min-width:1200px) and (hover:hover) and (pointer:fine){
+ #senarai-clan-isi{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1500px) and (hover:hover) and (pointer:fine){
+ #senarai-clan-isi{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #clan-boss>.clan-elegan{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #clanshop .clan-buff-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #kom-jaguh{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #adminpanel>.card{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </body>
