@@ -2100,6 +2100,7 @@ function kesanDariLog(baris,action){
  const tambah=(sasaran,teks,warna,tempoh)=>hasil.push({sasaran:sasaran,teks:teks,warna:warna,tempoh:tempoh||950});
  (baris||[]).forEach(l=>{
   l=String(l||'');let m;
+  if(m=l.match(/Fokus Pertapaan (\d)\/4 aktif:.*Bonus Fokus \+(\d+)%/))tambah('p','🧘 Fokus '+m[1]+'/4 +'+m[2]+'%','#2dd4bf',1400);
   if(m=l.match(/Empat Serangkai elemen \w+ aktif! ATK perlengkapan \+(\d+)%/))tambah('p','✨ ATK +'+m[1]+'%','#fde68a',1150);
   if(m=l.match(/Aura Perisai elemen \w+ aktif! DEF perlengkapan \+(\d+)%/))tambah('p','🛡️ DEF +'+m[1]+'%','#7dd3fc',1150);
   if(l.includes('Musuh beradaptasi'))tambah('e','⚖️ Beradaptasi','#fbbf24',1150);
@@ -2347,7 +2348,9 @@ function renderMatch(){setTimeout(()=>{try{jadualAuto()}catch(e){}},50);
  const ep=Math.max(0,Math.round(match.enemy_hp/match.enemy_max_hp*100));
  $('fight-title').textContent='⚔️ GELANGGANG • PUSINGAN '+match.turn;
  const enP=Math.min(100,Math.round(dash.character.energy/Math.max(1,dash.character.max_energy)*100));
- $('vs').innerHTML=arena25On?arena25HTML():
+ const enF=typeof bmEn==='function'&&bmEn();
+ const sepFokus=(match.fokus_pertapaan>0)?'<div style="background:rgba(20,184,166,.16);border:1px solid rgba(20,184,166,.55);border-radius:10px;padding:7px 9px;margin-top:6px;font-weight:800;font-size:12.5px;line-height:1.45;text-align:center">🧘 '+(enF?'Meditation Focus ':'Fokus Pertapaan ')+match.fokus_pertapaan+'/4 '+(enF?'active':'aktif')+' • ATK '+match.fokus_atk_asal+' → '+(match.fokus_atk_asal+match.fokus_atk_bonus)+' (+'+match.fokus_atk_bonus+') • DEF '+match.fokus_def_asal+' → '+(match.fokus_def_asal+match.fokus_def_bonus)+' (+'+match.fokus_def_bonus+') • +'+match.fokus_pct+'%</div>':'';
+ $('vs').innerHTML=(arena25On?arena25HTML():
   `<div class="kad-vs">
    <div class="kad-mini" id="pane-player"><div class="nama">${esc(dash.character.nickname)}</div>
     <div class="bar"><div class="hp" style="width:${pp}%"></div></div>
@@ -2359,10 +2362,8 @@ function renderMatch(){setTimeout(()=>{try{jadualAuto()}catch(e){}},50);
     <div class="bar"><div class="ehp" style="width:${ep}%"></div></div>
     <div class="angka">HP <b>${match.enemy_hp}</b>/${match.enemy_max_hp}</div>
     <div class="angka">${match.status==='active'?'Sedang bertarung':match.status==='won'?'🏆 Menang':'Tamat'}</div></div>
-  </div>`;
- const enF=typeof bmEn==='function'&&bmEn();
- const sepFokus=(match.fokus_pertapaan>0)?'<div style="background:rgba(20,184,166,.16);border:1px solid rgba(20,184,166,.55);border-radius:10px;padding:7px 9px;margin-bottom:6px;font-weight:800">🧘 '+(enF?'Meditation Focus ':'Fokus Pertapaan ')+match.fokus_pertapaan+'/4 '+(enF?'active':'aktif')+' • ATK '+match.fokus_atk_asal+' → '+(match.fokus_atk_asal+match.fokus_atk_bonus)+' (+'+match.fokus_atk_bonus+') • DEF '+match.fokus_def_asal+' → '+(match.fokus_def_asal+match.fokus_def_bonus)+' (+'+match.fokus_def_bonus+') • +'+match.fokus_pct+'%</div>':'';
- $('log').innerHTML=sepFokus+(match.log||[]).slice(-10).map(l=>`<div class="${logClass(l)}">${esc(enF?l.replace(/^🧘 Fokus Pertapaan (\d)\/4 aktif: ATK (\d+) → (\d+) \(\+(\d+)\), DEF (\d+) → (\d+) \(\+(\d+)\)\. Bonus Fokus \+(\d+)% sebelum pembundaran\.$/,'🧘 Meditation Focus $1/4 active: ATK $2 → $3 (+$4), DEF $5 → $6 (+$7). Focus bonus +$8% before rounding.'):l)}</div>`).join('');
+  </div>`)+sepFokus;
+ $('log').innerHTML=(match.log||[]).slice(-10).map(l=>`<div class="${logClass(l)}">${esc(enF?l.replace(/^🧘 Fokus Pertapaan (\d)\/4 aktif: ATK (\d+) → (\d+) \(\+(\d+)\), DEF (\d+) → (\d+) \(\+(\d+)\)\. Bonus Fokus \+(\d+)% sebelum pembundaran\.$/,'🧘 Meditation Focus $1/4 active: ATK $2 → $3 (+$4), DEF $5 → $6 (+$7). Focus bonus +$8% before rounding.'):l)}</div>`).join('');
  $('log').scrollTop=$('log').scrollHeight;
  const kl=$('kawal-luar');if(kl)kl.innerHTML=`<button class="alt ${autoLawanOn?'auto-hidup':''}" onclick="toggleAutoLawan()">🤖 Auto ${autoLawanOn?'HIDUP':'MATI'}</button><button class="alt" onclick="toggleBunyi()">🔊 Bunyi ${bunyiOn?'HIDUP':'MATI'}</button><button class="alt" onclick="toggleArena25()">${arena25On?'Mod Klasik':'🎬 Mod 2.5D'}</button>`;
  $('btn-attack').disabled=match.status!=='active';
