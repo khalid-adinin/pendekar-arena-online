@@ -2923,24 +2923,23 @@ function renderShop(){
   :'<div class="small">Tiada barang kategori ini untuk elemen dipilih.</div>';
 }
 function renderPeti(){  if(!$('peti'))return;  const c=dash?dash.character:{};const dp=unsurDipilih();
-  if(petiUnsur!=='semua'&&!dp.includes(petiUnsur))petiUnsur='semua';
-  $('peti-unsur').innerHTML=chipUnsur(petiUnsur,'pilihPetiUnsur')
-   +'<div class="small" style="margin:4px 0">Elemen anda: '+(dp.length?dp.map(u=>emojiUnsur(u)).join(' '):'belum dipilih')+' • Hanya kelengkapan yang boleh digunakan dipaparkan.</div>';
+  $('peti-unsur').innerHTML='<div class="chip-unsur">'+UNSUR_LIST.map(u=>`<button class="${petiUnsur===u[0]?'active':''}" onclick="pilihPetiUnsur('${u[0]}')">${u[1]}</button>`).join('')+'</div>'
+   +'<div class="small" style="margin:4px 0">Elemen anda: '+(dp.length?dp.map(u=>emojiUnsur(u)).join(' '):'belum dipilih')+' • Semua simpanan dipaparkan. Kelengkapan elemen lain ditanda 🔒 dan tidak boleh dipasang dengan binaan semasa.</div>';
   const boleh=i=>{if(i.aliran)return i.aliran===c.aliran;if(i.unsur2)return dp.includes(i.unsur)&&dp.includes(i.unsur2);return !i.unsur||dp.includes(i.unsur);};
   const semua=bagData.filter(i=>i.jenis===petiKat);
   const tersembunyi=semua.filter(i=>!boleh(i)).length;
-  const list=semua.filter(boleh).filter(i=>petiUnsur==='semua'||i.unsur===petiUnsur||i.unsur2===petiUnsur||(i.aliran&&ALIRAN_UNSUR[i.aliran]===petiUnsur));
+  const list=semua.filter(i=>petiUnsur==='semua'||i.unsur===petiUnsur||i.unsur2===petiUnsur||(i.aliran&&ALIRAN_UNSUR[i.aliran]===petiUnsur));
   $('peti').innerHTML=(list.length?list.map(i=>`<div class="item"><div class="info">
    <b class="${i.ketajaman!=null&&i.ketajaman<90?(i.ketajaman<50?'nama-tumpul nama-tumpul-kritikal':'nama-tumpul'):''}">${i.icon} ${esc(i.name)}${i.upgrade_level?' +'+i.upgrade_level:''}</b>
    <div class="small">${i.aliran?'🥋 Jurus Perguruan'+(i.unsur?' • sifat '+emojiUnsur(i.unsur):''):i.unsur2?'🌊 Jurus Gabungan '+emojiUnsur(i.unsur)+' + '+emojiUnsur(i.unsur2):i.unsur?'Elemen '+emojiUnsur(i.unsur):''} • ${i.jenis==='jurus'?((i.energy_cost||30)+' tenaga • rehat '+(i.cooldown||2)+' giliran'):('ATK +'+i.atk+' • DEF +'+i.defense+' • HP +'+i.hp)}</div>${paTeksKesanJurus7f(i)}${i.ketajaman!=null&&i.ketajaman<100?barKetajaman(i.ketajaman):''}</div>
-   <div class="item-aksi">${i.jenis==='jurus'?'<span class="badge-milik">⚔️ SEDIA</span>':i.equipped?'<span class="badge-milik">DIPAKAI</span>':`<button onclick="equip('${i.code}')">Pasang</button>`}
-   ${i.next_cost?`<button class="alt" onclick="if(confirm('Naik taraf ${esc(i.name)} ke +${i.upgrade_level+1}? Kos 🎟️${i.next_cost.tokens} token dan 🪙${i.next_cost.coins} syiling.'))upgradeItem('${i.code}')">⬆️ Naik Taraf +${i.upgrade_level+1} (🎟️${i.next_cost.tokens} 🪙${i.next_cost.coins})</button>`:'<span class="badge-milik">MAX +5</span>'}
-   ${i.asah_cost?`<button class="alt" onclick="asahItem('${i.code}')">🪨 Asah (🎟️${i.asah_cost.tokens} 🪙${i.asah_cost.coins})</button>`:''}
+   <div class="item-aksi">${i.jenis==='jurus'?(boleh(i)?'<span class="badge-milik">⚔️ SEDIA</span>':'<span class="badge-milik">🔒 Elemen lain</span>'):i.equipped?'<span class="badge-milik">DIPAKAI</span>':boleh(i)?`<button onclick="equip('${i.code}')">Pasang</button>`:'<span class="badge-milik">🔒 Elemen lain</span>'}
+   ${!boleh(i)?'':i.next_cost?`<button class="alt" onclick="if(confirm('Naik taraf ${esc(i.name)} ke +${i.upgrade_level+1}? Kos 🎟️${i.next_cost.tokens} token dan 🪙${i.next_cost.coins} syiling.'))upgradeItem('${i.code}')">⬆️ Naik Taraf +${i.upgrade_level+1} (🎟️${i.next_cost.tokens} 🪙${i.next_cost.coins})</button>`:'<span class="badge-milik">MAX +5</span>'}
+   ${boleh(i)&&i.asah_cost?`<button class="alt" onclick="asahItem('${i.code}')">🪨 Asah (🎟️${i.asah_cost.tokens} 🪙${i.asah_cost.coins})</button>`:''}
    ${i.equipped||i.jenis==='jurus'?'':`<button class="alt" onclick="if(confirm('Jual ${esc(i.name)}?'))sellItem('${i.code}')">🏪 Jual</button>`}</div></div>`).join('')
-   :'<div class="small">Tiada kelengkapan kategori ini untuk elemen dipilih. Beli di menu Kedai.</div>')
+   :'<div class="small">Tiada kelengkapan kategori ini. Drop boss dan simpanan elemen lain akan muncul di sini.</div>')
    +(petiKat==='jurus'?'<div class="small" style="margin-top:6px">Jurus tidak perlu dipasang. Semua jurus SEDIA boleh dipilih terus dalam panel Gelanggang semasa bertarung.</div>':'')
    +'<div class="small" style="margin-top:6px">✨ Gema Elemen: senjata + khadam elemen sama = ATK gear +8% (hingga +16%). 🛡️ Aura Perisai: perisai + haiwan elemen sama = DEF gear +8%.</div>'+(bagData.some(i=>i.code==='w_rotan')&&bagData.some(i=>i.code==='a_pelikat')?'':'<button class="alt" style="margin-top:6px" onclick="rpcDo(\'claim_starter_gear\',\'Gear permulaan dituntut\')">🎁 Tuntut Gear Permulaan</button>')
-   +(tersembunyi?'<div class="small" style="margin-top:6px;opacity:.75">🔒 '+tersembunyi+' simpanan lama elemen/perguruan lain disembunyikan kerana tidak boleh digunakan dengan binaan semasa.</div>':''); }
+   +(tersembunyi?'<div class="small" style="margin-top:6px;opacity:.75">🔒 '+tersembunyi+' simpanan elemen/perguruan lain dipapar sebagai terkunci kerana tidak boleh digunakan dengan binaan semasa. Kelengkapan tersebut masih boleh dijual.</div>':''); }
  async function loadShop(){
  renderTukarAliran();
  const{data,error}=await sb.from('item_definitions').select('*')
